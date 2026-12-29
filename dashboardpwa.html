@@ -75,100 +75,46 @@
       flex-shrink: 0;
     }
 
-    .brand-logo-wrap img,
-    .brand-logo-wrap svg {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
-
-    .brand-title, .mobile-brand-name {
-      font-size: 13.5px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #ffffff;
-      line-height: 1.15;
-    }
-
+    .brand-logo-wrap img, .brand-logo-wrap svg { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .brand-title, .mobile-brand-name { font-size: 13.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; line-height: 1.15; }
     .brand-sub { font-size: 10.5px; color: var(--helwa-gold); font-weight: 600; margin-top: 2px; }
+
     .menu-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.65); padding: 10px 10px 6px; text-transform: uppercase; }
     .menu-list { display: flex; flex-direction: column; gap: 4px; }
-
-    .menu-item {
-      display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 9px;
-      color: rgba(255, 255, 255, 0.92); text-decoration: none; font-size: 13px; font-weight: 600;
-      white-space: nowrap; transition: background 0.15s ease;
-    }
+    .menu-item { display: flex; align-items: center; gap: 9px; padding: 9px 12px; border-radius: 9px; color: rgba(255, 255, 255, 0.92); text-decoration: none; font-size: 13px; font-weight: 600; white-space: nowrap; transition: background 0.15s ease; }
     .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
-    .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
+    .menu-item.active { background: #fff; color: var(--helwa-blue-dark); font-weight: 800; }
 
     .sidebar-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
-    .logout-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 9px 12px; border-radius: 9px; background: rgba(255, 255, 255, 0.14);
-      color: #fff; font-size: 12.5px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.25);
-      white-space: nowrap; cursor: pointer; font-family: inherit;
-    }
+    .logout-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 12px; border-radius: 9px; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 12.5px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.25); white-space: nowrap; cursor: pointer; font-family: inherit; }
     .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
     .mobile-header { display: none; }
     .main-area { flex: 1; padding: 18px; min-width: 0; max-width: 100%; }
+    .card { max-width: 1280px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(6, 47, 99, 0.08); }
 
-    .card {
-      max-width: 1280px; margin: 0 auto; background: var(--card); padding: 20px;
-      border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(6, 47, 99, 0.08);
-    }
-
-    .top-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    }
-
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--helwa-blue-mid); }
     h2 { margin: 2px 0; font-size: clamp(20px, 2.2vw, 28px); color: var(--helwa-blue-dark); font-weight: 800; line-height: 1.15; }
     .top-sub { margin: 0; font-size: 13px; color: var(--muted); }
-
-    .pic-scope-badge {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
-      padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
-      background: #e4eefb; color: var(--helwa-blue-dark);
-    }
+    .pic-scope-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #e4eefb; color: var(--helwa-blue-dark); }
 
     .nav-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-    .status-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700; background: #e6f4ea; color: #137333; border: 1px solid #cce7d4;
-    }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #e6f4ea; color: #137333; border: 1px solid #cce7d4; }
     .status-pill.offline { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 
-    .user-chip {
-      display: inline-flex; align-items: center; gap: 9px; background: #f4f8fd;
-      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-size: 12px;
-    }
-    .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--helwa-blue); color: #ffffff; font-weight: 800; display: grid; place-items: center; }
+    .user-chip { display: inline-flex; align-items: center; gap: 9px; background: #f4f8fd; border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; font-size: 12px; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--helwa-blue); color: #fff; font-weight: 800; display: grid; place-items: center; }
 
-    .btn {
-      border: 1px solid var(--border); background: #ffffff; color: var(--helwa-blue-dark);
-      padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-family: inherit;
-    }
+    .btn { border: 1px solid var(--border); background: #fff; color: var(--helwa-blue-dark); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-family: inherit; }
     .btn:hover { background: #e4eefb; }
     .btn-small { padding: 6px 10px; font-size: 12px; }
 
     .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
     .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .pill-btn {
-      border: 1px solid var(--border); background: #ffffff; color: var(--helwa-blue-dark);
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
-    }
-    .pill-btn.active { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
-
-    .pic-select {
-      border: 1px solid var(--border); background: #ffffff; color: var(--helwa-blue-dark);
-      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; font-family: inherit;
-    }
+    .pill-btn { border: 1px solid var(--border); background: #fff; color: var(--helwa-blue-dark); padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .pill-btn.active { background: var(--helwa-blue); color: #fff; border-color: var(--helwa-blue); }
+    .pic-select { border: 1px solid var(--border); background: #fff; color: var(--helwa-blue-dark); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; font-family: inherit; }
 
     .stats-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .stat-card { background: #f8fbff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
@@ -200,16 +146,8 @@
     .badge-status { background: #e4eefb; color: var(--helwa-blue-dark); }
     .badge-cancel { background: #fee2e2; color: #991b1b; }
 
-    .runtime-banner {
-      display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 10px;
-      background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12.5px;
-    }
-
-    .toast {
-      position: fixed; right: 18px; bottom: 18px; background: var(--helwa-blue-dark); color: #ffffff;
-      padding: 10px 14px; border-radius: 10px; font-size: 12.5px; opacity: 0; transform: translateY(8px);
-      transition: all 0.2s ease; pointer-events: none; z-index: 999;
-    }
+    .runtime-banner { display: none; margin-bottom: 12px; padding: 10px 14px; border-radius: 10px; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 12.5px; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: var(--helwa-blue-dark); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; z-index: 999; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 1100px) {
@@ -220,26 +158,11 @@
     @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
       .main-area { padding: 12px 12px 84px; }
-      .mobile-header {
-        display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
-        color: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
-        box-shadow: 0 6px 18px rgba(6, 47, 99, 0.16);
-      }
+      .mobile-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%); color: #fff; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 6px 18px rgba(6, 47, 99, 0.16); }
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .mobile-brand .brand-logo-wrap { width: 34px; height: 34px; border-radius: 8px; }
-      .mobile-logout-btn {
-        text-decoration: none; padding: 6px 11px; border-radius: 8px;
-        background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28);
-        font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit;
-      }
-      .sidebar {
-        position: sticky; bottom: 0; top: auto; height: auto; z-index: 30; width: 100%;
-        flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
-        padding: 8px 10px; background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
-        border-top: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
-        overflow-x: auto; -webkit-overflow-scrolling: touch;
-      }
+      .mobile-logout-btn { text-decoration: none; padding: 6px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit; }
+      .sidebar { position: sticky; bottom: 0; top: auto; height: auto; z-index: 30; width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; padding: 8px 10px; background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%); border-top: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18); overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
       .brand-box, .menu-label { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
@@ -430,8 +353,10 @@
     const CONFIG_CACHE_KEY = 'helwa_server_config_v1';
     const CACHE_KEY = 'helwa_dashboard_cache_v1';
     const CONFIG_CACHE_TTL_MS = 15 * 60 * 1000;
+
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
+
     const HOME_PAGE = 'home';
     const HOME_FALLBACK_URL = 'loginpwa.html';
     const PAGE_ROUTES = {
@@ -444,6 +369,7 @@
       flow: 'flow.html',
       useradd: 'useraddpwa.html'
     };
+
     const SERVER_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
     const SERVER_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
     const SERVER_ALLOWED_PAGES = <?!= JSON.stringify(typeof allowedPages !== "undefined" && Array.isArray(allowedPages) ? allowedPages : []) ?>;
@@ -477,7 +403,9 @@
 
     function redirectTop_(url) {
       if (!url) return;
-      try { if (window.top && window.top !== window.self) { window.top.location.href = url; return; } } catch (e) {}
+      try {
+        if (window.top && window.top !== window.self) { window.top.location.href = url; return; }
+      } catch (e) {}
       window.location.href = url;
     }
 
@@ -487,8 +415,16 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function showBanner(msg) { const el = document.getElementById('runtimeBanner'); if (el) { el.textContent = msg; el.style.display = 'block'; } }
-    function hideBanner() { const el = document.getElementById('runtimeBanner'); if (el) { el.style.display = 'none'; el.textContent = ''; } }
+    function showBanner(msg) {
+      const el = document.getElementById('runtimeBanner');
+      if (el) { el.textContent = msg; el.style.display = 'block'; }
+    }
+
+    function hideBanner() {
+      const el = document.getElementById('runtimeBanner');
+      if (el) { el.style.display = 'none'; el.textContent = ''; }
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
@@ -511,9 +447,7 @@
       document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
         const img = wrap.querySelector('img.brand-img');
         const fb = wrap.querySelector('.logo-fallback');
-        const hasIncludeArt = Array.from(wrap.children).some(
-          el => el !== img && el !== fb && (el.tagName === 'SVG' || el.tagName === 'IMG')
-        );
+        const hasIncludeArt = Array.from(wrap.children).some(el => el !== img && el !== fb && (el.tagName === 'SVG' || el.tagName === 'IMG'));
         if (hasIncludeArt) {
           if (img) img.style.display = 'none';
           if (fb) fb.style.display = 'none';
@@ -642,15 +576,7 @@
     }
 
     function resolveExecUrl_() {
-      const candidates = [
-        syncedExecUrl,
-        API_EXEC_FALLBACK,
-        APP_URL,
-        getCachedExecUrl_(false),
-        getCachedExecUrl_(true),
-        window.location.href,
-        document.referrer
-      ];
+      const candidates = [syncedExecUrl, API_EXEC_FALLBACK, APP_URL, getCachedExecUrl_(false), getCachedExecUrl_(true), window.location.href, document.referrer];
       for (let i = 0; i < candidates.length; i++) {
         const base = extractExecBase_(candidates[i]);
         if (/^https?:\/\//i.test(base)) return base;
@@ -680,14 +606,22 @@
     function goPage(page) {
       const target = page === 'home' ? HOME_PAGE : page;
       const { pages } = getAllowedPages();
-      if (!pages.includes(target)) { showToast('Akses halaman "' + target + '" tidak diizinkan untuk role Anda.'); return; }
+      if (!pages.includes(target)) {
+        showToast('Akses halaman "' + target + '" tidak diizinkan untuk role Anda.');
+        return;
+      }
       const url = buildPageUrl_(target);
       if (url) redirectTop_(url);
     }
 
     function doLogout() {
       const tok = getToken_();
-      try { ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch (e) {}
+      try {
+        ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
+          sessionStorage.removeItem(k);
+          localStorage.removeItem(k);
+        });
+      } catch (e) {}
       const homeTarget = buildPageUrl_(HOME_PAGE) || HOME_FALLBACK_URL;
       const done = () => redirectTop_(homeTarget);
       const runner = getRunner_();
@@ -722,8 +656,8 @@
           <span>${it.icon}</span>${esc(it.label)}
         </a>
       `).join('');
-      applyPageAccessUI_();
 
+      applyPageAccessUI_();
       const u = getSessionUser();
       const uname = (u && (u.name || u.username)) ? (u.name || u.username) : (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
       document.getElementById('userName').textContent = uname;
@@ -752,8 +686,11 @@
         const keluar = toNum(v[5]);
         return {
           OrderID: String(r.rowNumber || v[0] || '-'),
-          Date: v[0] || '-', Category: v[1] || 'Umum', Item: v[2] || '-',
-          PIC: v[3] || 'Internal', CustomerName: v[6] || v[3] || 'Internal',
+          Date: v[0] || '-',
+          Category: v[1] || 'Umum',
+          Item: v[2] || '-',
+          PIC: v[3] || 'Internal',
+          CustomerName: v[6] || v[3] || 'Internal',
           masuk, keluar, Total: masuk || keluar, Status: 'Selesai', Channel: 'Offline'
         };
       }
@@ -849,11 +786,13 @@
 
           const cat = String(r.Category || r.category || r.kategori || 'Umum').trim();
           if (!catMap[cat]) catMap[cat] = { name: cat, qty: 0, rev: 0 };
-          catMap[cat].qty += 1; catMap[cat].rev += amt;
+          catMap[cat].qty += 1;
+          catMap[cat].rev += amt;
 
           const party = String(r.CustomerName || r.PIC || r.pic || 'Internal').trim();
           if (!partyMap[party]) partyMap[party] = { name: party, cnt: 0, sum: 0 };
-          partyMap[party].cnt += 1; partyMap[party].sum += amt;
+          partyMap[party].cnt += 1;
+          partyMap[party].sum += amt;
         }
       });
 
@@ -881,10 +820,13 @@
           Chart.getChart(c2)?.destroy();
           new Chart(c2, {
             type: 'bar',
-            data: { labels, datasets: [
-              { label: 'Online', data: keys.map(k => mapDay[k].online), backgroundColor: '#137333' },
-              { label: 'Offline', data: keys.map(k => mapDay[k].offline), backgroundColor: '#f2c400' }
-            ] },
+            data: {
+              labels,
+              datasets: [
+                { label: 'Online', data: keys.map(k => mapDay[k].online), backgroundColor: '#137333' },
+                { label: 'Offline', data: keys.map(k => mapDay[k].offline), backgroundColor: '#f2c400' }
+              ]
+            },
             options: { responsive: true, maintainAspectRatio: false }
           });
         }
@@ -929,6 +871,7 @@
       const scope = getPicAccessScope_();
       const rawItems = Array.isArray(res.latestItems) ? res.latestItems : [];
       const scopedItems = scope.isGlobal ? rawItems : rawItems.filter(it => isRowAllowedByPic_(it, scope));
+
       if (scope.isGlobal) {
         if (res.productCount !== undefined) document.getElementById('productCount').textContent = String(res.productCount);
         if (res.lowStockCount !== undefined) document.getElementById('lowStockCount').textContent = String(res.lowStockCount);
@@ -937,6 +880,7 @@
         document.getElementById('productCount').textContent = String(uniqueCats.size);
         document.getElementById('lowStockCount').textContent = '—';
       }
+
       document.getElementById('latestBody').innerHTML = scopedItems.length
         ? scopedItems.map(it => `<tr><td>${esc(it.name || it.nama || '-')}</td><td>${esc(it.code || it.kode || '-')}</td><td>${esc(it.category || it.kategori || '-')}</td><td class="num-col">${money(it.price ?? it.nominal ?? 0)}</td></tr>`).join('')
         : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan pos sesuai akses PIC.</td></tr>';
@@ -964,7 +908,10 @@
         const cb = '__helwaDashCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
         const s = document.createElement('script');
         let done = false;
-        const cleanup = () => { if (s.parentNode) s.parentNode.removeChild(s); try { delete window[cb]; } catch (_) { window[cb] = undefined; } };
+        const cleanup = () => {
+          if (s.parentNode) s.parentNode.removeChild(s);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+        };
         const t = setTimeout(() => { if (!done) { done = true; cleanup(); reject(new Error('Timeout JSONP')); } }, timeoutMs || 12000);
         window[cb] = d => { if (!done) { done = true; clearTimeout(t); cleanup(); resolve(d); } };
         s.onerror = () => { if (!done) { done = true; clearTimeout(t); cleanup(); reject(new Error('Gagal JSONP')); } };
@@ -991,7 +938,11 @@
       }
     }
 
-    function setSelectedPic(val) { selectedPic = val || '__ALL__'; if (Array.isArray(cachedRows)) computeAndRender(selectedDays, cachedRows); }
+    function setSelectedPic(val) {
+      selectedPic = val || '__ALL__';
+      if (Array.isArray(cachedRows)) computeAndRender(selectedDays, cachedRows);
+    }
+
     function setPeriodDays(days) {
       selectedDays = Number(days) || 7;
       document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === selectedDays));
@@ -1020,7 +971,13 @@
 
         if (typeof runner.getDashboardSummary === 'function') {
           runner
-            .withSuccessHandler(res => { if (res && res.ok !== false) { cachedSummary = res; saveCache_(cachedRows || [], cachedSummary); renderSummary_(res, getFilteredRows_(cachedRows || [])); } })
+            .withSuccessHandler(res => {
+              if (res && res.ok !== false) {
+                cachedSummary = res;
+                saveCache_(cachedRows || [], cachedSummary);
+                renderSummary_(res, getFilteredRows_(cachedRows || []));
+              }
+            })
             .withFailureHandler(() => {})
             .getDashboardSummary(token);
         }
@@ -1028,33 +985,34 @@
       }
 
       if (resolveExecUrl_() && navigator.onLine !== false) {
-        Promise.all([
-          fetchApi_('mutasi', token).catch(() => null),
-          fetchApi_('dashboard', token).catch(() => null)
-        ]).then(([mutRes, dashRes]) => {
-          const rows = Array.isArray(dashRes?.rows) ? dashRes.rows : (Array.isArray(mutRes?.rows) ? mutRes.rows : (Array.isArray(mutRes) ? mutRes : []));
-          const summary = dashRes?.summary || dashRes || null;
-          cachedRows = rows;
-          cachedSummary = summary;
-          saveCache_(rows, summary);
-          computeAndRender(selectedDays, rows);
-          document.getElementById('lastSyncLabel').textContent = 'API Sinkron: ' + new Date().toLocaleTimeString('id-ID');
-          if (notify) showToast('Dashboard diperbarui.');
-        }).catch(() => {
-          const cached = loadCache_();
-          if (cached?.rows?.length) {
-            cachedRows = cached.rows; cachedSummary = cached.summary || null;
-            computeAndRender(selectedDays, cachedRows);
-            document.getElementById('lastSyncLabel').textContent = 'Cache lokal: ' + new Date(cached.ts).toLocaleTimeString('id-ID');
-          }
-          showBanner('Gagal mengakses API /exec. Menampilkan cache lokal bila ada.');
-        });
+        Promise.all([fetchApi_('mutasi', token).catch(() => null), fetchApi_('dashboard', token).catch(() => null)])
+          .then(([mutRes, dashRes]) => {
+            const rows = Array.isArray(dashRes?.rows) ? dashRes.rows : (Array.isArray(mutRes?.rows) ? mutRes.rows : (Array.isArray(mutRes) ? mutRes : []));
+            const summary = dashRes?.summary || dashRes || null;
+            cachedRows = rows;
+            cachedSummary = summary;
+            saveCache_(rows, summary);
+            computeAndRender(selectedDays, rows);
+            document.getElementById('lastSyncLabel').textContent = 'API Sinkron: ' + new Date().toLocaleTimeString('id-ID');
+            if (notify) showToast('Dashboard diperbarui.');
+          })
+          .catch(() => {
+            const cached = loadCache_();
+            if (cached?.rows?.length) {
+              cachedRows = cached.rows;
+              cachedSummary = cached.summary || null;
+              computeAndRender(selectedDays, cachedRows);
+              document.getElementById('lastSyncLabel').textContent = 'Cache lokal: ' + new Date(cached.ts).toLocaleTimeString('id-ID');
+            }
+            showBanner('Gagal mengakses API /exec. Menampilkan cache lokal bila ada.');
+          });
         return;
       }
 
       const cached = loadCache_();
       if (cached?.rows?.length) {
-        cachedRows = cached.rows; cachedSummary = cached.summary || null;
+        cachedRows = cached.rows;
+        cachedSummary = cached.summary || null;
         computeAndRender(selectedDays, cachedRows);
         document.getElementById('lastSyncLabel').textContent = 'Cache lokal: ' + new Date(cached.ts).toLocaleTimeString('id-ID');
       } else {
