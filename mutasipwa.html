@@ -438,9 +438,8 @@
     <aside class="sidebar" aria-label="Menu Utama">
       <div>
         <div class="brand-box">
-          <div class="brand-logo-wrap">
-            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
-            <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
+          <div class="brand-logo-wrap" data-brand-logo-slot="sidebar">
+            <span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <div>
             <div class="brand-title brand-title-text">HELWA GROUP</div>
@@ -460,9 +459,8 @@
     <main class="main-area">
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
-          <div class="brand-logo-wrap">
-            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
-            <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
+          <div class="brand-logo-wrap" data-brand-logo-slot="mobile">
+            <span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <span class="mobile-brand-name brand-title-text">HELWA GROUP</span>
         </div>
@@ -697,6 +695,7 @@
     const EXEC_URL_STORAGE_KEY = 'helwa_exec_url';
     const OUTLET_ID = 'helwa';
     const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
+    const BRAND_LOGO_URL = './brandlogopwa.html';
     const PRIMARY_LOGO_URL = './icons/icon-192.png';
     const BACKUP_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const LOGOUT_URL = './loginpwa.html';
@@ -711,12 +710,26 @@
       dashboard: './dashboardpwa.html',
       mutasi: './mutasipwa.html',
       mutasihelwamart: './mutasipwa.html',
-      aruskas: './aruskas.html',
-      labarugi: './labarugi.html',
-      neraca: './neraca.html',
-      useradd: './useradd.html',
+      aruskas: './aruskaspwa.html',
+      aruskaspwa: './aruskaspwa.html',
+      labarugi: './labarugipwa.html',
+      labarugipwa: './labarugipwa.html',
+      neraca: './neracapwa.html',
+      neracapwa: './neracapwa.html',
+      useradd: './useraddpwa.html',
+      useraddpwa: './useraddpwa.html',
       login: './loginpwa.html'
     };
+
+    const MENU_ITEMS = [
+      { key: 'home', label: 'Home', icon: '⌂' },
+      { key: 'dashboard', label: 'Dashboard', icon: '◔' },
+      { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
+      { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
+      { key: 'neraca', label: 'Neraca', icon: '◫' },
+      { key: 'mutasi', label: 'Mutasi', icon: '▤' },
+      { key: 'useradd', label: 'UserAdd', icon: '👤' }
+    ];
 
     const ALLOWED_PAGES_BY_ROLE = {
       admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
@@ -733,6 +746,7 @@
     let sheetMeta = { sheetDataMutasi: 'Data Mutasi', startRow: 4 };
     let currentRoleKey_ = 'staff';
     let lockedStaffPic_ = '';
+    let brandLogoPromise_ = null;
 
     function esc(v) {
       return String(v ?? '')
@@ -923,6 +937,17 @@
       return 'staff';
     }
 
+    function normalizePageKey_(page) {
+      const p = String(page || '').trim().toLowerCase();
+      if (p === 'mutasihelwamart') return 'mutasi';
+      if (p === 'aruskaspwa') return 'aruskas';
+      if (p === 'labarugipwa') return 'labarugi';
+      if (p === 'neracapwa') return 'neraca';
+      if (p === 'useraddpwa') return 'useradd';
+      if (p === 'dashboardpwa') return 'dashboard';
+      return p;
+    }
+
     function readCachedUser_() {
       try {
         const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
@@ -935,14 +960,14 @@
         const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
         const arr = raw ? JSON.parse(raw) : null;
         if (Array.isArray(arr) && arr.length) {
-          return arr.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase());
+          return arr.map(normalizePageKey_).filter(Boolean);
         }
       } catch (_) {}
       return null;
     }
 
     function buildPageUrl(page) {
-      const key = String(page || 'mutasi').toLowerCase();
+      const key = normalizePageKey_(page || 'mutasi');
       const route = PWA_PAGE_ROUTES[key] || './mutasipwa.html';
       if (key === 'login') return route;
       const tok = getToken_();
@@ -994,23 +1019,100 @@
       badge.textContent = online ? '● Online' : '● Offline';
     }
 
-    function initLogos() {
-      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
-      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
-        const img = wrap.querySelector('img.brand-img');
+    function createFallbackLogoImg_(src, onExhausted) {
+      const img = document.createElement('img');
+      img.className = 'brand-img';
+      img.alt = 'Logo Helwa Group';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = function () {
+        if (!img.dataset.retried && BACKUP_LOGO_URL && src !== BACKUP_LOGO_URL) {
+          img.dataset.retried = '1';
+          img.src = BACKUP_LOGO_URL;
+          return;
+        }
+        img.remove();
+        if (typeof onExhausted === 'function') onExhausted();
+      };
+      img.src = src || PRIMARY_LOGO_URL;
+      return img;
+    }
+
+    function extractBrandLogoFragment_(htmlText) {
+      const doc = new DOMParser().parseFromString(String(htmlText || ''), 'text/html');
+      doc.querySelectorAll('script').forEach(el => el.remove());
+
+      const target =
+        doc.querySelector('[data-brand-logo]') ||
+        doc.querySelector('svg') ||
+        doc.querySelector('img') ||
+        doc.body;
+      if (!target) return null;
+
+      const frag = document.createDocumentFragment();
+      doc.querySelectorAll('style').forEach(styleEl => {
+        if (styleEl.textContent && styleEl.textContent.trim()) {
+          const st = document.createElement('style');
+          st.textContent = styleEl.textContent;
+          frag.appendChild(st);
+        }
+      });
+
+      if (target === doc.body) {
+        Array.from(doc.body.childNodes).forEach(node => frag.appendChild(node.cloneNode(true)));
+      } else {
+        frag.appendChild(target.cloneNode(true));
+      }
+      return frag;
+    }
+
+    async function fetchBrandLogoHtml_() {
+      if (brandLogoPromise_) return brandLogoPromise_;
+      brandLogoPromise_ = (async () => {
+        const resp = await fetch(BRAND_LOGO_URL, { cache: 'no-cache' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const text = await resp.text();
+        const frag = extractBrandLogoFragment_(text);
+        if (!frag || !frag.childNodes.length) throw new Error('brandlogopwa.html kosong');
+        return text;
+      })().catch(() => '');
+      return brandLogoPromise_;
+    }
+
+    async function injectBrandLogo_() {
+      const htmlText = await fetchBrandLogoHtml_();
+      const slots = Array.from(document.querySelectorAll('.brand-logo-wrap'));
+
+      slots.forEach(wrap => {
         const fb = wrap.querySelector('.logo-fallback');
-        if (!img) return;
-        img.onerror = function() {
-          if (!img.dataset.retried) {
-            img.dataset.retried = '1';
-            img.src = BACKUP_LOGO_URL;
+        const showFallbackBadge = () => {
+          if (fb) fb.style.display = 'block';
+          else wrap.innerHTML = '<span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>';
+        };
+
+        if (htmlText) {
+          const frag = extractBrandLogoFragment_(htmlText);
+          if (frag && frag.childNodes.length) {
+            wrap.replaceChildren(frag);
+            const injectedImg = wrap.querySelector('img');
+            if (injectedImg) {
+              injectedImg.referrerPolicy = 'no-referrer';
+              injectedImg.onerror = function () {
+                const next = createFallbackLogoImg_(PRIMARY_LOGO_URL, showFallbackBadge);
+                wrap.replaceChildren(next);
+              };
+            }
             return;
           }
-          img.style.display = 'none';
-          if (fb) fb.style.display = 'block';
-        };
-        img.src = PRIMARY_LOGO_URL;
+        }
+
+        const fallbackImg = createFallbackLogoImg_(PRIMARY_LOGO_URL, showFallbackBadge);
+        wrap.replaceChildren(fallbackImg);
       });
+    }
+
+    function initLogos() {
+      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
+      injectBrandLogo_();
     }
 
     function applyStaffPicLock_(roleKey, userObj) {
@@ -1060,15 +1162,7 @@
 
       document.getElementById('roleBadge').textContent = 'Role: ' + ((u && u.role) || rk.toUpperCase());
 
-      const items = [
-        { key: 'home', label: 'Home', icon: '⌂' },
-        { key: 'dashboard', label: 'Dashboard', icon: '◔' },
-        { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
-        { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
-        { key: 'neraca', label: 'Neraca', icon: '◫' },
-        { key: 'mutasi', label: 'Mutasi', icon: '▤' },
-        { key: 'useradd', label: 'UserAdd', icon: '👤' }
-      ].filter(it => finalAllowed.includes(it.key));
+      const items = MENU_ITEMS.filter(it => finalAllowed.includes(it.key));
 
       document.getElementById('sideNav').innerHTML = items.map(it => `
         <a href="${esc(buildPageUrl(it.key))}" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'mutasi' ? 'active' : ''}">
@@ -1790,7 +1884,7 @@
           localStorage.setItem('helwa_user', JSON.stringify(res.user));
           if (Array.isArray(res.allowedPages)) {
             const rk = normalizeRoleKey(res.user && (res.user.roleKey || res.user.role));
-            const pages = res.allowedPages.slice();
+            const pages = res.allowedPages.map(normalizePageKey_).filter(Boolean);
             if (rk === 'staff' && !pages.includes('home')) pages.unshift('home');
             sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(pages));
             localStorage.setItem('helwa_allowed_pages', JSON.stringify(pages));
