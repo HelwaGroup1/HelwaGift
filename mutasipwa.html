@@ -953,9 +953,12 @@
       const key = String(page || 'mutasi').toLowerCase();
       const tok = getToken_();
       const pwaRoutes = {
+        home: './index.html',
+        aruskac: './aruskaspwa.html',
         dashboard: './dashboardpwa.html',
         neraca: './neracapwa.html',
-        labarugi: './labarugipwa.html'
+        labarugi: './labarugipwa.html',
+        useradd: './useraddpwa.html',
       };
       if (Object.prototype.hasOwnProperty.call(pwaRoutes, key)) {
         const base = pwaRoutes[key];
