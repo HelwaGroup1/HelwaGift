@@ -2,16 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b4fa2">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Helwa Group">
   <title>Dashboard — Helwa Group</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -40,25 +33,20 @@
       overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
     }
 
-    .app-shell {
-      display: flex;
-      min-height: 100dvh;
-      max-width: 100%;
-    }
+    .app-shell { display: flex; min-height: 100vh; max-width: 100%; }
 
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
       position: sticky;
       top: 0;
-      height: 100dvh;
+      height: 100vh;
       background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
       color: #fff;
-      padding: calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+      padding: 18px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -85,14 +73,9 @@
       flex-shrink: 0;
     }
 
-    .brand-logo-wrap img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
+    .brand-logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-    .brand-title,
-    .mobile-brand-name {
+    .brand-title, .mobile-brand-name {
       font-size: 13.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -101,12 +84,7 @@
       line-height: 1.15;
     }
 
-    .brand-sub {
-      font-size: 10.5px;
-      color: var(--helwa-gold);
-      font-weight: 600;
-      margin-top: 2px;
-    }
+    .brand-sub { font-size: 10.5px; color: var(--helwa-gold); font-weight: 600; margin-top: 2px; }
 
     .menu-label {
       font-size: 10px;
@@ -117,11 +95,7 @@
       text-transform: uppercase;
     }
 
-    .menu-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .menu-list { display: flex; flex-direction: column; gap: 4px; }
 
     .menu-item {
       display: flex;
@@ -165,14 +139,9 @@
       font-family: inherit;
     }
 
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .mobile-header { display: none; }
-
-    .main-area {
-      flex: 1;
-      padding: calc(18px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));
-      min-width: 0;
-      max-width: 100%;
-    }
+    .main-area { flex: 1; padding: 18px; min-width: 0; max-width: 100%; }
 
     .card {
       max-width: 1280px;
@@ -195,22 +164,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--helwa-blue-mid);
-    }
-
-    h2 {
-      margin: 2px 0;
-      font-size: clamp(20px, 2.2vw, 28px);
-      color: var(--helwa-blue-dark);
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
+    .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--helwa-blue-mid); }
+    h2 { margin: 2px 0; font-size: clamp(20px, 2.2vw, 28px); color: var(--helwa-blue-dark); font-weight: 800; line-height: 1.15; }
     .top-sub { margin: 0; font-size: 13px; color: var(--muted); }
 
     .pic-scope-badge {
@@ -227,6 +182,20 @@
     }
 
     .nav-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #cce7d4;
+    }
+    .status-pill.offline { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 
     .user-chip {
       display: inline-flex;
@@ -268,16 +237,9 @@
     .btn:hover { background: #e4eefb; }
     .btn-small { padding: 6px 10px; font-size: 12px; }
 
-    .toolbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 0 0 12px;
-    }
-
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
     .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
     .pill-btn {
       border: 1px solid var(--border);
       background: #ffffff;
@@ -311,8 +273,10 @@
     .chart-grid, .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
     .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
     .chart-grid .panel, .split-grid .panel { margin-top: 0; }
+
     .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .panel-head h3 { margin: 2px 0 0; font-size: 15px; color: var(--helwa-blue-dark); }
+
     .chart-box { position: relative; height: 270px; width: 100%; }
 
     .table-wrap { width: 100%; overflow-x: auto; }
@@ -346,7 +310,7 @@
     .toast {
       position: fixed;
       right: 18px;
-      bottom: calc(18px + env(safe-area-inset-bottom));
+      bottom: 18px;
       background: var(--helwa-blue-dark);
       color: #ffffff;
       padding: 10px 14px;
@@ -367,7 +331,7 @@
 
     @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
-      .main-area { padding: calc(12px + env(safe-area-inset-top)) 12px calc(88px + env(safe-area-inset-bottom)); }
+      .main-area { padding: 12px 12px 84px; }
       .mobile-header {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
@@ -377,15 +341,14 @@
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .mobile-brand .brand-logo-wrap { width: 34px; height: 34px; border-radius: 8px; }
       .mobile-logout-btn {
-        text-decoration: none; padding: 6px 11px; border-radius: 8px;
+        padding: 6px 11px; border-radius: 8px;
         background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.28);
         font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; font-family: inherit;
       }
       .sidebar {
         position: sticky; bottom: 0; top: auto; height: auto; z-index: 30; width: 100%;
         flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+        padding: 8px 10px; background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
         border-top: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
         overflow-x: auto; -webkit-overflow-scrolling: touch;
       }
@@ -445,11 +408,11 @@
             <div class="pic-scope-badge" id="picScopeBadge">Scope PIC: Memuat...</div>
           </div>
           <div class="nav-actions">
-            <span class="badge-pill badge-online" id="netBadge">Online</span>
+            <span class="status-pill" id="netStatusBadge">Online</span>
             <button class="btn btn-small" type="button" onclick="refreshAllDashboard(true)">↻ Refresh</button>
             <div class="user-chip">
               <div class="avatar" id="userAvatar">A</div>
-              <span><b id="userName">Admin</b><br><small style="color:var(--muted)" id="userRole">Finance</small></span>
+              <span><b id="userName">Admin</b><br><small style="color:var(--muted)" id="userRole">Admin</small></span>
             </div>
           </div>
         </div>
@@ -463,7 +426,7 @@
               <option value="__ALL__">Semua PIC</option>
             </select>
           </div>
-          <div style="color:var(--muted);font-size:12px;" id="lastSyncLabel">Memuat analitik...</div>
+          <div style="color:var(--muted);font-size:12px;" id="lastSyncLabel">Menunggu konfigurasi API</div>
         </div>
 
         <div class="stats-4">
@@ -507,7 +470,7 @@
                 <div class="eyebrow">Online vs Offline</div>
                 <h3>Pendapatan Harian Online &amp; Offline</h3>
               </div>
-              <span class="badge-pill badge-online">Per Hari</span>
+              <span class="badge-pill badge-online" id="channelChartBadge">Per Hari</span>
             </div>
             <div class="chart-box"><canvas id="dailyChannelChart"></canvas></div>
           </div>
@@ -607,7 +570,7 @@
               <div class="eyebrow">Catalog</div>
               <h3>Ringkasan Pos / Produk Terbaru</h3>
             </div>
-            <a class="btn btn-small" href="./index.html" data-page="home" onclick="goPage('home');return false;">Halaman Home →</a>
+            <a class="btn btn-small" href="#" data-page="home" onclick="goPage('home');return false;">Halaman Home →</a>
           </div>
           <div class="table-wrap">
             <table>
@@ -632,32 +595,30 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Isi URL /exec Web App Apps Script untuk mode PWA statis (GitHub Pages)
-    const API_EXEC_FALLBACK = '';
-    const STORE_NAME = 'Helwa Group';
-    const LOGIN_PAGE_URL = './Loginpwa.html';
-    const PRIMARY_LOGO_URL = './icons/icon-192.png';
-    const BACKUP_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
-    const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
-    const DASH_CACHE_KEY = 'helwa_dashboard_cache_v1';
-    const CONFIG_CACHE_TTL_MS = 15 * 60 * 1000;
+    const PWA_CFG = window.HELWA_PWA_CONFIG || {};
+    const STORE_NAME = PWA_CFG.storeName || 'Helwa Group';
+    const API_EXEC_FALLBACK = String(PWA_CFG.apiExecFallback || localStorage.getItem('helwa_api_exec_fallback') || '').trim();
+    const CACHE_KEY = 'helwa_dashboard_cache_v1';
+
+    const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
+    const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
 
     const PAGE_ROUTES = {
-      home: './index.html',
-      dashboard: './dashboardpwa.html',
-      mutasihelwamart: './mutasipwa.html',
-      aruskas: './aruskaspwa.html',
-      labarugi: './labarugipwa.html',
-      neraca: './neracapwa.html',
-      flow: './flowpwa.html',
-      useradd: './useraddpwa.html'
+      home: 'index.html',
+      dashboard: 'dashboardpwa.html',
+      aruskas: 'aruskas.html',
+      labarugi: 'labarugi.html',
+      neraca: 'neraca.html',
+      mutasihelwamart: 'mutasi.html',
+      flow: 'flow.html',
+      useradd: 'useradd.html'
     };
 
     const ALLOWED_PAGES_BY_ROLE = {
       admin: ['home', 'dashboard', 'mutasihelwamart', 'useradd', 'aruskas', 'labarugi', 'neraca', 'flow'],
       spv: ['mutasihelwamart', 'dashboard', 'aruskas'],
       staff: ['home', 'dashboard', 'mutasihelwamart'],
-      cashier: ['home','dashboard', 'mutasihelwamart']
+      cashier: ['dashboard', 'mutasihelwamart']
     };
 
     const ID_MONTHS = {
@@ -672,7 +633,10 @@
     let selectedPic = '__ALL__';
     let cachedRows = null;
     let cachedSummary = null;
-    let syncedExecUrl = '';
+
+    function getRunner_() {
+      return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+    }
 
     function esc(v) {
       return String(v ?? '')
@@ -704,31 +668,24 @@
     }
 
     function updateNetBadge_() {
-      const badge = document.getElementById('netBadge');
-      const online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+      const badge = document.getElementById('netStatusBadge');
       if (!badge) return;
+      const online = navigator.onLine !== false;
       badge.textContent = online ? 'Online' : 'Offline';
-      badge.className = 'badge-pill ' + (online ? 'badge-online' : 'badge-offline');
-    }
-
-    function registerServiceWorker_() {
-      if (!('serviceWorker' in navigator)) return;
-      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      badge.classList.toggle('offline', !online);
     }
 
     function initLogos() {
+      document.title = `Dashboard — ${STORE_NAME}`;
       document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME; });
       document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
         const img = wrap.querySelector('img.brand-img');
         const fb = wrap.querySelector('.logo-fallback');
         if (!img) return;
-        img.onerror = function () {
+        img.onerror = function() {
           if (!img.dataset.retried) {
             img.dataset.retried = '1';
-            img.src = BACKUP_LOGO_URL;
+            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
             return;
           }
           img.style.display = 'none';
@@ -761,37 +718,23 @@
       } catch (e) {}
       try {
         return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
-      } catch (e) {
-        return '';
-      }
+      } catch (e) { return ''; }
     }
 
     function getSessionUser() {
       try {
         const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
-        return raw ? JSON.parse(raw) : null;
+        return raw ? JSON.parse(raw) : { name: 'Admin', role: 'Admin', roleKey: 'admin' };
       } catch (e) {
-        return null;
+        return { name: 'Admin', role: 'Admin', roleKey: 'admin' };
       }
-    }
-
-    function getStoredAllowedPages_() {
-      try {
-        const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
-        const parsed = raw ? JSON.parse(raw) : null;
-        if (Array.isArray(parsed) && parsed.length) return parsed.map(x => String(x).toLowerCase());
-      } catch (e) {}
-      return null;
     }
 
     function getAllowedPages() {
       const u = getSessionUser();
-      const rk = normalizeRoleKey(u && (u.roleKey || u.role) || 'staff');
-      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
-      const stored = getStoredAllowedPages_();
-      const pages = stored ? roleDefault.filter(p => stored.includes(p)) : roleDefault.slice();
-      if (rk === 'staff' && !pages.includes('home')) pages.unshift('home');
-      return { roleKey: rk, pages: pages.length ? pages : roleDefault };
+      const rk = normalizeRoleKey(u && (u.roleKey || u.role) || 'admin');
+      const pages = (ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.admin).slice();
+      return { roleKey: rk, pages };
     }
 
     function getPicAccessScope_() {
@@ -818,63 +761,9 @@
       if (!scope.allowedSet || scope.allowedSet.size === 0) return false;
       const candidates = [
         row.PIC, row.pic, row.Pic, row.picName, row.pic_name,
-        row.owner, row.createdBy, row.user, row.username,
-        row.branch, row.cabang, row.unit, row.divisi
+        row.owner, row.createdBy, row.user, row.username, row.branch, row.cabang, row.unit, row.divisi
       ].map(normalizeKey_).filter(Boolean);
-      return candidates.some(c => scope.allowedSet.has(c));
-    }
-
-    function extractExecBase_(rawUrl) {
-      const re = /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i;
-      const m = String(rawUrl || '').match(re);
-      return m && m[1] ? m[1] : '';
-    }
-
-    function getCachedExecUrl_(allowExpired) {
-      try {
-        const raw = localStorage.getItem(HELWA_CONFIG_CACHE_KEY);
-        if (!raw) return '';
-        const parsed = JSON.parse(raw);
-        const base = extractExecBase_(parsed && parsed.execUrl);
-        if (!base) return '';
-        if (!allowExpired && Date.now() - Number(parsed.syncedAt || 0) > CONFIG_CACHE_TTL_MS) return '';
-        return base;
-      } catch (e) { return ''; }
-    }
-
-    function resolveExecUrl_() {
-      const list = [syncedExecUrl, getCachedExecUrl_(false), API_EXEC_FALLBACK, getCachedExecUrl_(true)];
-      for (const item of list) {
-        const base = extractExecBase_(item);
-        if (/^https?:\/\//i.test(base)) return base;
-      }
-      return '';
-    }
-
-    async function fetchRequest_(baseUrl, params, timeoutMs) {
-      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = setTimeout(() => ctrl && ctrl.abort(), timeoutMs || 12000);
-      try {
-        const q = Object.assign({}, params || {}, { _t: Date.now() });
-        const qs = Object.keys(q)
-          .filter(k => q[k] !== undefined && q[k] !== null && q[k] !== '')
-          .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(q[k])))
-          .join('&');
-        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
-        const resp = await fetch(baseUrl + sep + qs, { method: 'GET', credentials: 'omit', signal: ctrl ? ctrl.signal : undefined });
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const text = await resp.text();
-        try { return JSON.parse(text); }
-        catch (e) { throw new Error('Respons server bukan JSON valid.'); }
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function callServer_(action, params) {
-      const baseUrl = resolveExecUrl_();
-      if (!baseUrl) throw new Error('API_EXEC_FALLBACK belum diisi.');
-      return fetchRequest_(baseUrl, Object.assign({ action }, params || {}), 12000);
+      return candidates.length ? candidates.some(c => scope.allowedSet.has(c)) : false;
     }
 
     function goPage(page) {
@@ -883,24 +772,20 @@
         showToast('Akses halaman "' + page + '" tidak diizinkan untuk role Anda.');
         return;
       }
-      const route = PAGE_ROUTES[page] || LOGIN_PAGE_URL;
+      const file = PAGE_ROUTES[page] || 'dashboardpwa.html';
       const tok = getToken_();
-      const sep = route.indexOf('?') === -1 ? '?' : '&';
-      window.location.href = tok ? `${route}${sep}token=${encodeURIComponent(tok)}` : route;
+      const sep = file.includes('?') ? '&' : '?';
+      window.location.href = tok ? `${file}${sep}token=${encodeURIComponent(tok)}` : file;
     }
 
     function doLogout() {
-      const tok = getToken_();
       try {
         ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
           sessionStorage.removeItem(k);
           localStorage.removeItem(k);
         });
       } catch (e) {}
-      if (tok && resolveExecUrl_()) {
-        callServer_('logout', { token: tok }).catch(() => {});
-      }
-      window.location.href = LOGIN_PAGE_URL;
+      window.location.href = PAGE_ROUTES.home;
     }
 
     function applyPageAccessUI_() {
@@ -934,7 +819,7 @@
       applyPageAccessUI_();
 
       const u = getSessionUser();
-      const uname = (u && (u.name || u.username)) || (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
+      const uname = (u && (u.name || u.username)) || 'Admin';
       document.getElementById('userName').textContent = uname;
       document.getElementById('userAvatar').textContent = String(uname).charAt(0).toUpperCase() || 'A';
       document.getElementById('userRole').textContent = (u && u.role) || roleKey.toUpperCase();
@@ -966,7 +851,8 @@
           Item: v[2] || '-',
           PIC: v[3] || 'Internal',
           CustomerName: v[6] || v[3] || 'Internal',
-          masuk, keluar, Total: masuk || keluar, Status: 'Selesai', Channel: 'Offline'
+          masuk, keluar, Total: masuk || keluar,
+          Status: 'Selesai', Channel: 'Offline'
         };
       }
       return r || {};
@@ -978,12 +864,12 @@
       const s = String(raw).trim();
       if (!s) return null;
       const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
-      if (iso) return new Date(+iso[1], +iso[2] - 1, +iso[3]);
+      if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
       const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s+.*)?$/);
-      if (dmy) return new Date(+dmy[3], +dmy[2] - 1, +dmy[1]);
+      if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
       const idText = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
       if (idText && ID_MONTHS[idText[2].toLowerCase()] !== undefined) {
-        return new Date(+idText[3], ID_MONTHS[idText[2].toLowerCase()], +idText[1]);
+        return new Date(Number(idText[3]), ID_MONTHS[idText[2].toLowerCase()], Number(idText[1]));
       }
       const dt = new Date(s);
       return isNaN(dt.getTime()) ? null : dt;
@@ -1001,18 +887,25 @@
         const r = normalizeRow_(raw);
         if (!isRowAllowedByPic_(r, scope)) return;
         const label = String(r.PIC || r.pic || r.picName || '').trim();
-        if (label && !picMap.has(normalizeKey_(label))) picMap.set(normalizeKey_(label), label);
+        if (!label) return;
+        const k = normalizeKey_(label);
+        if (!picMap.has(k)) picMap.set(k, label);
       });
+
       const options = [];
       if (scope.isGlobal) options.push('<option value="__ALL__">Semua PIC</option>');
       else if (picMap.size > 1) options.push('<option value="__SCOPE__">Semua PIC Saya</option>');
-      Array.from(picMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'id')).forEach(([k, label]) => {
-        options.push(`<option value="${esc(k)}">${esc(label)}</option>`);
-      });
+
+      Array.from(picMap.entries()).sort((a, b) => a[1].localeCompare(b[1], 'id'))
+        .forEach(([k, label]) => options.push(`<option value="${esc(k)}">${esc(label)}</option>`));
+
       if (!options.length) options.push('<option value="__NONE__">Tidak ada PIC</option>');
       sel.innerHTML = options.join('');
-      const valid = new Set(Array.from(sel.options).map(o => o.value));
-      if (!valid.has(selectedPic)) selectedPic = scope.isGlobal ? '__ALL__' : (valid.has('__SCOPE__') ? '__SCOPE__' : sel.options[0].value);
+
+      const validValues = new Set(Array.from(sel.options).map(o => o.value));
+      if (!validValues.has(selectedPic)) {
+        selectedPic = scope.isGlobal ? '__ALL__' : (validValues.has('__SCOPE__') ? '__SCOPE__' : sel.options[0].value);
+      }
       sel.value = selectedPic;
     }
 
@@ -1031,7 +924,9 @@
 
       const keys = [];
       const now = new Date();
-      for (let i = days - 1; i >= 0; i--) keys.push(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+      for (let i = days - 1; i >= 0; i--) {
+        keys.push(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+      }
       const allowed = new Set(keys);
       const mapDay = {};
       keys.forEach(k => { mapDay[k] = { total: 0, online: 0, offline: 0 }; });
@@ -1106,13 +1001,18 @@
       const cats = Object.values(catMap).sort((a, b) => b.rev - a.rev).slice(0, 8);
       const maxRev = Math.max(1, ...cats.map(x => x.rev));
       document.getElementById('trendingBreadBody').innerHTML = cats.length
-        ? cats.map((x, i) => `<tr><td>${i + 1}</td><td><div>${esc(x.name)}</div><div class="trend-bar-track"><div class="trend-bar-fill" style="width:${Math.round((x.rev / maxRev) * 100)}%"></div></div></td><td class="num-col">${x.qty}</td><td class="num-col">${money(x.rev)}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data kategori sesuai akses PIC.</td></tr>';
+        ? cats.map((x, i) => `<tr>
+            <td>${i + 1}</td>
+            <td><div>${esc(x.name)}</div><div class="trend-bar-track"><div class="trend-bar-fill" style="width:${Math.round((x.rev / maxRev) * 100)}%"></div></div></td>
+            <td class="num-col">${x.qty}</td>
+            <td class="num-col">${money(x.rev)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="4" class="loading">Belum ada data kategori pada rentang ini.</td></tr>';
 
       const parties = Object.values(partyMap).sort((a, b) => b.sum - a.sum).slice(0, 8);
       document.getElementById('topCustomersBody').innerHTML = parties.length
         ? parties.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td class="num-col">${p.cnt}</td><td class="num-col">${money(p.sum)}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data pihak sesuai akses PIC.</td></tr>';
+        : '<tr><td colspan="4" class="loading">Belum ada data pihak pada rentang ini.</td></tr>';
 
       const latest = filteredRows.slice(0, 15);
       document.getElementById('detailTxBody').innerHTML = latest.length
@@ -1154,7 +1054,20 @@
 
       document.getElementById('latestBody').innerHTML = scopedItems.length
         ? scopedItems.map(it => `<tr><td>${esc(it.name || it.nama || '-')}</td><td>${esc(it.code || it.kode || '-')}</td><td>${esc(it.category || it.kategori || '-')}</td><td class="num-col">${money(it.price ?? it.nominal ?? 0)}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan pos sesuai akses PIC.</td></tr>';
+        : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan pos.</td></tr>';
+    }
+
+    function saveCache_(rows, summary) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), rows: rows || [], summary: summary || null }));
+      } catch (e) {}
+    }
+
+    function loadCache_() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
     }
 
     function setSelectedPic(val) {
@@ -1169,86 +1082,81 @@
       else refreshAllDashboard(false);
     }
 
-    function loadCachedDashboard_() {
-      try {
-        const raw = localStorage.getItem(DASH_CACHE_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.rows)) {
-          cachedRows = parsed.rows;
-          cachedSummary = parsed.summary || null;
-          computeAndRender(selectedDays, cachedRows);
-          document.getElementById('lastSyncLabel').textContent = 'Cache lokal: ' + (parsed.syncedAt || '-');
-          return true;
-        }
-      } catch (e) {}
-      return false;
+    async function fetchFromFallbackApi_(token) {
+      if (!API_EXEC_FALLBACK) return null;
+      const url = new URL(API_EXEC_FALLBACK);
+      url.searchParams.set('action', 'dashboard');
+      if (token) url.searchParams.set('token', token);
+      const resp = await fetch(url.toString(), { method: 'GET' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return resp.json();
     }
 
-    function saveCachedDashboard_(rows, summary) {
-      try {
-        localStorage.setItem(DASH_CACHE_KEY, JSON.stringify({
-          rows: rows || cachedRows || [],
-          summary: summary || cachedSummary || null,
-          syncedAt: new Date().toLocaleTimeString('id-ID')
-        }));
-      } catch (e) {}
-    }
-
-    async function refreshAllDashboard(notify) {
+    function refreshAllDashboard(notify) {
       hideBanner();
       updateNetBadge_();
+      const runner = getRunner_();
       const token = getToken_();
 
-      if (!resolveExecUrl_()) {
-        const hasCache = loadCachedDashboard_();
-        showBanner('API_EXEC_FALLBACK belum diisi. Menampilkan data cache lokal bila ada.');
-        if (!hasCache) document.getElementById('lastSyncLabel').textContent = 'Menunggu konfigurasi API';
+      if (runner && typeof runner.getMutasiData === 'function') {
+        document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
+        runner
+          .withSuccessHandler(res => {
+            const rows = Array.isArray(res) ? res : (res && (res.rows || res.data)) || [];
+            cachedRows = rows;
+            saveCache_(rows, cachedSummary);
+            computeAndRender(selectedDays, rows);
+            document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
+            if (notify) showToast('Dashboard diperbarui.');
+          })
+          .withFailureHandler(err => showBanner('Gagal memuat data: ' + (err?.message || err)))
+          .getMutasiData(token);
         return;
       }
 
-      document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
-      try {
-        if (token) {
-          const sess = await callServer_('session', { token }).catch(() => null);
-          if (sess && sess.ok && sess.user) {
-            sessionStorage.setItem('helwa_user', JSON.stringify(sess.user));
-            localStorage.setItem('helwa_user', JSON.stringify(sess.user));
-            if (Array.isArray(sess.allowedPages)) {
-              sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(sess.allowedPages));
-              localStorage.setItem('helwa_allowed_pages', JSON.stringify(sess.allowedPages));
+      if (API_EXEC_FALLBACK && navigator.onLine !== false) {
+        document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan API...';
+        fetchFromFallbackApi_(token)
+          .then(data => {
+            const rows = Array.isArray(data?.rows) ? data.rows : [];
+            cachedRows = rows;
+            cachedSummary = data?.summary || null;
+            saveCache_(rows, cachedSummary);
+            computeAndRender(selectedDays, rows);
+            document.getElementById('lastSyncLabel').textContent = 'API Sinkron: ' + new Date().toLocaleTimeString('id-ID');
+            if (notify) showToast('Dashboard diperbarui.');
+          })
+          .catch(() => {
+            const cached = loadCache_();
+            if (cached?.rows?.length) {
+              cachedRows = cached.rows;
+              cachedSummary = cached.summary || null;
+              computeAndRender(selectedDays, cachedRows);
+              document.getElementById('lastSyncLabel').textContent = 'Cache lokal: ' + new Date(cached.ts).toLocaleTimeString('id-ID');
             }
-            buildNav();
-          }
-        }
-
-        const [mutasiRes, summaryRes] = await Promise.all([
-          callServer_('mutasi', { token }).catch(() => callServer_('mutasihelwamart', { token })),
-          callServer_('dashboard_summary', { token }).catch(() => null)
-        ]);
-
-        const rows = Array.isArray(mutasiRes) ? mutasiRes : (mutasiRes && Array.isArray(mutasiRes.rows) ? mutasiRes.rows : (mutasiRes && Array.isArray(mutasiRes.data) ? mutasiRes.data : []));
-        cachedRows = rows;
-        if (summaryRes && summaryRes.ok !== false) cachedSummary = summaryRes;
-
-        computeAndRender(selectedDays, rows);
-        saveCachedDashboard_(rows, cachedSummary);
-        document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
-        if (notify) showToast('Dashboard diperbarui.');
-      } catch (err) {
-        const hasCache = loadCachedDashboard_();
-        showBanner((hasCache ? 'Offline/gagal sinkron — menampilkan cache: ' : 'Gagal memuat data: ') + (err && err.message ? err.message : String(err)));
+            showBanner('API_EXEC_FALLBACK belum diisi atau gagal diakses. Menampilkan data cache lokal bila ada.');
+          });
+        return;
       }
+
+      const cached = loadCache_();
+      if (cached?.rows?.length) {
+        cachedRows = cached.rows;
+        cachedSummary = cached.summary || null;
+        computeAndRender(selectedDays, cachedRows);
+        document.getElementById('lastSyncLabel').textContent = 'Cache lokal: ' + new Date(cached.ts).toLocaleTimeString('id-ID');
+      } else {
+        computeAndRender(selectedDays, []);
+        document.getElementById('lastSyncLabel').textContent = 'Menunggu konfigurasi API';
+      }
+      showBanner('API_EXEC_FALLBACK belum diisi. Menampilkan data cache lokal bila ada.');
     }
 
-    window.addEventListener('online', () => { updateNetBadge_(); refreshAllDashboard(false); });
+    window.addEventListener('online', updateNetBadge_);
     window.addEventListener('offline', updateNetBadge_);
-    registerServiceWorker_();
-
     window.addEventListener('DOMContentLoaded', () => {
       initLogos();
       buildNav();
-      updateNetBadge_();
       refreshAllDashboard(false);
     });
   </script>
