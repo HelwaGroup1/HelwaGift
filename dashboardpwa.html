@@ -218,13 +218,13 @@
       <div class="container">
         <div class="banner" id="banner"></div>
 
-        <!-- Header & KPI Dashboard + Penyesuaian -->
+        <!-- Header & KPI Dashboard -->
         <div class="card">
           <div class="top-bar">
             <div>
-              <div class="eyebrow">Overview, Analytics &amp; Jurnal Penyesuaian</div>
-              <h2>Dashboard Penyesuaian</h2>
-              <div class="sub" id="metaSub">Sinkronisasi Analitik &amp; Penyesuaian • Menunggu data...</div>
+              <div class="eyebrow">Overview &amp; Analytics</div>
+              <h2 id="dashboardTitle">Dashboard Arus Kas</h2>
+              <div class="sub" id="metaSub">Sinkronisasi Analitik • Menunggu data...</div>
               <div class="pic-scope-badge" id="picScopeBadge">Scope PIC: Memuat...</div>
             </div>
             <div class="nav-actions">
@@ -254,12 +254,12 @@
             <div class="kpi">
               <div class="k-top"><span>Total Debit</span><span>↗</span></div>
               <div class="k-val masuk" id="kpiDebit">Rp 0</div>
-              <div class="k-note" id="kpiDebitNote">Jurnal penyesuaian debit</div>
+              <div class="k-note" id="kpiDebitNote">Ringkasan kas masuk / debit</div>
             </div>
             <div class="kpi">
               <div class="k-top"><span>Total Kredit</span><span>↙</span></div>
               <div class="k-val keluar" id="kpiKredit">Rp 0</div>
-              <div class="k-note" id="kpiKreditNote">Jurnal penyesuaian kredit</div>
+              <div class="k-note" id="kpiKreditNote">Ringkasan kas keluar / kredit</div>
             </div>
             <div class="kpi">
               <div class="k-top"><span>Total Periode</span><span>📈</span></div>
@@ -299,110 +299,6 @@
           </div>
         </section>
 
-        <!-- Antrean Approval Penyesuaian (Admin/SPV) -->
-        <div class="card" id="editApprovalCard" style="display:none;">
-          <div class="top-bar" style="margin-bottom:8px;">
-            <div>
-              <h3 style="margin:0;font-size:15px;color:var(--helwa-blue-dark);">Konfirmasi Edit &amp; Hapus Penyesuaian (Menunggu Approve Admin/SPV)</h3>
-              <div class="sub">Approve EDIT menerapkan perubahan; Approve HAPUS menghapus data; Reject menjaga data tetap seperti semula.</div>
-            </div>
-            <button type="button" class="sm" id="btnRefreshEdits">Muat Antrean</button>
-          </div>
-
-          <div id="waDecisionBar" class="modal-item" style="display:none;margin-bottom:10px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;">
-            <div>
-              <strong id="waDecisionTitle">Link WhatsApp Pemohon Siap</strong>
-              <div class="modal-item-meta" id="waDecisionMeta">-</div>
-            </div>
-            <div class="modal-item-actions">
-              <a id="btnOpenWaLink" href="#" target="_blank" rel="noopener noreferrer" class="badge-pill badge-online" style="text-decoration:none;">Buka WhatsApp</a>
-              <button type="button" class="sm" id="btnDismissWaBar">Tutup</button>
-            </div>
-          </div>
-
-          <div id="pendingEditsList" class="modal-list">
-            <div class="modal-item"><span class="modal-item-meta">Belum ada pengajuan edit/hapus penyesuaian.</span></div>
-          </div>
-        </div>
-
-        <!-- Form Input Penyesuaian -->
-        <div class="card">
-          <h3 style="margin:0 0 12px;font-size:15px;color:var(--helwa-blue-dark);">Input Jurnal Penyesuaian</h3>
-          <form id="penyesuaianForm">
-            <div class="form-grid">
-              <div class="field"><label for="inpTanggal">Tanggal Efektif</label><input type="date" id="inpTanggal" required></div>
-              <div class="field">
-                <label for="inpJenis">Posisi Penyesuaian</label>
-                <select id="inpJenis">
-                  <option value="DEBIT">Debit (Tambah Aset / Beban)</option>
-                  <option value="KREDIT">Kredit (Tambah Kewajiban / Pendapatan)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="inpNominal">Nominal (Desimal tanpa .00)</label>
-                <input type="text" id="inpNominal" inputmode="decimal" placeholder="contoh: 150.000 atau 150.000,5" required>
-              </div>
-              <div class="field">
-                <label for="selKategori">Akun / Pos Penyesuaian</label>
-                <div class="combo-row">
-                  <select id="selKategori" required></select>
-                  <button type="button" class="sm" id="btnOpenKatModal">Kelola</button>
-                </div>
-                <div class="hint-meta" id="katMetaText">PosKategori: - • PosRemark: -</div>
-              </div>
-              <div class="field">
-                <label for="inpPic">PIC</label>
-                <input type="text" id="inpPic" placeholder="contoh: Finance / Akunting">
-                <div class="hint-meta" id="picLockHint" style="display:none;">Terkunci otomatis sesuai nama Staff.</div>
-              </div>
-              <div class="field"><label for="inpRef">No. Referensi / Bukti</label><input type="text" id="inpRef" placeholder="contoh: ADJ-2026-001"></div>
-              <div class="field"><label for="inpPeriode">Periode Akuntansi</label><input type="month" id="inpPeriode"></div>
-              <div class="field"><label for="inpNoWa">No WA</label><input type="tel" id="inpNoWa" placeholder="contoh: 081234567890"></div>
-              <div class="field" style="grid-column:1 / -1;"><label for="inpKeterangan">Uraian / Dasar Penyesuaian</label><input type="text" id="inpKeterangan" placeholder="contoh: Koreksi selisih stok opname / penyusutan" required></div>
-            </div>
-            <div class="form-actions">
-              <button type="reset" id="btnReset">Reset</button>
-              <button type="submit" class="primary" id="btnSave">Simpan Penyesuaian</button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Filter & Tabel Penyesuaian -->
-        <div class="card">
-          <div class="panel-head">
-            <div>
-              <div class="eyebrow">Adjustment Ledger</div>
-              <h3>Daftar Jurnal Penyesuaian</h3>
-            </div>
-            <span class="badge-pill badge-status" id="selisihBadge">Selisih (D - K): Rp 0</span>
-          </div>
-
-          <div class="filter-bar">
-            <div class="field"><label for="fltSearch">Cari ID / Akun / Pos / Ref / PIC / No WA / Uraian</label><input type="text" id="fltSearch" placeholder="Ketik kata kunci..."></div>
-            <div class="field"><label for="fltPic">PIC</label><select id="fltPic"><option value="">Semua PIC</option></select></div>
-            <div class="field"><label for="fltKategori">Akun / Pos</label><select id="fltKategori"><option value="">Semua Akun</option></select></div>
-            <div class="field"><label for="fltTipe">Posisi</label><select id="fltTipe"><option value="ALL">Semua</option><option value="DEBIT">Debit</option><option value="KREDIT">Kredit</option></select></div>
-            <div class="field"><label for="fltStart">Dari Tanggal</label><input type="date" id="fltStart"></div>
-          </div>
-
-          <div class="status-line" id="penyesuaianStatus">Menyiapkan koneksi...</div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th><th>Tanggal</th><th>Periode</th><th>Akun / Pos</th><th>PosKategori</th>
-                  <th>PosRemark</th><th>PIC</th><th>No. Ref</th><th>No WA</th><th>Uraian</th>
-                  <th>Posisi</th><th>Status</th><th class="num">Nominal</th><th class="num">Saldo Kumulatif</th><th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="penyesuaianBody">
-                <tr><td colspan="15" class="loading">Memuat data penyesuaian...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
         <!-- Tren Kategori & Pihak -->
         <section class="split-grid">
           <div class="card" style="margin-bottom:0;">
@@ -411,7 +307,7 @@
                 <div class="eyebrow">Categories</div>
                 <h3>Kategori / Pos Transaksi Trend</h3>
               </div>
-              <a class="btn-link sm" href="./mutasihelwamartpwa.html">Mutasi →</a>
+              <a class="btn-link sm" data-nav-page="mutasi" href="./mutasihelwamartpwa.html">Mutasi →</a>
             </div>
             <div class="table-wrap">
               <table>
@@ -431,7 +327,7 @@
                 <div class="eyebrow">Customers &amp; PIC</div>
                 <h3>Customer / Pihak Sering Transaksi</h3>
               </div>
-              <a class="btn-link sm" href="./aruskaspwa.html">Laporan →</a>
+              <a class="btn-link sm" data-nav-page="aruskas" href="./aruskaspwa.html">Laporan →</a>
             </div>
             <div class="table-wrap">
               <table>
@@ -454,11 +350,11 @@
               <h3>Informasi Detail Transaksi Terbaru</h3>
             </div>
             <div class="nav-actions">
-              <a class="btn-link sm" href="./mutasipwa">Input Mutasi →</a>
-              <a class="btn-link sm" href="./aruskaspwa.html">Arus Kas →</a>
-              <a class="btn-link sm" href="./labarugipwa.html">Laba Rugi →</a>
-              <a class="btn-link sm" href="./neracapwa.html">Neraca →</a>
-              <a class="btn-link sm" id="btnQuickUserAdd" href="./useraddpwa.html" style="display:none;">UserAdd →</a>
+              <a class="btn-link sm" data-nav-page="mutasi" href="./mutasihelwamartpwa.html">Input Mutasi →</a>
+              <a class="btn-link sm" data-nav-page="aruskas" href="./aruskaspwa.html">Arus Kas →</a>
+              <a class="btn-link sm" data-nav-page="labarugi" href="./dashboardpwa.html?view=labarugi">Laba Rugi →</a>
+              <a class="btn-link sm" data-nav-page="neraca" href="./dashboardpwa.html?view=neraca">Neraca →</a>
+              <a class="btn-link sm" data-nav-page="useradd" id="btnQuickUserAdd" href="./useraddpwa.html" style="display:none;">UserAdd →</a>
             </div>
           </div>
           <div class="table-wrap">
@@ -481,7 +377,7 @@
               <div class="eyebrow">Catalog</div>
               <h3>Ringkasan Pos / Produk Terbaru</h3>
             </div>
-            <a class="btn-link sm" href="./index.html">Halaman Home →</a>
+            <a class="btn-link sm" data-nav-page="home" href="./index.html">Halaman Home →</a>
           </div>
           <div class="table-wrap">
             <table>
@@ -498,80 +394,6 @@
     </main>
   </div>
 
-  <!-- Modal Edit -->
-  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="editTitle">Edit Jurnal Penyesuaian</h3>
-        <button type="button" class="sm" id="btnCloseEditModal">✕ Tutup</button>
-      </div>
-      <form id="editForm">
-        <input type="hidden" id="editRowNumber"><input type="hidden" id="editTxId"><input type="hidden" id="editFingerprint">
-        <div class="form-grid">
-          <div class="field"><label for="editTanggal">Tanggal</label><input type="date" id="editTanggal" required></div>
-          <div class="field"><label for="editJenis">Posisi</label><select id="editJenis"><option value="DEBIT">Debit</option><option value="KREDIT">Kredit</option></select></div>
-          <div class="field"><label for="editNominal">Nominal</label><input type="text" id="editNominal" inputmode="decimal" required></div>
-          <div class="field"><label for="editKategori">Akun / Pos</label><input type="text" id="editKategori" required></div>
-          <div class="field"><label for="editPic">PIC</label><input type="text" id="editPic" required></div>
-          <div class="field"><label for="editRef">No. Referensi</label><input type="text" id="editRef"></div>
-          <div class="field"><label for="editPeriode">Periode</label><input type="month" id="editPeriode"></div>
-          <div class="field"><label for="editNoWa">No WA</label><input type="text" id="editNoWa"></div>
-          <div class="field" style="grid-column:1 / -1;"><label for="editKeterangan">Uraian</label><input type="text" id="editKeterangan" required></div>
-          <div class="field" style="grid-column:1 / -1;"><label for="editReason">Alasan Edit (wajib untuk konfirmasi Admin/SPV)</label><input type="text" id="editReason" placeholder="contoh: Koreksi nominal atau akun" required></div>
-        </div>
-        <div class="form-actions">
-          <button type="button" id="btnCancelEditModal">Batal</button>
-          <button type="submit" class="primary" id="btnSubmitEdit">Kirim Konfirmasi Edit</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Hapus -->
-  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="deleteTitle">Pengajuan Hapus Penyesuaian</h3>
-        <button type="button" class="sm" id="btnCloseDeleteModal">✕ Tutup</button>
-      </div>
-      <form id="deleteForm">
-        <input type="hidden" id="delRowNumber"><input type="hidden" id="delTxId"><input type="hidden" id="delFingerprint">
-        <div class="delete-preview" id="delPreviewBox">-</div>
-        <div class="form-grid">
-          <div class="field" style="grid-column:1 / -1;">
-            <label for="delReason">Alasan Hapus (wajib untuk konfirmasi Admin/SPV)</label>
-            <input type="text" id="delReason" placeholder="contoh: Jurnal ganda / salah periode" required>
-          </div>
-        </div>
-        <div class="hint-meta">Jika di-approve Admin/SPV, data akan dihapus. Jika di-reject, data tetap ada.</div>
-        <div class="form-actions">
-          <button type="button" id="btnCancelDeleteModal">Batal</button>
-          <button type="submit" class="danger" id="btnSubmitDelete">Kirim Pengajuan Hapus</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Akun / Pos Penyesuaian -->
-  <div class="modal-backdrop" id="katModal" role="dialog" aria-modal="true" aria-labelledby="katModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h3 id="katModalTitle">Kelola Akun / Pos Penyesuaian</h3>
-        <button type="button" class="sm" id="btnCloseKatModal">✕ Tutup</button>
-      </div>
-      <div class="modal-form">
-        <div class="field"><label for="mKatName">Akun / Pos</label><input type="text" id="mKatName" placeholder="contoh: Beban Penyusutan"></div>
-        <div class="field"><label for="mPosKat">PosKategori</label><input type="text" id="mPosKat" placeholder="contoh: Beban Operasional"></div>
-        <div class="field"><label for="mPosRem">PosRemark</label><input type="text" id="mPosRem" placeholder="contoh: Penyesuaian Akhir Bulan"></div>
-      </div>
-      <div class="form-actions" style="margin-top:0;margin-bottom:12px;">
-        <button type="button" class="sm" id="btnModalCancelEdit" style="display:none;">Batal Edit</button>
-        <button type="button" class="primary sm" id="btnModalSaveKat">+ Simpan / Tambah</button>
-      </div>
-      <div class="modal-list" id="katModalList"></div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
@@ -584,11 +406,7 @@
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const LOGOUT_URL = './loginpwa.html';
 
-    const CACHE_PREFIX = 'helwa_penyesuaian_cache_v1_';
     const MUTASI_CACHE_KEY = 'helwa_dash_mutasi_cache_v1';
-    const PENDING_CACHE_KEY = 'helwa_pending_penyesuaian_v1';
-    const KAT_STORAGE_KEY = 'helwa_penyesuaian_akun_master_v1';
-    const SHEET_CANDIDATES = ['Penyesuaian', 'Jurnal Penyesuaian', 'penyesuaian'];
 
     const PWA_PAGE_ROUTES = {
       home: './index.html',
@@ -599,20 +417,19 @@
       useradd: './useraddpwa.html',
       mutasi: './mutasihelwamartpwa.html',
       mutasihelwamart: './mutasihelwamartpwa.html',
-      penyesuaian: './penyesuaianpwa.html',
       login: './loginpwa.html'
     };
 
     const PAGE_PARAM_MAP = {
       home: 'home', dashboard: 'dashboard', aruskas: 'aruskas', labarugi: 'labarugi',
       neraca: 'neraca', useradd: 'useradd', mutasi: 'mutasihelwamart', mutasihelwamart: 'mutasihelwamart',
-      penyesuaian: 'penyesuaian', login: 'login'
+      login: 'login'
     };
 
     const ALLOWED_PAGES_BY_ROLE = {
-      admin: ['home', 'dashboard', 'mutasi', 'penyesuaian', 'useradd', 'aruskas', 'labarugi', 'neraca', 'login'],
-      spv: ['mutasi', 'penyesuaian', 'dashboard', 'aruskas', 'login'],
-      staff: ['home', 'dashboard', 'mutasi', 'penyesuaian', 'login'],
+      admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca', 'login'],
+      spv: ['mutasi', 'dashboard', 'aruskas', 'login'],
+      staff: ['home', 'dashboard', 'mutasi', 'login'],
       cashier: ['dashboard', 'mutasi', 'login']
     };
 
@@ -623,15 +440,14 @@
       okt: 9, oktober: 9, nov: 10, november: 10, des: 11, desember: 11
     };
 
-    let allRows = [], mutasiRows = [], pendingEdits = [], lastWaDecision_ = null, katMaster = [], editingKatIndex = -1;
-    let sheetMeta = { sheetName: 'Penyesuaian' };
-    let currentRoleKey_ = 'staff', lockedStaffPic_ = '';
-    let selectedDays = 7, selectedPic = '__ALL__';
+    let mutasiRows = [];
+    let currentRoleKey_ = 'admin';
+    let lockedStaffPic_ = '';
+    let selectedDays = 7;
+    let selectedPic = '__ALL__';
 
     const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const normPic_ = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
-    const canApproveEdit_ = () => currentRoleKey_ === 'admin' || currentRoleKey_ === 'spv';
-    const getRequestType_ = ed => (['DELETE','HAPUS'].includes(String((ed && (ed.requestType || ed.type || ed.actionType)) || '').toUpperCase())) ? 'DELETE' : 'EDIT';
 
     function parseDecimalInput(v) {
       if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
@@ -656,17 +472,6 @@
 
     const moneyNoZero = n => 'Rp ' + formatDecimalNoZero(n);
 
-    function buildFingerprint_(row) {
-      const r = row || {};
-      return [
-        String(r.date || r.tanggal || '').slice(0, 10),
-        String(r.tipe || 'DEBIT').toUpperCase(),
-        Math.round(Math.abs(parseDecimalInput(r.nominal)) * 100),
-        normPic_(r.pic),
-        String(r.note || r.keterangan || '').trim().toLowerCase()
-      ].join('|');
-    }
-
     function getExecBaseUrl_() {
       try {
         const fromQuery = new URLSearchParams(window.location.search || '').get('exec_url');
@@ -685,7 +490,7 @@
 
     function callApiJsonp_(action, payload, token) {
       return new Promise((resolve, reject) => {
-        const cb = '__helwaAdjCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const cb = '__helwaDashCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const script = document.createElement('script');
         let done = false;
         const cleanup = () => { done = true; clearTimeout(timer); try { delete window[cb]; } catch (_) { window[cb] = undefined; } script.remove(); };
@@ -724,9 +529,17 @@
     function getToken_() {
       try {
         const urlTok = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
-        if (urlTok) { sessionStorage.setItem('helwa_token', urlTok); localStorage.setItem('helwa_token', urlTok); return urlTok; }
+        if (urlTok) {
+          sessionStorage.setItem('helwa_token', urlTok);
+          localStorage.setItem('helwa_token', urlTok);
+          return urlTok;
+        }
       } catch (_) {}
       try { return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim(); } catch (_) { return ''; }
+    }
+
+    function getViewParam_() {
+      try { return (new URLSearchParams(window.location.search || '').get('view') || '').trim().toLowerCase(); } catch (_) { return ''; }
     }
 
     function normalizeRoleKey(role) {
@@ -744,7 +557,12 @@
     function readStoredAllowedPages_() {
       try {
         const arr = JSON.parse(sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages') || 'null');
-        if (Array.isArray(arr) && arr.length) return arr.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase());
+        if (Array.isArray(arr) && arr.length) {
+          return arr
+            .map(p => String(p).toLowerCase())
+            .map(p => p === 'mutasihelwamart' ? 'mutasi' : p)
+            .filter(p => p !== 'penyesuaian');
+        }
       } catch (_) {}
       return null;
     }
@@ -753,24 +571,36 @@
       const key = String(page || 'dashboard').toLowerCase();
       const tok = getToken_();
       const rel = PWA_PAGE_ROUTES[key] || './dashboardpwa.html';
+
       if (/script\.google\.com/i.test(window.location.href || '')) {
         const baseUrl = getExecBaseUrl_();
         const pageParam = PAGE_PARAM_MAP[key] || 'dashboard';
         const sep = baseUrl.includes('?') ? '&' : '?';
         return `${baseUrl}${sep}page=${encodeURIComponent(pageParam)}&outlet_id=${encodeURIComponent(OUTLET_ID)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
       }
-      return tok ? `${rel}${rel.includes('?') ? '&' : '?'}token=${encodeURIComponent(tok)}` : rel;
+
+      const urlObj = new URL(rel, window.location.href);
+      if (tok) urlObj.searchParams.set('token', tok);
+      return urlObj.pathname + urlObj.search;
     }
 
     function goPage(page) {
       const url = buildPageUrl(page);
-      try { if (window.top && window.top !== window.self) { window.top.location.href = url; return; } } catch (_) {}
-      window.location.href = url;
+      window.location.assign(url);
+    }
+
+    function syncStaticLinks_() {
+      document.querySelectorAll('[data-nav-page]').forEach(el => {
+        const key = el.getAttribute('data-nav-page');
+        if (!key) return;
+        const href = buildPageUrl(key);
+        el.setAttribute('href', href);
+        el.onclick = e => { e.preventDefault(); goPage(key); };
+      });
     }
 
     const showBanner = msg => { const el = document.getElementById('banner'); if (el) { el.textContent = msg; el.style.display = 'block'; } };
     const hideBanner = () => { const el = document.getElementById('banner'); if (el) { el.style.display = 'none'; el.textContent = ''; } };
-    const setStatus = (msg, isErr) => { const el = document.getElementById('penyesuaianStatus'); if (el) { el.textContent = msg; el.className = 'status-line' + (isErr ? ' err' : ''); } };
     const showToast = msg => { const el = document.getElementById('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); };
 
     function syncNetBadge() {
@@ -811,37 +641,42 @@
       } catch (_) {}
     }
 
-    function applyStaffPicLock_(roleKey, userObj) {
-      const rk = normalizeRoleKey(roleKey);
-      const inpPic = document.getElementById('inpPic'), fltPic = document.getElementById('fltPic'), hintEl = document.getElementById('picLockHint');
-      if (rk === 'staff') {
-        const staffName = String((userObj && (userObj.pic || userObj.name || userObj.nama || userObj.username)) || '').trim();
-        lockedStaffPic_ = staffName;
-        if (inpPic && staffName) { inpPic.value = staffName; inpPic.readOnly = true; }
-        if (hintEl) hintEl.style.display = staffName ? '' : 'none';
-        if (fltPic && staffName) {
-          if (!Array.from(fltPic.options).some(o => normPic_(o.value) === normPic_(staffName))) {
-            const opt = document.createElement('option'); opt.value = staffName; opt.textContent = staffName; fltPic.appendChild(opt);
+    async function hydrateSessionFromToken_() {
+      const tok = getToken_();
+      if (!tok || !navigator.onLine) return;
+      try {
+        const res = await apiCall_('session', {}, tok);
+        if (res && res.ok && res.user) {
+          sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
+          localStorage.setItem('helwa_user', JSON.stringify(res.user));
+          if (Array.isArray(res.allowedPages) && res.allowedPages.length) {
+            const cleaned = res.allowedPages.map(p => String(p).toLowerCase()).filter(p => p !== 'penyesuaian');
+            sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(cleaned));
+            localStorage.setItem('helwa_allowed_pages', JSON.stringify(cleaned));
           }
-          fltPic.value = staffName; fltPic.disabled = true;
         }
-      } else {
-        lockedStaffPic_ = '';
-        if (inpPic) inpPic.readOnly = false;
-        if (hintEl) hintEl.style.display = 'none';
-        if (fltPic) fltPic.disabled = false;
-      }
+      } catch (_) {}
     }
 
     function buildNav() {
       const u = readCachedUser_();
       const rk = normalizeRoleKey(u && (u.roleKey || u.role));
       currentRoleKey_ = rk;
-      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
+      lockedStaffPic_ = rk === 'staff' ? String((u && (u.pic || u.name || u.nama || u.username)) || '').trim() : '';
+
+      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.admin;
       const storedPages = readStoredAllowedPages_();
       let finalAllowed = storedPages ? roleDefault.filter(p => storedPages.includes(p) || p === 'login') : roleDefault.slice();
-      if (rk !== 'cashier' && !finalAllowed.includes('penyesuaian')) finalAllowed.push('penyesuaian');
       if (!finalAllowed.length) finalAllowed = roleDefault;
+
+      const view = getViewParam_();
+      const activeKey = view === 'labarugi' ? 'labarugi' : (view === 'neraca' ? 'neraca' : 'dashboard');
+      const titleEl = document.getElementById('dashboardTitle');
+      if (titleEl) {
+        titleEl.textContent = view === 'labarugi'
+          ? 'Dashboard Laba Rugi'
+          : (view === 'neraca' ? 'Dashboard Neraca' : 'Dashboard Arus Kas');
+      }
 
       document.getElementById('roleBadge').textContent = 'Role: ' + ((u && u.role) || rk.toUpperCase());
       const uname = (u && (u.name || u.username)) ? (u.name || u.username) : (rk === 'admin' ? 'Admin' : rk.toUpperCase());
@@ -864,17 +699,17 @@
         { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
         { key: 'neraca', label: 'Neraca', icon: '◫' },
         { key: 'mutasi', label: 'Mutasi', icon: '▤' },
-        { key: 'penyesuaian', label: 'Penyesuaian', icon: '✎' },
         { key: 'useradd', label: 'UserAdd', icon: '👤' },
         { key: 'login', label: 'Login', icon: '🔑' }
       ].filter(it => finalAllowed.includes(it.key));
 
       document.getElementById('sideNav').innerHTML = items.map(it => `
-        <a href="${esc(buildPageUrl(it.key))}" target="_top" rel="noopener" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'dashboard' ? 'active' : ''}">
+        <a href="${esc(buildPageUrl(it.key))}" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === activeKey ? 'active' : ''}">
           <span>${it.icon}</span>${esc(it.label)}
         </a>
       `).join('');
-      applyStaffPicLock_(rk, u);
+
+      syncStaticLinks_();
     }
 
     function parseDate(raw) {
@@ -897,18 +732,19 @@
     function normalizeMutasiRow_(r) {
       if (r && Array.isArray(r.values)) {
         const v = r.values, masuk = parseDecimalInput(v[3]), keluar = parseDecimalInput(v[4]);
-        return { id: String(r.rowNumber || v[0] || '-'), date: String(v[1] || '-'), pic: String(v[12] || 'Internal'), party: String(v[6] || v[12] || 'Internal'), channel: 'Offline', note: String(v[11] || '-'), status: 'Selesai', category: String(v[9] || 'Umum'), total: masuk || keluar };
+        return { id: String(r.rowNumber || v[0] || '-'), date: String(v[1] || '-'), pic: String(v[12] || 'Internal'), party: String(v[6] || v[12] || 'Internal'), channel: 'Offline', note: String(v[11] || '-'), status: 'Selesai', category: String(v[9] || 'Umum'), masuk, keluar, total: masuk || keluar };
       }
       const masuk = parseDecimalInput(r.masuk ?? r.Masuk ?? 0), keluar = parseDecimalInput(r.keluar ?? r.Keluar ?? 0);
-      return { id: String(r.rowNumber || r.OrderID || r.id || '-'), date: String(r.tanggal || r.date || r.Date || '-'), pic: String(r.pic || r.PIC || 'Internal'), party: String(r.customer || r.CustomerName || r.pic || r.PIC || 'Internal'), channel: String(r.channel || r.Channel || 'Offline'), note: String(r.keterangan || r.note || r.Item || '-'), status: String(r.status || r.Status || 'Selesai'), category: String(r.kategori || r.category || r.Category || 'Umum'), total: parseDecimalInput(r.nominal ?? r.Total ?? (masuk || keluar)) };
+      return { id: String(r.rowNumber || r.OrderID || r.id || '-'), date: String(r.tanggal || r.date || r.Date || '-'), pic: String(r.pic || r.PIC || 'Internal'), party: String(r.customer || r.CustomerName || r.pic || r.PIC || 'Internal'), channel: String(r.channel || r.Channel || 'Offline'), note: String(r.keterangan || r.note || r.Item || '-'), status: String(r.status || r.Status || 'Selesai'), category: String(r.kategori || r.category || r.Category || 'Umum'), masuk, keluar, total: parseDecimalInput(r.nominal ?? r.Total ?? (masuk || keluar)) };
     }
 
     function renderAnalytics_() {
-      const sourceRows = (mutasiRows.length ? mutasiRows : allRows).map(normalizeMutasiRow_);
+      const sourceRows = mutasiRows.map(normalizeMutasiRow_);
       const picSelect = document.getElementById('picFilterSelect');
       const prevPic = picSelect.value;
       const picMap = new Map();
       sourceRows.forEach(r => { const k = normPic_(r.pic); if (k && k !== '-') picMap.set(k, r.pic); });
+
       if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
         picSelect.innerHTML = `<option value="${esc(normPic_(lockedStaffPic_))}">${esc(lockedStaffPic_)}</option>`;
         selectedPic = normPic_(lockedStaffPic_);
@@ -930,7 +766,7 @@
       keys.forEach(k => { mapDay[k] = { total: 0, online: 0, offline: 0 }; });
 
       const catMap = {}, partyMap = {};
-      let periodTotal = 0, periodOnline = 0, periodOffline = 0, pendingCnt = 0;
+      let periodTotal = 0, periodOnline = 0, periodOffline = 0, pendingCnt = 0, totalMasuk = 0, totalKeluar = 0;
 
       scoped.forEach(r => {
         const isCancel = String(r.status).toLowerCase() === 'cancel';
@@ -939,6 +775,10 @@
         const dk = dt ? dayKey(dt) : '';
         const isOnline = String(r.channel).toLowerCase().includes('online');
         const amt = isCancel ? 0 : r.total;
+        if (!isCancel) {
+          totalMasuk += r.masuk || 0;
+          totalKeluar += r.keluar || 0;
+        }
         if (!isCancel && dk && allowed.has(dk)) {
           mapDay[dk].total += amt;
           periodTotal += amt;
@@ -950,10 +790,13 @@
         }
       });
 
+      document.getElementById('kpiDebit').textContent = moneyNoZero(totalMasuk);
+      document.getElementById('kpiKredit').textContent = moneyNoZero(totalKeluar);
+      document.getElementById('kpiPending').textContent = String(pendingCnt);
       document.getElementById('periodTotalSales').textContent = moneyNoZero(periodTotal);
       document.getElementById('periodChannelSplit').textContent = `Online ${moneyNoZero(periodOnline)} • Offline ${moneyNoZero(periodOffline)}`;
       document.getElementById('dailyChartBadge').textContent = `${selectedDays} Hari`;
-      document.getElementById('productCount').textContent = String(Object.keys(catMap).length || katMaster.length);
+      document.getElementById('productCount').textContent = String(Object.keys(catMap).length);
       document.getElementById('lowStockCount').textContent = String(pendingCnt);
 
       if (typeof Chart !== 'undefined') {
@@ -987,433 +830,65 @@
     };
     window.setSelectedPic = val => { selectedPic = val || '__ALL__'; renderAnalytics_(); };
 
-    function loadKatMaster_() {
-      const defaults = [
-        { kategori: 'Beban Penyusutan', posKategori: 'Beban Operasional', posRemark: 'Aset Tetap' },
-        { kategori: 'Perlengkapan Terpakai', posKategori: 'Beban Operasional', posRemark: 'Stock Opname' },
-        { kategori: 'Pendapatan Diterima Dimuka', posKategori: 'Kewajiban', posRemark: 'Penyesuaian Periode' }
-      ];
-      try { const raw = JSON.parse(localStorage.getItem(KAT_STORAGE_KEY) || '[]'); katMaster = Array.isArray(raw) && raw.length ? raw : defaults; } catch (_) { katMaster = defaults; }
-    }
-    const saveKatMaster_ = () => { try { localStorage.setItem(KAT_STORAGE_KEY, JSON.stringify(katMaster)); } catch (_) {} };
-
-    function mergeKatMasterFromRows_() {
-      const map = new Map();
-      katMaster.forEach(item => { const key = String(item.kategori || '').trim().toLowerCase(); if (key) map.set(key, { ...item }); });
-      allRows.forEach(r => { const k = String(r.category || '').trim(); if (k && !map.has(k.toLowerCase())) map.set(k.toLowerCase(), { kategori: k, posKategori: r.posKategori && r.posKategori !== '-' ? r.posKategori : 'Umum', posRemark: r.posRemark || '' }); });
-      katMaster = Array.from(map.values()).sort((a,b) => a.kategori.localeCompare(b.kategori, 'id'));
-      saveKatMaster_();
-    }
-
-    function updateKatMetaPreview_() {
-      const item = katMaster[Number(document.getElementById('selKategori').value)];
-      document.getElementById('katMetaText').textContent = item ? `PosKategori: ${item.posKategori || '-'} • PosRemark: ${item.posRemark || '-'}` : 'PosKategori: - • PosRemark: -';
-    }
-
-    function rebuildDropdowns_() {
-      const selKat = document.getElementById('selKategori'), fltKat = document.getElementById('fltKategori'), fltPic = document.getElementById('fltPic');
-      const prevFltKat = fltKat.value, prevFltPic = fltPic.value;
-      const prevKatName = (katMaster[Number(selKat.value)] && katMaster[Number(selKat.value)].kategori) || '';
-      selKat.innerHTML = katMaster.map((item, i) => `<option value="${i}">${esc(item.kategori)} (${esc(item.posKategori || '-')})</option>`).join('');
-      if (prevKatName) { const idx = katMaster.findIndex(x => x.kategori.toLowerCase() === prevKatName.toLowerCase()); if (idx >= 0) selKat.value = String(idx); }
-      updateKatMetaPreview_();
-      const names = Array.from(new Set(katMaster.map(x => x.kategori).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'id'));
-      fltKat.innerHTML = '<option value="">Semua Akun</option>' + names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      if (prevFltKat && names.includes(prevFltKat)) fltKat.value = prevFltKat;
-      const pics = Array.from(new Set(allRows.map(r => String(r.pic || '').trim()).filter(v => v && v !== '-'))).sort((a,b) => a.localeCompare(b, 'id'));
-      if (lockedStaffPic_ && !pics.some(p => normPic_(p) === normPic_(lockedStaffPic_))) pics.unshift(lockedStaffPic_);
-      fltPic.innerHTML = '<option value="">Semua PIC</option>' + pics.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-      if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
-        const matchOpt = Array.from(fltPic.options).find(o => normPic_(o.value) === normPic_(lockedStaffPic_));
-        fltPic.value = matchOpt ? matchOpt.value : lockedStaffPic_; fltPic.disabled = true;
-      } else { fltPic.disabled = false; if (prevFltPic && Array.from(fltPic.options).some(o => o.value === prevFltPic)) fltPic.value = prevFltPic; }
-    }
-
-    function renderKatModalList_() {
-      const list = document.getElementById('katModalList');
-      list.innerHTML = katMaster.length ? katMaster.map((item, idx) => `<div class="modal-item"><div><strong>${esc(item.kategori)}</strong><div class="modal-item-meta">PosKategori: ${esc(item.posKategori || '-')} • PosRemark: ${esc(item.posRemark || '-')}</div></div><div class="modal-item-actions"><button type="button" class="sm" onclick="editKatItem(${idx})">Edit</button><button type="button" class="sm danger" onclick="deleteKatItem(${idx})">Hapus</button></div></div>`).join('') : '<div class="modal-item"><span class="modal-item-meta">Belum ada akun penyesuaian.</span></div>';
-    }
-
-    function openKatModal() {
-      editingKatIndex = -1;
-      ['mKatName','mPosKat','mPosRem'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('btnModalCancelEdit').style.display = 'none';
-      document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah';
-      renderKatModalList_();
-      document.getElementById('katModal').classList.add('open');
-    }
-    const closeKatModal = () => document.getElementById('katModal').classList.remove('open');
-
-    window.editKatItem = idx => { const item = katMaster[idx]; if (!item) return; editingKatIndex = idx; document.getElementById('mKatName').value = item.kategori || ''; document.getElementById('mPosKat').value = item.posKategori || ''; document.getElementById('mPosRem').value = item.posRemark || ''; document.getElementById('btnModalCancelEdit').style.display = ''; document.getElementById('btnModalSaveKat').textContent = 'Update Akun'; };
-    window.deleteKatItem = idx => { const item = katMaster[idx]; if (!item) return; katMaster.splice(idx, 1); saveKatMaster_(); rebuildDropdowns_(); renderKatModalList_(); showToast(`Akun "${item.kategori}" dihapus.`); };
-
-    function saveKatFromModal() {
-      const kategori = document.getElementById('mKatName').value.trim(), posKategori = document.getElementById('mPosKat').value.trim() || 'Umum', posRemark = document.getElementById('mPosRem').value.trim();
-      if (!kategori) { showToast('Nama Akun / Pos wajib diisi.'); return; }
-      const record = { kategori, posKategori, posRemark };
-      if (editingKatIndex >= 0 && katMaster[editingKatIndex]) katMaster[editingKatIndex] = record;
-      else { const dup = katMaster.findIndex(x => x.kategori.toLowerCase() === kategori.toLowerCase()); if (dup >= 0) katMaster[dup] = record; else katMaster.push(record); }
-      katMaster.sort((a,b) => a.kategori.localeCompare(b.kategori, 'id'));
-      saveKatMaster_(); rebuildDropdowns_();
-      const newIdx = katMaster.findIndex(x => x.kategori.toLowerCase() === kategori.toLowerCase());
-      if (newIdx >= 0) document.getElementById('selKategori').value = String(newIdx);
-      updateKatMetaPreview_(); editingKatIndex = -1;
-      ['mKatName','mPosKat','mPosRem'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('btnModalCancelEdit').style.display = 'none';
-      document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah';
-      renderKatModalList_(); showToast('Akun penyesuaian tersimpan.');
-    }
-
-    function normalizeRow_(r) {
-      const debit = parseDecimalInput(r.debit ?? r.Debit ?? r.masuk ?? 0), kredit = parseDecimalInput(r.kredit ?? r.Kredit ?? r.keluar ?? 0);
-      const tipe = String(r.tipe || r.posisi || r.jenis || (kredit > 0 && debit === 0 ? 'KREDIT' : 'DEBIT')).toUpperCase();
-      const dateStr = String(r.tanggal || r.date || '-').trim();
-      return { rowNumber: Number(r.rowNumber || r.no || r.id || 0), id: String(r.rowNumber || r.no || r.id || '-').trim(), date: dateStr, periode: String(r.periode || dateStr.slice(0,7) || '-').trim(), category: String(r.kategori || r.akun || r.category || 'Umum').trim(), posKategori: String(r.posKategori || r.PosKategori || r.kategori || '-').trim(), posRemark: String(r.posRemark || r.PosRemark || '').trim(), pic: String(r.pic || r.PIC || '-').trim(), refNo: String(r.refNo || r.ref || r.noRef || '-').trim(), wa: String(r.noWa || r.wa || '-').trim(), note: String(r.keterangan || r.uraian || r.note || '-').trim(), tipe, debit, kredit, nominal: parseDecimalInput(r.nominal) || (tipe === 'KREDIT' ? kredit : debit) };
-    }
-
-    function getRowEditStatus_(row) {
-      const rowNum = Number(row.rowNumber || row.id);
-      if (!rowNum) return null;
-      const pending = pendingEdits.find(e => Number(e.rowNumber) === rowNum && String(e.status || 'PENDING').toUpperCase() === 'PENDING');
-      return pending ? getRequestType_(pending) : null;
-    }
-
-    const cacheKey_ = sheetName => `${CACHE_PREFIX}${OUTLET_ID}_${sheetName}_${(currentRoleKey_ === 'staff' && lockedStaffPic_) ? normPic_(lockedStaffPic_) : currentRoleKey_}`;
-    const clearCache_ = () => SHEET_CANDIDATES.forEach(s => { try { localStorage.removeItem(cacheKey_(s)); } catch (_) {} });
-
-    function showWaDecisionLink_(info) {
-      const bar = document.getElementById('waDecisionBar'), linkEl = document.getElementById('btnOpenWaLink');
-      if (!bar || !linkEl) return;
-      if (!info || !info.waLink) { bar.style.display = 'none'; return; }
-      linkEl.href = info.waLink;
-      document.getElementById('waDecisionTitle').textContent = `Notifikasi WA (${info.decision || 'Selesai'})`;
-      document.getElementById('waDecisionMeta').textContent = `Row #${info.rowNumber || '-'} • ${info.message || 'Klik untuk membuka WhatsApp pemohon.'}`;
-      bar.style.display = 'flex';
-    }
-
-    function renderPendingEdits_() {
-      const card = document.getElementById('editApprovalCard'), listEl = document.getElementById('pendingEditsList');
-      if (!card || !listEl) return;
-      if (!canApproveEdit_()) { card.style.display = 'none'; return; }
-      card.style.display = '';
-      if (lastWaDecision_ && lastWaDecision_.waLink) showWaDecisionLink_(lastWaDecision_);
-      const items = pendingEdits.filter(e => String(e.status || 'PENDING').toUpperCase() === 'PENDING');
-      document.getElementById('kpiPending').textContent = String(items.length);
-      if (!items.length) { listEl.innerHTML = '<div class="modal-item"><span class="modal-item-meta">Tidak ada pengajuan edit/hapus penyesuaian.</span></div>'; return; }
-      listEl.innerHTML = items.map(ed => {
-        const reqType = getRequestType_(ed);
-        const typeBadge = reqType === 'DELETE' ? '<span class="badge DELETE_REQ">HAPUS</span>' : '<span class="badge PENDING">EDIT</span>';
-        const isLocal = String(ed.id || '').startsWith('LOCAL-');
-        return `<div class="modal-item"><div>${typeBadge} <strong>Row #${esc(ed.rowNumber)} • ${esc(ed.tipe || '-')} ${esc(moneyNoZero(ed.nominal))} • ${esc(ed.category || '-')}</strong>${isLocal ? '<span class="badge PENDING" style="margin-left:4px;">LOKAL</span>' : ''}<div class="modal-item-meta">PIC: ${esc(ed.pic || '-')} • Oleh: ${esc(ed.requestedBy || '-')} • Uraian: ${esc(ed.note || '-')}</div><div class="modal-item-meta">Alasan: ${esc(ed.reason || '-')}</div></div><div class="modal-item-actions">${ed.waLink ? `<a href="${esc(ed.waLink)}" target="_blank" rel="noopener noreferrer" class="badge-pill badge-online" style="text-decoration:none;">Buka WA</a>` : ''}<button type="button" class="sm primary" onclick="decidePenyesuaian('${esc(ed.id)}','approve','${reqType}')">Approve</button><button type="button" class="sm danger" onclick="decidePenyesuaian('${esc(ed.id)}','reject','${reqType}')">Reject</button></div></div>`;
-      }).join('');
-    }
-
-    const readLocalEdits_ = () => { try { const r = JSON.parse(localStorage.getItem(PENDING_CACHE_KEY) || '[]'); return Array.isArray(r) ? r : []; } catch (_) { return []; } };
-    const saveLocalEdits_ = list => { try { localStorage.setItem(PENDING_CACHE_KEY, JSON.stringify(list || [])); } catch (_) {} };
-
-    async function loadPendingEdits_() {
-      const localPending = readLocalEdits_().filter(e => String(e.status || 'PENDING').toUpperCase() === 'PENDING');
-      if (!canApproveEdit_()) { pendingEdits = localPending; renderPendingEdits_(); renderTable_(); return; }
-      try {
-        const res = await apiCall_('getPendingPenyesuaianEdits', {}, getToken_());
-        if (res && res.ok && Array.isArray(res.edits)) {
-          const localMap = new Map(localPending.filter(x => x.waLink).map(x => [String(x.id), x.waLink]));
-          const serverEdits = res.edits.map(ed => Object.assign({}, ed, { requestType: getRequestType_(ed), waLink: ed.waLink || localMap.get(String(ed.id)) || '' }));
-          const serverIds = new Set(serverEdits.map(x => String(x.id)));
-          pendingEdits = localPending.filter(x => String(x.id).startsWith('LOCAL-') && !serverIds.has(String(x.id))).concat(serverEdits);
-          saveLocalEdits_(pendingEdits);
-        } else pendingEdits = localPending;
-      } catch (_) { pendingEdits = localPending; }
-      renderPendingEdits_(); renderTable_();
-    }
-
-    window.openEditModal = rowIndex => {
-      const r = allRows[rowIndex]; if (!r) return;
-      document.getElementById('editRowNumber').value = r.rowNumber || r.id || '';
-      document.getElementById('editTxId').value = r.id || '';
-      document.getElementById('editFingerprint').value = buildFingerprint_(r);
-      document.getElementById('editTanggal').value = (r.date || '').slice(0, 10);
-      document.getElementById('editJenis').value = r.tipe === 'KREDIT' ? 'KREDIT' : 'DEBIT';
-      document.getElementById('editNominal').value = formatDecimalNoZero(r.nominal || 0);
-      document.getElementById('editKategori').value = r.category || 'Umum';
-      document.getElementById('editPic').value = r.pic || lockedStaffPic_ || '';
-      document.getElementById('editRef').value = r.refNo || '-';
-      document.getElementById('editPeriode').value = (r.periode || r.date || '').slice(0, 7);
-      document.getElementById('editNoWa').value = r.wa || '-';
-      document.getElementById('editKeterangan').value = r.note || '';
-      document.getElementById('editReason').value = '';
-      const inpEditPic = document.getElementById('editPic');
-      inpEditPic.readOnly = currentRoleKey_ === 'staff' && Boolean(lockedStaffPic_);
-      if (inpEditPic.readOnly) inpEditPic.value = lockedStaffPic_;
-      document.getElementById('editModal').classList.add('open');
-    };
-
-    window.openDeleteModal = rowIndex => {
-      const r = allRows[rowIndex]; if (!r) return;
-      const rowNumber = Number(r.rowNumber || r.id || 0);
-      document.getElementById('delRowNumber').value = rowNumber || '';
-      document.getElementById('delTxId').value = r.id || '';
-      document.getElementById('delFingerprint').value = buildFingerprint_(r);
-      document.getElementById('delReason').value = '';
-      document.getElementById('delPreviewBox').innerHTML = `<strong>Row #${esc(rowNumber || r.id)}</strong> • ${esc(r.date)} • <span class="badge ${esc(r.tipe)}">${esc(r.tipe)}</span> <strong>${esc(moneyNoZero(r.nominal))}</strong><br>Akun: ${esc(r.category)} • PIC: ${esc(r.pic)} • Uraian: ${esc(r.note)}`;
-      document.getElementById('deleteModal').classList.add('open');
-    };
-
-    const closeEditModal = () => document.getElementById('editModal').classList.remove('open');
-    const closeDeleteModal = () => document.getElementById('deleteModal').classList.remove('open');
-
-    async function handleSubmitDelete(e) {
-      e.preventDefault(); hideBanner();
-      const token = getToken_();
-      if (!token) { showBanner('Sesi login kosong/habis. Silakan login ulang.'); return; }
-      const rowNumber = Number(document.getElementById('delRowNumber').value || 0);
-      const reason = document.getElementById('delReason').value.trim();
-      if (!rowNumber || !reason) { showToast('Baris dan alasan hapus wajib diisi.'); return; }
-      const r = allRows.find(x => Number(x.rowNumber || x.id) === rowNumber) || {};
-      const user = readCachedUser_() || {};
-      const payload = { rowNumber, txId: document.getElementById('delTxId').value || r.id || '', fingerprint: document.getElementById('delFingerprint').value || buildFingerprint_(r), requestType: 'DELETE', tipe: r.tipe || 'DEBIT', nominal: r.nominal || 0, category: r.category || 'Umum', pic: r.pic || lockedStaffPic_ || '-', refNo: r.refNo || '-', noWa: r.wa || '-', note: r.note || '-', reason, requestedBy: user.name || user.username || currentRoleKey_ };
-      const btn = document.getElementById('btnSubmitDelete'); btn.disabled = true; btn.textContent = 'Mengirim...';
-      try {
-        const res = await apiCall_('requestPenyesuaianDelete', payload, token);
-        if (!res || res.ok === false) throw new Error((res && res.message) || 'Backend menolak pengajuan hapus.');
-        showToast(res.message || 'Pengajuan hapus dikirim ke Admin/SPV.');
-        closeDeleteModal(); await loadPendingEdits_(); await loadAll();
-      } catch (err) {
-        const list = readLocalEdits_(); list.unshift(Object.assign({ id: 'LOCAL-DEL-' + Date.now(), status: 'PENDING', requestedAt: new Date().toISOString() }, payload));
-        saveLocalEdits_(list); pendingEdits = list; renderPendingEdits_(); renderTable_(); closeDeleteModal();
-        showBanner('Pengajuan hapus masuk antrean lokal: ' + (err.message || 'menunggu koneksi server.'));
-      } finally { btn.disabled = false; btn.textContent = 'Kirim Pengajuan Hapus'; }
-    }
-
-    async function handleSubmitEdit(e) {
-      e.preventDefault(); hideBanner();
-      const token = getToken_();
-      if (!token) { showBanner('Sesi login kosong/habis. Silakan login ulang.'); return; }
-      const rowNumber = Number(document.getElementById('editRowNumber').value || 0);
-      const nominal = parseDecimalInput(document.getElementById('editNominal').value);
-      const tipe = document.getElementById('editJenis').value;
-      const reason = document.getElementById('editReason').value.trim();
-      if (!rowNumber || nominal <= 0 || !reason) { showToast('Lengkapi data dan alasan edit.'); return; }
-      const user = readCachedUser_() || {};
-      const r = allRows.find(x => Number(x.rowNumber || x.id) === rowNumber) || {};
-      const payload = { rowNumber, fingerprint: document.getElementById('editFingerprint').value || buildFingerprint_(r), requestType: 'EDIT', tanggal: document.getElementById('editTanggal').value, periode: document.getElementById('editPeriode').value || document.getElementById('editTanggal').value.slice(0,7), tipe, nominal, debit: tipe === 'DEBIT' ? nominal : 0, kredit: tipe === 'KREDIT' ? nominal : 0, category: document.getElementById('editKategori').value.trim() || 'Umum', pic: (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('editPic').value.trim() || 'Internal'), refNo: document.getElementById('editRef').value.trim() || '-', noWa: document.getElementById('editNoWa').value.trim() || '-', note: document.getElementById('editKeterangan').value.trim(), reason, requestedBy: user.name || user.username || currentRoleKey_ };
-      const btn = document.getElementById('btnSubmitEdit'); btn.disabled = true; btn.textContent = 'Mengirim...';
-      try {
-        const res = await apiCall_('requestPenyesuaianEdit', payload, token);
-        if (!res || res.ok === false) throw new Error((res && res.message) || 'Backend menolak pengajuan edit.');
-        showToast(res.message || 'Konfirmasi edit dikirim ke Admin/SPV.');
-        closeEditModal(); await loadPendingEdits_(); await loadAll();
-      } catch (err) {
-        const list = readLocalEdits_(); list.unshift(Object.assign({ id: 'LOCAL-EDIT-' + Date.now(), status: 'PENDING', requestedAt: new Date().toISOString() }, payload));
-        saveLocalEdits_(list); pendingEdits = list; renderPendingEdits_(); renderTable_(); closeEditModal();
-        showBanner('Pengajuan edit masuk antrean lokal: ' + (err.message || 'menunggu koneksi server.'));
-      } finally { btn.disabled = false; btn.textContent = 'Kirim Konfirmasi Edit'; }
-    }
-
-    window.decidePenyesuaian = async (editId, decision, reqTypeHint) => {
+    async function loadAll() {
       hideBanner();
-      if (!canApproveEdit_()) { showToast('Hanya Admin atau SPV yang bisa approve/reject.'); return; }
+      syncNetBadge();
+      await hydrateSessionFromToken_();
+      buildNav();
+
       const token = getToken_();
-      if (!token) { showToast('Sesi kosong/expired. Silakan login ulang.'); return; }
-      const catatan = decision === 'reject' ? (prompt('Alasan penolakan (opsional):') || '') : '';
-      const targetEdit = pendingEdits.find(x => String(x.id) === String(editId));
-      const reqType = targetEdit ? getRequestType_(targetEdit) : (reqTypeHint || 'EDIT');
-      try {
-        const res = await apiCall_(decision === 'approve' ? 'approvePenyesuaianEdit' : 'rejectPenyesuaianEdit', { editId, requestType: reqType, rowNumber: targetEdit ? targetEdit.rowNumber : '', fingerprint: targetEdit ? (targetEdit.fingerprint || buildFingerprint_(targetEdit)) : '', catatan }, token);
-        if (!res || res.ok === false) {
-          const msg = (res && res.message) || 'Gagal memproses konfirmasi.';
-          if (String(editId).startsWith('LOCAL-') && /tidak ditemukan/i.test(msg)) {
-            const cleaned = readLocalEdits_().filter(x => String(x.id) !== String(editId));
-            saveLocalEdits_(cleaned); pendingEdits = cleaned; renderPendingEdits_(); renderTable_(); showToast('Antrean lokal dibersihkan.'); return;
-          }
-          throw new Error(msg);
-        }
-        if (res.waLink) { lastWaDecision_ = { editId, rowNumber: targetEdit ? targetEdit.rowNumber : '', decision: decision === 'approve' ? 'APPROVED' : 'REJECTED', waLink: res.waLink, message: res.message || '' }; showWaDecisionLink_(lastWaDecision_); }
-        const updatedLocal = readLocalEdits_().filter(x => String(x.id) !== String(editId));
-        saveLocalEdits_(updatedLocal); pendingEdits = updatedLocal;
-        clearCache_(); showToast(res.message || 'Diproses.');
-        await loadPendingEdits_(); await loadAll();
-      } catch (err) { showBanner('Error ' + decision.toUpperCase() + ': ' + (err.message || 'Gagal memproses.')); }
-    };
+      document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
 
-    function renderTable_() {
-      const q = (document.getElementById('fltSearch').value || '').trim().toLowerCase();
-      const picFilter = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? normPic_(lockedStaffPic_) : normPic_(document.getElementById('fltPic').value);
-      const kat = document.getElementById('fltKategori').value, tipe = document.getElementById('fltTipe').value, startDate = document.getElementById('fltStart').value;
-
-      const filtered = allRows.filter(r => {
-        if (picFilter && normPic_(r.pic) !== picFilter) return false;
-        if (kat && r.category !== kat) return false;
-        if (tipe !== 'ALL' && r.tipe !== tipe) return false;
-        if (startDate && r.date && r.date < startDate) return false;
-        if (q && !`${r.id} ${r.periode} ${r.category} ${r.posKategori} ${r.posRemark} ${r.pic} ${r.refNo} ${r.wa} ${r.note} ${r.date}`.toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      let totalDebit = 0, totalKredit = 0;
-      filtered.forEach(r => { totalDebit += r.tipe === 'DEBIT' ? r.nominal : r.debit; totalKredit += r.tipe === 'KREDIT' ? r.nominal : r.kredit; });
-      const selisih = totalDebit - totalKredit;
-
-      document.getElementById('kpiDebit').textContent = moneyNoZero(totalDebit);
-      document.getElementById('kpiKredit').textContent = moneyNoZero(totalKredit);
-      const selBadge = document.getElementById('selisihBadge');
-      selBadge.textContent = `Selisih (D - K): ${moneyNoZero(selisih)}`;
-      selBadge.className = 'badge-pill ' + (selisih < 0 ? 'badge-cancel' : 'badge-online');
-
-      const tbody = document.getElementById('penyesuaianBody');
-      if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="15" class="loading">Tidak ada data penyesuaian yang cocok.</td></tr>';
-        setStatus('0 jurnal penyesuaian ditampilkan.');
-        return;
-      }
-
-      let running = 0; const saldoMap = new Map();
-      filtered.slice().reverse().forEach(r => { running += (r.tipe === 'DEBIT' ? r.nominal : -r.nominal); saldoMap.set(r, running); });
-
-      const displayRows = filtered.slice(0, 200);
-      tbody.innerHTML = displayRows.map(r => {
-        const editStatus = getRowEditStatus_(r);
-        const statusBadge = editStatus === 'DELETE' ? '<span class="badge DELETE_REQ">PENDING HAPUS</span>' : editStatus === 'EDIT' ? '<span class="badge PENDING">PENDING EDIT</span>' : '<span style="color:#94a3b8;font-size:11px;">-</span>';
-        const realIdx = allRows.indexOf(r);
-        return `<tr><td>${esc(r.id)}</td><td>${esc(r.date)}</td><td>${esc(r.periode)}</td><td>${esc(r.category)}</td><td>${esc(r.posKategori)}</td><td>${esc(r.posRemark || '-')}</td><td>${esc(r.pic)}</td><td>${esc(r.refNo)}</td><td>${esc(r.wa)}</td><td>${esc(r.note)}</td><td><span class="badge ${esc(r.tipe)}">${esc(r.tipe)}</span></td><td>${statusBadge}</td><td class="num">${moneyNoZero(r.nominal)}</td><td class="num saldo-col">${moneyNoZero(saldoMap.get(r))}</td><td><div class="action-group"><button type="button" class="sm" onclick="openEditModal(${realIdx})">Edit</button><button type="button" class="sm danger" onclick="openDeleteModal(${realIdx})">Hapus</button></div></td></tr>`;
-      }).join('');
-      setStatus(`Menampilkan ${displayRows.length} dari ${filtered.length} jurnal penyesuaian.`);
-    }
-
-    function applyRows_(raw, sheetLabel, sourceTag) {
-      const normalized = (Array.isArray(raw) ? raw : []).map(normalizeRow_);
-      allRows = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? normalized.filter(r => normPic_(r.pic) === normPic_(lockedStaffPic_)) : normalized;
-      mergeKatMasterFromRows_(); rebuildDropdowns_(); renderTable_(); renderAnalytics_();
-      document.getElementById('metaSub').textContent = `Sinkronisasi ${sheetLabel} • ${allRows.length} baris • ${sourceTag} ${new Date().toLocaleTimeString('id-ID')}`;
-    }
-
-    async function loadMutasiForAnalytics_(token) {
       try {
         const res = await apiCall_('getMutasiData', { sheet: 'Data Mutasi' }, token);
         const rows = Array.isArray(res) ? res : (res?.rows || res?.data || res?.items || []);
-        if (Array.isArray(rows) && rows.length) {
+        if (Array.isArray(rows)) {
           mutasiRows = rows;
           try { localStorage.setItem(MUTASI_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
+          renderAnalytics_();
+          document.getElementById('metaSub').textContent = `Sinkronisasi Data Mutasi • ${mutasiRows.length} baris • Live ${new Date().toLocaleTimeString('id-ID')}`;
+          document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
           return;
         }
-      } catch (_) {}
-      try {
-        const cached = JSON.parse(localStorage.getItem(MUTASI_CACHE_KEY) || 'null');
-        if (cached && Array.isArray(cached.rows)) mutasiRows = cached.rows;
-      } catch (_) {}
-    }
-
-    async function loadAll() {
-      syncNetBadge(); buildNav();
-      const token = getToken_();
-      document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
-      await loadPendingEdits_();
-      await loadMutasiForAnalytics_(token);
-
-      const picParam = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : '';
-      let lastErr = null;
-      for (const sheetName of SHEET_CANDIDATES) {
+      } catch (err) {
         try {
-          const res = await apiCall_('getPenyesuaianData', { sheet: sheetName, pic: picParam }, token);
-          if (res && res.ok === false) { lastErr = new Error(res.message || `Gagal memuat ${sheetName}`); continue; }
-          const raw = Array.isArray(res) ? res : (res?.rows || res?.data || res?.items || []);
-          if (Array.isArray(raw)) {
-            sheetMeta.sheetName = res?.sheetName || sheetName;
-            try { localStorage.setItem(cacheKey_(sheetName), JSON.stringify({ ts: Date.now(), rows: raw })); } catch (_) {}
-            applyRows_(raw, sheetMeta.sheetName, 'Live');
-            document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
-            return;
-          }
-        } catch (e) { lastErr = e; }
-      }
-      for (const sheetName of SHEET_CANDIDATES) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(cacheKey_(sheetName)) || 'null');
+          const cached = JSON.parse(localStorage.getItem(MUTASI_CACHE_KEY) || 'null');
           if (cached && Array.isArray(cached.rows)) {
-            applyRows_(cached.rows, sheetName, 'Cache');
-            showBanner('Menampilkan cache offline. ' + (lastErr?.message || ''));
+            mutasiRows = cached.rows;
+            renderAnalytics_();
+            showBanner('Menampilkan cache offline. ' + (err?.message || ''));
+            document.getElementById('metaSub').textContent = `Sinkronisasi Data Mutasi • ${mutasiRows.length} baris • Cache`;
             document.getElementById('lastSyncLabel').textContent = 'Cache offline';
             return;
           }
         } catch (_) {}
+        showBanner('Gagal memuat data mutasi: ' + (err?.message || err));
       }
-      applyRows_([], sheetMeta.sheetName, 'Kosong');
-      setStatus(lastErr?.message || 'Belum ada data penyesuaian dari server.', true);
-      document.getElementById('lastSyncLabel').textContent = 'Belum tersinkron';
-    }
 
-    async function handleSave(e) {
-      e.preventDefault(); hideBanner();
-      const token = getToken_(), tanggal = document.getElementById('inpTanggal').value;
-      const periode = document.getElementById('inpPeriode').value || tanggal.slice(0,7);
-      const tipe = document.getElementById('inpJenis').value;
-      const nominal = parseDecimalInput(document.getElementById('inpNominal').value);
-      if (nominal <= 0) { showBanner('Nominal harus lebih dari 0.'); return; }
-      const katObj = katMaster[Number(document.getElementById('selKategori').value)] || { kategori: 'Beban Penyusutan', posKategori: 'Beban Operasional', posRemark: '' };
-      const pic = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('inpPic').value.trim() || 'Internal');
-      const btn = document.getElementById('btnSave'); btn.disabled = true; btn.textContent = 'Menyimpan...';
-      try {
-        const res = await apiCall_('savePenyesuaianData', { tanggal, periode, tipe, nominal, debit: tipe === 'DEBIT' ? nominal : 0, kredit: tipe === 'KREDIT' ? nominal : 0, category: katObj.kategori, posKategori: katObj.posKategori, posRemark: katObj.posRemark, pic, refNo: document.getElementById('inpRef').value.trim() || '-', noWa: document.getElementById('inpNoWa').value.trim() || '-', note: document.getElementById('inpKeterangan').value.trim() }, token);
-        if (res && res.ok === false) throw new Error(res.message || 'Gagal menyimpan penyesuaian.');
-        clearCache_(); showToast(res?.message || 'Jurnal penyesuaian tersimpan.');
-        ['inpNominal','inpRef','inpNoWa','inpKeterangan'].forEach(id => document.getElementById(id).value = '');
-        applyStaffPicLock_(currentRoleKey_, readCachedUser_()); await loadAll();
-      } catch (err) {
-        const msg = 'Error simpan penyesuaian: ' + (err?.message || String(err)); showBanner(msg); setStatus(msg, true);
-      } finally { btn.disabled = false; btn.textContent = 'Simpan Penyesuaian'; }
+      renderAnalytics_();
+      document.getElementById('metaSub').textContent = 'Sinkronisasi Data Mutasi • 0 baris • Kosong';
+      document.getElementById('lastSyncLabel').textContent = 'Belum tersinkron';
     }
 
     function doLogout() {
       const tok = getToken_();
       try { ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch (_) {}
-      const done = () => { try { window.top.location.href = LOGOUT_URL; } catch (_) { window.location.href = LOGOUT_URL; } };
+      const done = () => window.location.assign(LOGOUT_URL);
       apiCall_('logout', {}, tok).then(done).catch(done);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById('inpTanggal').value = today;
-      document.getElementById('inpPeriode').value = today.slice(0, 7);
-      initLogos(); loadKatMaster_(); rebuildDropdowns_(); buildNav(); syncNetBadge();
+      initLogos();
+      buildNav();
+      syncNetBadge();
 
-      ['inpNominal', 'editNominal'].forEach(id => {
-        const el = document.getElementById(id);
-        el.addEventListener('blur', () => { const v = parseDecimalInput(el.value); if (v > 0) el.value = formatDecimalNoZero(v); });
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        try { localStorage.removeItem(MUTASI_CACHE_KEY); } catch (_) {}
+        loadAll();
+        showToast('Memperbarui dashboard...');
       });
-
-      document.getElementById('selKategori').addEventListener('change', updateKatMetaPreview_);
-      document.getElementById('btnOpenKatModal').addEventListener('click', openKatModal);
-      document.getElementById('btnCloseKatModal').addEventListener('click', closeKatModal);
-      document.getElementById('btnModalSaveKat').addEventListener('click', saveKatFromModal);
-      document.getElementById('btnModalCancelEdit').addEventListener('click', () => { editingKatIndex = -1; ['mKatName','mPosKat','mPosRem'].forEach(id => document.getElementById(id).value = ''); document.getElementById('btnModalCancelEdit').style.display = 'none'; document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah'; });
-      document.getElementById('katModal').addEventListener('click', e => { if (e.target.id === 'katModal') closeKatModal(); });
-
-      document.getElementById('btnCloseEditModal').addEventListener('click', closeEditModal);
-      document.getElementById('btnCancelEditModal').addEventListener('click', closeEditModal);
-      document.getElementById('editModal').addEventListener('click', e => { if (e.target.id === 'editModal') closeEditModal(); });
-      document.getElementById('editForm').addEventListener('submit', handleSubmitEdit);
-
-      document.getElementById('btnCloseDeleteModal').addEventListener('click', closeDeleteModal);
-      document.getElementById('btnCancelDeleteModal').addEventListener('click', closeDeleteModal);
-      document.getElementById('deleteModal').addEventListener('click', e => { if (e.target.id === 'deleteModal') closeDeleteModal(); });
-      document.getElementById('deleteForm').addEventListener('submit', handleSubmitDelete);
-
-      document.getElementById('btnRefreshEdits').addEventListener('click', loadPendingEdits_);
-      document.getElementById('btnDismissWaBar').addEventListener('click', () => { lastWaDecision_ = null; showWaDecisionLink_(null); });
-      document.getElementById('penyesuaianForm').addEventListener('reset', () => setTimeout(() => {
-        const d = new Date().toISOString().slice(0, 10);
-        document.getElementById('inpTanggal').value = d; document.getElementById('inpPeriode').value = d.slice(0, 7);
-        applyStaffPicLock_(currentRoleKey_, readCachedUser_());
-      }, 0));
-      document.getElementById('btnRefresh').addEventListener('click', () => { clearCache_(); loadAll(); });
       document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
       document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
-      document.getElementById('penyesuaianForm').addEventListener('submit', handleSave);
-
-      ['fltSearch', 'fltPic', 'fltKategori', 'fltTipe', 'fltStart'].forEach(id => {
-        document.getElementById(id).addEventListener('input', renderTable_);
-        document.getElementById(id).addEventListener('change', renderTable_);
-      });
 
       loadAll();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
