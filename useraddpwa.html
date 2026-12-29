@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helwa Group">
+  <title>Manajemen User — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-gold: #f2c400;
+      --helwa-bg: #eef4fb;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #0f2238;
+      --helwa-muted: #526882;
+      --helwa-danger: #b42318;
+      --helwa-ok: #15803d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(11, 79, 162, 0.10), transparent 40%),
+        radial-gradient(circle at 92% 90%, rgba(242, 196, 0, 0.12), transparent 38%),
+        var(--helwa-bg);
+      color: var(--helwa-text);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page-wrap { max-width: 1080px; margin: 0 auto; }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(6, 47, 99, 0.22);
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .nav-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .nav-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .nav-user-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+      gap: 2px;
+      margin-right: 4px;
+    }
+
+    .user-name-chip { font-size: 12px; font-weight: 800; color: #ffffff; }
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .nav-btn-gold {
+      background: var(--helwa-gold);
+      color: var(--helwa-blue-dark);
+      border-color: var(--helwa-gold);
+    }
+    .nav-btn-gold:hover { background: #ffd21e; }
+
+    .card {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid var(--helwa-border);
+      box-shadow: 0 8px 24px rgba(15, 34, 56, 0.08);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    h3 { margin: 0; color: var(--helwa-blue-dark); font-size: 19px; font-weight: 800; }
+    h4.section-title { margin: 22px 0 4px; color: var(--helwa-blue-dark); font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+    .hint { font-size: 12px; color: var(--helwa-muted); font-weight: 600; margin-top: 2px; }
+
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .badge-pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .badge-online { background: #e6f4ea; color: #137333; }
+    .badge-offline { background: #fef3c7; color: #92400e; }
+
+    .verify-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #86efac;
+      background: #dcfce7;
+      color: var(--helwa-ok);
+    }
+
+    .pending-count-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .rejected-count-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: var(--helwa-danger);
+      border: 1px solid #fecaca;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--helwa-blue-dark); }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      margin-top: 5px;
+      border: 1px solid var(--helwa-border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--helwa-text);
+      background: #fbfdff;
+      font-family: inherit;
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .search-input {
+      width: 260px;
+      margin-top: 0;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .table-select {
+      width: auto;
+      min-width: 104px;
+      margin-top: 0;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input { padding-right: 68px; }
+    .btn-toggle-pw {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(calc(-50% + 2px));
+      border: none;
+      background: transparent;
+      color: var(--helwa-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    input:focus-visible, select:focus-visible, button:focus-visible {
+      outline: 2px solid var(--helwa-blue);
+      outline-offset: 2px;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .btn-primary {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      padding: 7px 12px;
+      border: 1px solid var(--helwa-border);
+      border-radius: 8px;
+      background: #f0f6fd;
+      color: var(--helwa-blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-secondary:hover { background: #e3effc; }
+
+    .btn-approve {
+      padding: 5px 10px;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: var(--helwa-ok);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-approve:hover { background: #bbf7d0; }
+    .btn-approve:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-reject {
+      padding: 5px 10px;
+      border: 1px solid #f5bcbc;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: var(--helwa-danger);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    .btn-reject:hover { background: #fecaca; }
+    .btn-reject:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-wa {
+      padding: 5px 9px;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      background: #f0fdf4;
+      color: #166534;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 6px;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-wa:hover { background: #dcfce7; }
+
+    .btn-edit {
+      padding: 5px 10px;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: var(--helwa-blue-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+    .btn-edit:hover { background: #dbeafe; }
+
+    .btn-del {
+      padding: 5px 10px;
+      border: 1px solid #f5bcbc;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: var(--helwa-danger);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: #fecaca; }
+    .btn-del:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e8f1fc;
+      color: var(--helwa-blue-dark);
+    }
+    .role-badge.admin {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ver-badge.yes {
+      background: #dcfce7;
+      color: var(--helwa-ok);
+      border: 1px solid #86efac;
+    }
+    .ver-badge.no {
+      background: #fef2f2;
+      color: var(--helwa-danger);
+      border: 1px solid #fecaca;
+    }
+
+    #statusBox { margin-top: 10px; font-size: 13px; font-weight: 700; min-height: 18px; }
+    .ok { color: var(--helwa-ok); }
+    .err { color: var(--helwa-danger); }
+
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .table-wrap {
+      margin-top: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--helwa-border);
+      border-radius: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      padding: 9px 10px;
+      text-align: left;
+      background: #f3f7fd;
+      color: var(--helwa-blue-dark);
+      border-bottom: 1px solid var(--helwa-border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #edf2f8;
+      white-space: nowrap;
+    }
+    tbody tr:hover { background: #f8fbff; }
+    .muted { padding: 14px; text-align: center; color: var(--helwa-muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 47, 99, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid var(--helwa-border);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(6, 47, 99, 0.25);
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+      .nav-user-stack { display: none; }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <nav class="nav-bar" aria-label="Navigasi utama">
+      <a class="nav-brand" href="#" id="navBrandHome">
+        <span class="nav-logo">
+          <img src="./icons/icon-192.png" alt="Logo Helwa Group" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <span style="display:none;font-size:11px;font-weight:800;color:#fff;">HG</span>
+        </span>
+        <span class="brand-name-text">Helwa Group</span>
+      </a>
+      <div class="nav-actions">
+        <div class="nav-user-stack">
+          <span class="user-name-chip" id="userNameBadge">Akses Terbuka</span>
+          <span class="role-chip" id="roleBadge">Mode Terbuka</span>
+        </div>
+        <button type="button" class="nav-btn" onclick="goPage('mutasi')">Mutasi</button>
+        <button type="button" class="nav-btn" id="btnNavDashboard" onclick="goPage('dashboard')">Dashboard</button>
+        <button type="button" class="nav-btn" id="btnNavNeraca" onclick="goPage('neraca')">Neraca</button>
+        <button type="button" class="nav-btn nav-btn-gold" onclick="doLogout()">Keluar</button>
+      </div>
+    </nav>
+
+    <div class="card">
+      <div class="header-row">
+        <div>
+          <h3>Manajemen User</h3>
+          <div class="hint">Verifikasi atau tolak pengajuan pending, edit &amp; verifikasi ulang, tambah, hapus akun, dan kelola daftar user tolak beserta No. WA.</div>
+        </div>
+        <div class="toolbar-actions">
+          <span class="badge-pill badge-online" id="netBadge">● Online</span>
+          <span class="verify-pill" id="verifyPill">Mode Terbuka</span>
+          <button type="button" class="btn-secondary" id="btnRefreshUsers">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div id="adminPanel">
+        <form id="addUserForm" novalidate>
+          <div class="grid-2">
+            <div>
+              <label for="username">Username / Email</label>
+              <input type="text" id="username" placeholder="contoh: budi@helwa" autocomplete="off" required>
+            </div>
+            <div>
+              <label for="password">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+                <button type="button" class="btn-toggle-pw" data-target="password">Lihat</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="role">Role</label>
+              <select id="role" required>
+                <option value="Staff">Staff</option>
+                <option value="Cashier">Cashier</option>
+                <option value="Spv">Spv</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label for="nama">Nama Lengkap</label>
+              <input type="text" id="nama" placeholder="Contoh: Budi Santoso">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="whatsapp">No. WhatsApp (Pendaftaran)</label>
+              <input type="tel" id="whatsapp" inputmode="tel" placeholder="Contoh: 081234567890 atau 6281234567890">
+            </div>
+            <div>
+              <label for="pic">PIC Finance (untuk Staff/Kasir)</label>
+              <input type="text" id="pic" placeholder="Contoh: Budi">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="redirect">Halaman Awal (opsional)</label>
+              <select id="redirect">
+                <option value="">Otomatis sesuai role</option>
+                <option value="mutasihelwamart">Mutasi Helwa Mart</option>
+                <option value="dashboard">Dashboard</option>
+              </select>
+            </div>
+            <div>
+              <label for="notifyChannel">Saluran Info Keputusan</label>
+              <select id="notifyChannel">
+                <option value="both">WhatsApp &amp; Email</option>
+                <option value="whatsapp">Hanya WhatsApp</option>
+                <option value="email">Hanya Email</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btnAddUser" class="btn-primary">+ Tambah User</button>
+            <button type="button" id="btnResetForm" class="btn-secondary">Reset Form</button>
+          </div>
+          <div id="statusBox" role="status" aria-live="polite"></div>
+        </form>
+
+        <!-- Antrean Verifikasi User Pending -->
+        <div class="section-bar">
+          <div>
+            <h4 class="section-title">
+              Antrean Verifikasi User Pending
+              <span class="pending-count-pill" id="pendingCountPill">0</span>
+            </h4>
+            <div class="hint">Pengajuan dari halaman Login yang menunggu persetujuan atau penolakan.</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnRefreshPending">↻ Refresh Pending</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Waktu</th>
+                <th>Email</th>
+                <th>Nama</th>
+                <th>No. WA</th>
+                <th>Usulan Role</th>
+                <th>Role Final</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pendingTbody">
+              <tr><td colspan="8" class="muted">Memuat antrean pending...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Daftar User Aktif -->
+        <div class="section-bar">
+          <div>
+            <h4 class="section-title">Daftar User Aktif</h4>
+            <div class="hint">Menampilkan No. WA, status verifikasi &amp; jumlah kali terverifikasi. Gunakan Edit untuk verifikasi ulang.</div>
+          </div>
+          <input type="search" id="userSearchInput" class="search-input" placeholder="Cari username, nama, No. WA, role, PIC...">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Username</th>
+                <th>No. WA</th>
+                <th>Role</th>
+                <th>Nama</th>
+                <th>PIC Finance</th>
+                <th>Redirect</th>
+                <th>Verifikasi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="userTbody">
+              <tr><td colspan="9" class="muted">Memuat daftar user...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Daftar User Tolak -->
+        <div class="section-bar">
+          <div>
+            <h4 class="section-title">
+              Daftar User Tolak
+              <span class="rejected-count-pill" id="rejectedCountPill">0</span>
+            </h4>
+            <div class="hint">Riwayat pengajuan user yang ditolak beserta No. WA. Dapat kirim WA, edit, atau hapus.</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnRefreshRejected">↻ Refresh Tolak</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Waktu Tolak</th>
+                <th>Email</th>
+                <th>Nama</th>
+                <th>No. WA</th>
+                <th>Role</th>
+                <th>Catatan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rejectedTbody">
+              <tr><td colspan="8" class="muted">Memuat daftar user tolak...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit User Tolak -->
+  <div id="editRejectedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editRejectedTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h4 id="editRejectedTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Edit Data User Tolak</h4>
+      <div class="hint">Perbarui nama, No. WA, role, atau catatan penolakan user.</div>
+      <form id="editRejectedForm" novalidate>
+        <label for="rejEditEmail">Email</label>
+        <input type="text" id="rejEditEmail" readonly>
+
+        <div class="grid-2">
+          <div>
+            <label for="rejEditNama">Nama Lengkap</label>
+            <input type="text" id="rejEditNama">
+          </div>
+          <div>
+            <label for="rejEditWhatsapp">No. WhatsApp</label>
+            <input type="tel" id="rejEditWhatsapp" inputmode="tel" placeholder="6281234567890">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="rejEditRole">Role</label>
+            <select id="rejEditRole">
+              <option value="Staff">Staff</option>
+              <option value="Cashier">Cashier</option>
+              <option value="Spv">Spv</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="rejEditCatatan">Catatan Penolakan</label>
+            <input type="text" id="rejEditCatatan" placeholder="Contoh: Data belum sesuai">
+          </div>
+        </div>
+
+        <div id="rejEditStatus" role="alert" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelRejEdit">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSaveRejEdit">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Edit & Verifikasi Ulang User -->
+  <div id="editUserModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h4 id="editModalTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Edit &amp; Verifikasi Ulang User</h4>
+      <div class="hint" id="editVerifySummary">Perbarui role, nama, No. WA, PIC, redirect, atau reset password user aktif.</div>
+      <form id="editUserForm" novalidate>
+        <label for="editUsername">Username / Email</label>
+        <input type="text" id="editUsername" readonly>
+
+        <div class="grid-2">
+          <div>
+            <label for="editNama">Nama Lengkap</label>
+            <input type="text" id="editNama">
+          </div>
+          <div>
+            <label for="editWhatsapp">No. WhatsApp</label>
+            <input type="tel" id="editWhatsapp" inputmode="tel" placeholder="6281234567890">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="editRole">Role</label>
+            <select id="editRole">
+              <option value="Staff">Staff</option>
+              <option value="Cashier">Cashier</option>
+              <option value="Spv">Spv</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div>
+            <label for="editPic">PIC Finance</label>
+            <input type="text" id="editPic">
+          </div>
+        </div>
+
+        <label for="editRedirect">Halaman Awal</label>
+        <select id="editRedirect">
+          <option value="">Otomatis sesuai role</option>
+          <option value="mutasihelwamart">Mutasi Helwa Mart</option>
+          <option value="dashboard">Dashboard</option>
+        </select>
+
+        <label for="editPassword">Password Baru (opsional, min. 6 karakter)</label>
+        <div class="password-wrap">
+          <input type="password" id="editPassword" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
+          <button type="button" class="btn-toggle-pw" data-target="editPassword">Lihat</button>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="editReverify" checked style="width:auto;margin:0;">
+          <span>Tambah hitungan verifikasi ulang (+1x)</span>
+        </label>
+
+        <div id="editStatus" role="alert" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelEdit">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSaveEdit">Simpan &amp; Verifikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
+    const EXEC_URL_STORAGE_KEY = 'helwa_exec_url';
+    const LOGIN_PWA_URL = './loginpwa.html';
+    const OUTLET_ID = 'helwa';
+    const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
+    const MIN_PASSWORD_LEN = 6;
+    const VERIFY_LOG_KEY = 'helwa_user_verify_log_v1';
+
+    const PWA_ROUTES = {
+      home: './index.html',
+      dashboard: './dashboardpwa.html',
+      aruskas: './aruskaspwa.html',
+      labarugi: './labarugipwa.html',
+      neraca: './neracapwa.html',
+      mutasi: './mutasipwa.html',
+      useradd: './useraddpwa.html',
+      login: './loginpwa.html'
+    };
+
+    let isSubmittingUser = false;
+    let isDeletingUser = false;
+    let isApprovingUser = false;
+    let isRejectingUser = false;
+    let isSavingEdit = false;
+    let isSavingRejEdit = false;
+    let isDeletingRejected = false;
+    let cachedUsers = [];
+
+    function normalizeRoleKey_(role) {
+      const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+      if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
+      if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
+      if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
+      return 'staff';
+    }
+
+    function roleLabelFromKey_(roleKey) {
+      if (roleKey === 'admin') return 'Admin';
+      if (roleKey === 'spv') return 'Spv';
+      if (roleKey === 'cashier') return 'Cashier';
+      return 'Staff';
+    }
+
+    function normalizeWaNumber_(raw) {
+      let digits = String(raw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
+    function extractWa_(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return normalizeWaNumber_(obj.whatsapp || obj.wa || obj.noWa || obj.phone || '');
+    }
+
+    function buildWaDecisionUrl_(wa, statusLabel, email, nama, catatan) {
+      const cleanWa = normalizeWaNumber_(wa);
+      if (!cleanWa) return '';
+      const text =
+        'Halo ' + (nama || email || 'User') + ',\n' +
+        'Status pengajuan akun Helwa Group (' + (email || '-') + '): *' + statusLabel + '*.\n' +
+        (catatan ? 'Catatan: ' + catatan + '\n' : '') +
+        'Silakan cek email atau hubungi Admin jika ada pertanyaan.';
+      return 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(text);
+    }
+
+    function readVerifyLog_() {
+      try {
+        const raw = localStorage.getItem(VERIFY_LOG_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (_) { return {}; }
+    }
+
+    function writeVerifyLog_(map) {
+      try { localStorage.setItem(VERIFY_LOG_KEY, JSON.stringify(map || {})); } catch (_) {}
+    }
+
+    function getVerifyMeta_(userObj) {
+      const key = String((userObj && userObj.username) || '').trim().toLowerCase();
+      const logMap = readVerifyLog_();
+      const localEntry = (key && logMap[key]) ? logMap[key] : null;
+      const serverCount = Number((userObj && (userObj.verifiedCount || userObj.verifyCount)) || 0);
+      const localCount = Number((localEntry && localEntry.count) || 0);
+      const count = Math.max(serverCount, localCount);
+      const verified = Boolean((userObj && userObj.verified) || (localEntry && localEntry.verified) || count > 0);
+      const lastAt = (userObj && userObj.verifiedAt) || (localEntry && localEntry.lastAt) || '';
+      return { verified, count, lastAt };
+    }
+
+    function recordVerifyIncrement_(username, actorName) {
+      const key = String(username || '').trim().toLowerCase();
+      if (!key) return;
+      const logMap = readVerifyLog_();
+      const prev = logMap[key] || { count: 0, verified: false };
+      const nextCount = Number(prev.count || 0) + 1;
+      logMap[key] = { count: nextCount, verified: true, lastAt: new Date().toISOString(), lastBy: actorName || 'open' };
+      writeVerifyLog_(logMap);
+      return nextCount;
+    }
+
+    function getSessionObj_() {
+      try {
+        const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+        return raw ? (JSON.parse(raw) || {}) : {};
+      } catch (_) { return {}; }
+    }
+
+    function getAuthToken_() {
+      try {
+        const qTok = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
+        if (qTok) {
+          sessionStorage.setItem('helwa_token', qTok);
+          localStorage.setItem('helwa_token', qTok);
+          return qTok;
+        }
+      } catch (_) {}
+      try {
+        return String(sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
+      } catch (_) { return ''; }
+    }
+
+    function getExecBaseUrl_() {
+      try {
+        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(saved)) return saved;
+      } catch (_) {}
+      return DEFAULT_EXEC_URL;
+    }
+
+    function buildApiPayload_(fnName, args) {
+      const tok = getAuthToken_();
+      if (fnName === 'logout') return { action: 'logout', outlet_id: OUTLET_ID, token: args[0] || tok };
+      if (fnName === 'getPendingUsersForAdmin') return { action: 'getPendingUsers', outlet_id: OUTLET_ID, token: args[0] || tok };
+      if (fnName === 'approvePendingUserByAdmin') {
+        return { action: 'approvePendingUser', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok, role: args[2] || '', notifyChannel: args[3] || 'both' };
+      }
+      if (fnName === 'rejectPendingUserByAdmin') {
+        return { action: 'rejectPendingUser', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok, notifyChannel: args[2] || 'both' };
+      }
+      if (fnName === 'getRejectedUsersForAdmin') return { action: 'getRejectedUsers', outlet_id: OUTLET_ID, token: args[0] || tok };
+      if (fnName === 'updateRejectedUserByAdmin') return { action: 'updateRejectedUser', outlet_id: OUTLET_ID, user: args[0] || {}, token: args[1] || tok };
+      if (fnName === 'deleteRejectedUserByAdmin') return { action: 'deleteRejectedUser', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok };
+      if (fnName === 'getUsersForAdmin') return { action: 'getUsersForAdmin', outlet_id: OUTLET_ID, token: args[0] || tok };
+      if (fnName === 'addUserByAdmin') return { action: 'addUserByAdmin', outlet_id: OUTLET_ID, user: args[0] || {}, token: args[1] || tok };
+      if (fnName === 'updateUserByAdmin') return { action: 'updateUserByAdmin', outlet_id: OUTLET_ID, user: args[0] || {}, token: args[1] || tok };
+      if (fnName === 'resetUserPasswordByAdmin') return { action: 'resetUserPasswordByAdmin', outlet_id: OUTLET_ID, username: args[0] || '', newPassword: args[1] || '', token: args[2] || tok };
+      if (fnName === 'deleteUserByAdmin') return { action: 'deleteUserByAdmin', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok };
+      return { action: fnName, outlet_id: OUTLET_ID, token: tok };
+    }
+
+    function callApiJsonp_(payload) {
+      return new Promise((resolve, reject) => {
+        const cb = '__helwaUsrCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke server.')); }, 25000);
+        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
+        const url = new URL(getExecBaseUrl_());
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') {
+            url.searchParams.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+          }
+        });
+        url.searchParams.set('callback', cb);
+        url.searchParams.set('_ts', String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung ke server.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    function callServer_(fnName, args, onSuccess, onFailure) {
+      const payload = buildApiPayload_(fnName, args || []);
+      fetch(getExecBaseUrl_(), {
+        method: 'POST',
+        redirect: 'follow',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(r => r.text())
+        .then(text => {
+          const t = text.trim();
+          if (t.startsWith('{') || t.startsWith('[')) return JSON.parse(t);
+          throw new Error('Respons bukan JSON');
+        })
+        .catch(() => callApiJsonp_(payload))
+        .then(data => { if (onSuccess) onSuccess(data); })
+        .catch(err => { if (onFailure) onFailure(err); });
+    }
+
+    function buildPageUrl_(page) {
+      const route = PWA_ROUTES[page] || './useraddpwa.html';
+      if (page === 'login') return route;
+      const tok = getAuthToken_();
+      return tok ? `${route}?token=${encodeURIComponent(tok)}` : route;
+    }
+
+    function redirectTop_(url) {
+      if (!url) return;
+      window.location.href = url;
+    }
+
+    function goPage(page) {
+      redirectTop_(buildPageUrl_(page));
+    }
+
+    function doLogout() {
+      const tok = getAuthToken_();
+      try {
+        ['helwa_user', 'helwa_token', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
+          sessionStorage.removeItem(k);
+          localStorage.removeItem(k);
+        });
+      } catch (_) {}
+      const finish = () => redirectTop_(LOGIN_PWA_URL);
+      callServer_('logout', [tok], finish, finish);
+    }
+
+    function syncNetBadge_() {
+      const badge = document.getElementById('netBadge');
+      if (!badge) return;
+      const online = navigator.onLine !== false;
+      badge.classList.toggle('badge-online', online);
+      badge.classList.toggle('badge-offline', !online);
+      badge.textContent = online ? '● Online' : '● Offline';
+    }
+
+    function setStatus(msg, isError) {
+      const el = document.getElementById('statusBox');
+      if (!el) return;
+      el.className = isError ? 'err' : 'ok';
+      el.textContent = msg || '';
+    }
+
+    function setTableMessage(tbodyId, msg, isError, colSpan) {
+      const tbody = document.getElementById(tbodyId);
+      tbody.textContent = '';
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = colSpan || 8;
+      td.className = isError ? 'muted err' : 'muted';
+      td.textContent = msg;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
+    function openEditRejectedModal(item) {
+      document.getElementById('rejEditEmail').value = item.email || '';
+      document.getElementById('rejEditNama').value = item.nama || '';
+      document.getElementById('rejEditWhatsapp').value = extractWa_(item);
+      document.getElementById('rejEditRole').value = roleLabelFromKey_(normalizeRoleKey_(item.role));
+      document.getElementById('rejEditCatatan').value = item.catatan || '';
+      document.getElementById('rejEditStatus').textContent = '';
+      const modal = document.getElementById('editRejectedModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => document.getElementById('rejEditNama').focus(), 40);
+    }
+
+    function closeEditRejectedModal() {
+      const modal = document.getElementById('editRejectedModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function openEditUserModal(user) {
+      const meta = getVerifyMeta_(user);
+      document.getElementById('editUsername').value = user.username || '';
+      document.getElementById('editNama').value = user.name || '';
+      document.getElementById('editWhatsapp').value = extractWa_(user);
+      document.getElementById('editRole').value = roleLabelFromKey_(normalizeRoleKey_(user.role));
+      document.getElementById('editPic').value = user.pic || '';
+      document.getElementById('editRedirect').value = user.redirect || '';
+      document.getElementById('editPassword').value = '';
+      document.getElementById('editReverify').checked = true;
+      document.getElementById('editStatus').textContent = '';
+
+      const summaryEl = document.getElementById('editVerifySummary');
+      if (meta.verified && meta.count > 0) {
+        summaryEl.textContent = 'Status saat ini: Sudah terverifikasi (' + meta.count + 'x).' + (meta.lastAt ? ' Terakhir: ' + meta.lastAt.slice(0, 16).replace('T', ' ') : '');
+      } else {
+        summaryEl.textContent = 'Status saat ini: Belum terverifikasi.';
+      }
+
+      const modal = document.getElementById('editUserModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      setTimeout(() => document.getElementById('editNama').focus(), 40);
+    }
+
+    function closeEditUserModal() {
+      const modal = document.getElementById('editUserModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function applyAccessUi() {
+      syncNetBadge_();
+      document.querySelectorAll('.brand-name-text').forEach(el => { el.textContent = STORE_NAME; });
+      const brandHome = document.getElementById('navBrandHome');
+      if (brandHome) {
+        brandHome.addEventListener('click', function (e) { e.preventDefault(); goPage('home'); });
+      }
+      const u = getSessionObj_();
+      document.getElementById('userNameBadge').textContent = (u && (u.name || u.username)) || 'Akses Terbuka';
+      document.getElementById('roleBadge').textContent = 'Mode Terbuka';
+      document.getElementById('adminPanel').style.display = 'block';
+
+      loadUsers();
+      loadPendingUsers();
+      loadRejectedUsers();
+    }
+
+    function renderPendingTable(list) {
+      const tbody = document.getElementById('pendingTbody');
+      const pill = document.getElementById('pendingCountPill');
+      const rows = Array.isArray(list) ? list : [];
+      if (pill) pill.textContent = String(rows.length);
+
+      tbody.textContent = '';
+      if (!rows.length) {
+        setTableMessage('pendingTbody', 'Tidak ada pengajuan user yang masih pending.', false, 8);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      rows.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
+        const tdTime = document.createElement('td'); tdTime.textContent = item.timestamp || '-'; tr.appendChild(tdTime);
+        const tdEmail = document.createElement('td'); tdEmail.textContent = item.email || '-'; tr.appendChild(tdEmail);
+        const tdNama = document.createElement('td'); tdNama.textContent = item.nama || '-'; tr.appendChild(tdNama);
+        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(item) || '-'; tr.appendChild(tdWa);
+
+        const tdReqRole = document.createElement('td');
+        const reqBadge = document.createElement('span');
+        const reqKey = normalizeRoleKey_(item.role);
+        reqBadge.className = reqKey === 'admin' ? 'role-badge admin' : 'role-badge';
+        reqBadge.textContent = item.role || 'Staff';
+        tdReqRole.appendChild(reqBadge);
+        tr.appendChild(tdReqRole);
+
+        const tdFinalRole = document.createElement('td');
+        const select = document.createElement('select');
+        select.className = 'table-select';
+        ['Staff', 'Cashier', 'Spv', 'Admin'].forEach(r => {
+          const opt = document.createElement('option');
+          opt.value = r; opt.textContent = r;
+          if (roleLabelFromKey_(reqKey) === r) opt.selected = true;
+          select.appendChild(opt);
+        });
+        tdFinalRole.appendChild(select);
+        tr.appendChild(tdFinalRole);
+
+        const tdAksi = document.createElement('td');
+        const btnApprove = document.createElement('button');
+        btnApprove.type = 'button'; btnApprove.className = 'btn-approve'; btnApprove.textContent = 'Verifikasi';
+        const btnReject = document.createElement('button');
+        btnReject.type = 'button'; btnReject.className = 'btn-reject'; btnReject.textContent = 'Tolak';
+
+        btnApprove.addEventListener('click', () => handleApprovePending(item, select.value, btnApprove, btnReject));
+        btnReject.addEventListener('click', () => handleRejectPending(item, btnReject, btnApprove));
+
+        tdAksi.appendChild(btnApprove);
+        tdAksi.appendChild(btnReject);
+        tr.appendChild(tdAksi);
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function loadPendingUsers() {
+      setTableMessage('pendingTbody', 'Memuat antrean pending...', false, 8);
+      callServer_(
+        'getPendingUsersForAdmin',
+        [getAuthToken_()],
+        res => {
+          if (!res || res.ok === false) {
+            setTableMessage('pendingTbody', (res && res.message) || 'Gagal memuat antrean pending.', true, 8);
+            return;
+          }
+          renderPendingTable(res.pending || []);
+        },
+        err => setTableMessage('pendingTbody', (err && err.message) || 'Gagal memuat antrean pending.', true, 8)
+      );
+    }
+
+    function handleApprovePending(item, selectedRole, btnEl, rejectBtn) {
+      if (isApprovingUser || isRejectingUser) return;
+      const email = item.email;
+      const wa = extractWa_(item);
+      const notifyChannel = item.notifyChannel || 'both';
+      const roleLabel = roleLabelFromKey_(normalizeRoleKey_(selectedRole));
+      if (!window.confirm("Aktifkan akun '" + email + "' dengan role " + roleLabel + "?")) return;
+
+      isApprovingUser = true;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Memproses...'; }
+      if (rejectBtn) rejectBtn.disabled = true;
+
+      callServer_(
+        'approvePendingUserByAdmin',
+        [email, getAuthToken_(), roleLabel, notifyChannel],
+        res => {
+          isApprovingUser = false;
+          if (!res || res.ok === false) {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
+            if (rejectBtn) rejectBtn.disabled = false;
+            setStatus((res && res.message) || 'Gagal memverifikasi user pending.', true);
+            return;
+          }
+          recordVerifyIncrement_(email, getSessionObj_().username || 'open');
+          const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITERIMA', email, item.nama, '');
+          if (waUrl && notifyChannel !== 'email') {
+            try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
+          }
+          setStatus(res.message || 'Akun berhasil diaktifkan.', false);
+          loadPendingUsers(); loadUsers(); loadRejectedUsers();
+        },
+        err => {
+          isApprovingUser = false;
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
+          if (rejectBtn) rejectBtn.disabled = false;
+          setStatus((err && err.message) || 'Gagal memverifikasi user pending.', true);
+        }
+      );
+    }
+
+    function handleRejectPending(item, btnEl, approveBtn) {
+      if (isRejectingUser || isApprovingUser) return;
+      const email = item.email;
+      const wa = extractWa_(item);
+      const notifyChannel = item.notifyChannel || 'both';
+      if (!window.confirm("Tolak pengajuan akun pending '" + email + "' dan pindahkan ke Daftar User Tolak?")) return;
+
+      isRejectingUser = true;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menolak...'; }
+      if (approveBtn) approveBtn.disabled = true;
+
+      callServer_(
+        'rejectPendingUserByAdmin',
+        [email, getAuthToken_(), notifyChannel],
+        res => {
+          isRejectingUser = false;
+          if (!res || res.ok === false) {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tolak'; }
+            if (approveBtn) approveBtn.disabled = false;
+            setStatus((res && res.message) || 'Gagal menolak pengajuan user pending.', true);
+            return;
+          }
+          const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITOLAK', email, item.nama, item.catatan || '');
+          if (waUrl && notifyChannel !== 'email') {
+            try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
+          }
+          setStatus(res.message || 'Pengajuan user pending berhasil ditolak.', false);
+          loadPendingUsers(); loadRejectedUsers();
+        },
+        err => {
+          isRejectingUser = false;
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tolak'; }
+          if (approveBtn) approveBtn.disabled = false;
+          setStatus((err && err.message) || 'Gagal menolak pengajuan user pending.', true);
+        }
+      );
+    }
+
+    function renderRejectedTable(list) {
+      const tbody = document.getElementById('rejectedTbody');
+      const pill = document.getElementById('rejectedCountPill');
+      const rows = Array.isArray(list) ? list : [];
+      if (pill) pill.textContent = String(rows.length);
+
+      tbody.textContent = '';
+      if (!rows.length) {
+        setTableMessage('rejectedTbody', 'Belum ada data user yang ditolak.', false, 8);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      rows.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
+        const tdTime = document.createElement('td');
+        const rawTime = String(item.rejectedAt || item.updatedAt || '');
+        tdTime.textContent = rawTime ? rawTime.slice(0, 16).replace('T', ' ') : '-'; tr.appendChild(tdTime);
+        const tdEmail = document.createElement('td'); tdEmail.textContent = item.email || '-'; tr.appendChild(tdEmail);
+        const tdNama = document.createElement('td'); tdNama.textContent = item.nama || '-'; tr.appendChild(tdNama);
+        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(item) || '-'; tr.appendChild(tdWa);
+
+        const tdRole = document.createElement('td');
+        const badge = document.createElement('span');
+        const rk = normalizeRoleKey_(item.role);
+        badge.className = rk === 'admin' ? 'role-badge admin' : 'role-badge';
+        badge.textContent = item.role || 'Staff';
+        tdRole.appendChild(badge);
+        tr.appendChild(tdRole);
+
+        const tdCatatan = document.createElement('td'); tdCatatan.textContent = item.catatan || '-'; tr.appendChild(tdCatatan);
+
+        const tdAksi = document.createElement('td');
+        const waUrl = buildWaDecisionUrl_(extractWa_(item), 'DITOLAK', item.email, item.nama, item.catatan || '');
+        if (waUrl) {
+          const aWa = document.createElement('a');
+          aWa.href = waUrl; aWa.target = '_blank'; aWa.rel = 'noopener';
+          aWa.className = 'btn-wa'; aWa.textContent = 'WA';
+          tdAksi.appendChild(aWa);
+        }
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
+        btnEdit.addEventListener('click', () => openEditRejectedModal(item));
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
+        btnDel.addEventListener('click', () => handleDeleteRejected(item.email, btnDel));
+
+        tdAksi.appendChild(btnEdit); tdAksi.appendChild(btnDel);
+        tr.appendChild(tdAksi);
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function loadRejectedUsers() {
+      setTableMessage('rejectedTbody', 'Memuat daftar user tolak...', false, 8);
+      callServer_(
+        'getRejectedUsersForAdmin',
+        [getAuthToken_()],
+        res => {
+          if (!res || res.ok === false) {
+            setTableMessage('rejectedTbody', (res && res.message) || 'Gagal memuat daftar user tolak.', true, 8);
+            return;
+          }
+          renderRejectedTable(res.rejected || []);
+        },
+        err => setTableMessage('rejectedTbody', (err && err.message) || 'Gagal memuat daftar user tolak.', true, 8)
+      );
+    }
+
+    function handleDeleteRejected(email, btnEl) {
+      if (isDeletingRejected) return;
+      if (!window.confirm("Hapus permanen data user tolak '" + email + "'?")) return;
+
+      isDeletingRejected = true;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menghapus...'; }
+
+      callServer_(
+        'deleteRejectedUserByAdmin',
+        [email, getAuthToken_()],
+        res => {
+          isDeletingRejected = false;
+          if (!res || res.ok === false) {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
+            setStatus((res && res.message) || 'Gagal menghapus data user tolak.', true);
+            return;
+          }
+          setStatus(res.message || 'Data user tolak berhasil dihapus.', false);
+          loadRejectedUsers();
+        },
+        err => {
+          isDeletingRejected = false;
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
+          setStatus((err && err.message) || 'Gagal menghapus data user tolak.', true);
+        }
+      );
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('userTbody');
+      const q = String((document.getElementById('userSearchInput') && document.getElementById('userSearchInput').value) || '').trim().toLowerCase();
+      const filtered = (Array.isArray(users) ? users : []).filter(u => {
+        if (!q) return true;
+        return [u.username, extractWa_(u), u.role, u.name, u.pic, u.redirect].join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+
+      tbody.textContent = '';
+      if (!filtered.length) {
+        setTableMessage('userTbody', q ? 'Tidak ada user yang cocok dengan pencarian.' : 'Belum ada data user aktif.', false, 9);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach((u, idx) => {
+        const tr = document.createElement('tr');
+        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
+        const tdUser = document.createElement('td'); tdUser.textContent = u.username || '-'; tr.appendChild(tdUser);
+        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(u) || '-'; tr.appendChild(tdWa);
+
+        const tdRole = document.createElement('td');
+        const badge = document.createElement('span');
+        const rk = normalizeRoleKey_(u.role);
+        badge.className = rk === 'admin' ? 'role-badge admin' : 'role-badge';
+        badge.textContent = u.role || '-';
+        tdRole.appendChild(badge);
+        tr.appendChild(tdRole);
+
+        [u.name || '-', u.pic || '-', u.redirect || '-'].forEach(v => {
+          const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+        });
+
+        const tdVer = document.createElement('td');
+        const meta = getVerifyMeta_(u);
+        const verBadge = document.createElement('span');
+        if (meta.verified && meta.count > 0) {
+          verBadge.className = 'ver-badge yes';
+          verBadge.textContent = 'Terverifikasi (' + meta.count + 'x)';
+          if (meta.lastAt) verBadge.title = 'Terakhir: ' + meta.lastAt;
+        } else {
+          verBadge.className = 'ver-badge no';
+          verBadge.textContent = 'Belum';
+        }
+        tdVer.appendChild(verBadge);
+        tr.appendChild(tdVer);
+
+        const tdAksi = document.createElement('td');
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
+        btnEdit.addEventListener('click', () => openEditUserModal(u));
+        tdAksi.appendChild(btnEdit);
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
+        btnDel.addEventListener('click', () => handleDeleteUser(u.username, btnDel));
+        tdAksi.appendChild(btnDel);
+        tr.appendChild(tdAksi);
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function loadUsers() {
+      setTableMessage('userTbody', 'Memuat daftar user...', false, 9);
+      callServer_(
+        'getUsersForAdmin',
+        [getAuthToken_()],
+        res => {
+          if (!res || res.ok === false) {
+            setTableMessage('userTbody', (res && res.message) || 'Gagal memuat user.', true, 9);
+            return;
+          }
+          cachedUsers = res.users || [];
+          renderUsersTable(cachedUsers);
+        },
+        err => setTableMessage('userTbody', (err && err.message) || 'Gagal memuat user.', true, 9)
+      );
+    }
+
+    function handleDeleteUser(username, btnEl) {
+      if (isDeletingUser) return;
+      if (!window.confirm("Hapus user '" + username + "'?")) return;
+
+      isDeletingUser = true;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menghapus...'; }
+      callServer_(
+        'deleteUserByAdmin',
+        [username, getAuthToken_()],
+        res => {
+          isDeletingUser = false;
+          if (!res || res.ok === false) {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
+            setStatus((res && res.message) || 'Gagal menghapus user.', true);
+            return;
+          }
+          setStatus(res.message || 'User berhasil dihapus.', false);
+          loadUsers();
+        },
+        err => {
+          isDeletingUser = false;
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
+          setStatus((err && err.message) || 'Gagal menghapus user.', true);
+        }
+      );
+    }
+
+    function registerServiceWorker_() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+
+    document.getElementById('userSearchInput').addEventListener('input', () => renderUsersTable(cachedUsers));
+
+    document.querySelectorAll('.btn-toggle-pw').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.getAttribute('data-target'));
+        if (!input) return;
+        const isPw = input.type === 'password';
+        input.type = isPw ? 'text' : 'password';
+        btn.textContent = isPw ? 'Sembunyi' : 'Lihat';
+      });
+    });
+
+    document.getElementById('btnRefreshUsers').addEventListener('click', () => {
+      loadUsers(); loadPendingUsers(); loadRejectedUsers();
+    });
+    document.getElementById('btnRefreshPending').addEventListener('click', loadPendingUsers);
+    document.getElementById('btnRefreshRejected').addEventListener('click', loadRejectedUsers);
+    document.getElementById('btnCancelEdit').addEventListener('click', closeEditUserModal);
+    document.getElementById('btnCancelRejEdit').addEventListener('click', closeEditRejectedModal);
+
+    document.getElementById('editUserModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditUserModal(); });
+    document.getElementById('editRejectedModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditRejectedModal(); });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('editRejectedModal').classList.contains('open')) closeEditRejectedModal();
+        if (document.getElementById('editUserModal').classList.contains('open')) closeEditUserModal();
+      }
+    });
+
+    document.getElementById('btnResetForm').addEventListener('click', () => {
+      document.getElementById('addUserForm').reset();
+      setStatus('');
+    });
+
+    document.getElementById('editRejectedForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (isSavingRejEdit) return;
+
+      const wa = normalizeWaNumber_(document.getElementById('rejEditWhatsapp').value);
+      const payload = {
+        email: document.getElementById('rejEditEmail').value.trim(),
+        nama: document.getElementById('rejEditNama').value.trim(),
+        whatsapp: wa, wa,
+        role: document.getElementById('rejEditRole').value,
+        catatan: document.getElementById('rejEditCatatan').value.trim()
+      };
+
+      const statusEl = document.getElementById('rejEditStatus');
+      const btn = document.getElementById('btnSaveRejEdit');
+      isSavingRejEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
+
+      callServer_(
+        'updateRejectedUserByAdmin',
+        [payload, getAuthToken_()],
+        res => {
+          isSavingRejEdit = false; btn.disabled = false; btn.textContent = 'Simpan';
+          if (!res || res.ok === false) {
+            statusEl.className = 'err';
+            statusEl.textContent = (res && res.message) || 'Gagal memperbarui user tolak.';
+            return;
+          }
+          setStatus(res.message || 'Data user tolak diperbarui.', false);
+          closeEditRejectedModal(); loadRejectedUsers();
+        },
+        err => {
+          isSavingRejEdit = false; btn.disabled = false; btn.textContent = 'Simpan';
+          statusEl.className = 'err';
+          statusEl.textContent = (err && err.message) || 'Gagal memperbarui user tolak.';
+        }
+      );
+    });
+
+    document.getElementById('editUserForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (isSavingEdit) return;
+
+      const username = document.getElementById('editUsername').value.trim();
+      const newPassword = document.getElementById('editPassword').value.trim();
+      const reverify = document.getElementById('editReverify').checked;
+      const wa = normalizeWaNumber_(document.getElementById('editWhatsapp').value);
+      const statusEl = document.getElementById('editStatus');
+      const btn = document.getElementById('btnSaveEdit');
+
+      if (newPassword && newPassword.length < MIN_PASSWORD_LEN) {
+        statusEl.className = 'err';
+        statusEl.textContent = 'Password baru minimal ' + MIN_PASSWORD_LEN + ' karakter.';
+        return;
+      }
+
+      const prevMeta = getVerifyMeta_({ username });
+      const nextCount = reverify ? (prevMeta.count + 1) : prevMeta.count;
+
+      const payload = {
+        username,
+        nama: document.getElementById('editNama').value.trim(),
+        whatsapp: wa, wa,
+        role: document.getElementById('editRole').value,
+        pic: document.getElementById('editPic').value.trim(),
+        redirect: document.getElementById('editRedirect').value,
+        outlet_id: OUTLET_ID,
+        verified: reverify || prevMeta.verified,
+        verifiedCount: nextCount,
+        verifiedAt: reverify ? new Date().toISOString() : prevMeta.lastAt
+      };
+
+      isSavingEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
+
+      const afterProfile = () => {
+        if (reverify) recordVerifyIncrement_(username, getSessionObj_().username || 'open');
+        if (!newPassword) {
+          isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
+          setStatus("User '" + username + "' diperbarui" + (reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'), false);
+          closeEditUserModal(); loadUsers();
+          return;
+        }
+        callServer_(
+          'resetUserPasswordByAdmin',
+          [username, newPassword, getAuthToken_()],
+          pwRes => {
+            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
+            if (!pwRes || pwRes.ok === false) {
+              statusEl.className = 'err';
+              statusEl.textContent = (pwRes && pwRes.message) || 'Profil tersimpan, tetapi gagal reset password.';
+              return;
+            }
+            setStatus("User & password '" + username + "' diperbarui" + (reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'), false);
+            closeEditUserModal(); loadUsers();
+          },
+          err => {
+            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
+            statusEl.className = 'err';
+            statusEl.textContent = (err && err.message) || 'Gagal reset password.';
+          }
+        );
+      };
+
+      callServer_(
+        'updateUserByAdmin',
+        [payload, getAuthToken_()],
+        res => {
+          if (!res || res.ok === false) {
+            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
+            statusEl.className = 'err';
+            statusEl.textContent = (res && res.message) || 'Gagal memperbarui user.';
+            return;
+          }
+          afterProfile();
+        },
+        err => {
+          isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
+          statusEl.className = 'err';
+          statusEl.textContent = (err && err.message) || 'Gagal memperbarui user.';
+        }
+      );
+    });
+
+    document.getElementById('addUserForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (isSubmittingUser) return;
+
+      const wa = normalizeWaNumber_(document.getElementById('whatsapp').value);
+      const payload = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value.trim(),
+        role: document.getElementById('role').value,
+        nama: document.getElementById('nama').value.trim(),
+        whatsapp: wa, wa,
+        pic: document.getElementById('pic').value.trim(),
+        redirect: document.getElementById('redirect').value,
+        notifyChannel: document.getElementById('notifyChannel').value,
+        outlet_id: OUTLET_ID
+      };
+
+      if (!payload.username || !payload.password) {
+        setStatus('Username dan password wajib diisi.', true);
+        return;
+      }
+      if (payload.password.length < MIN_PASSWORD_LEN) {
+        setStatus('Password minimal ' + MIN_PASSWORD_LEN + ' karakter.', true);
+        return;
+      }
+
+      isSubmittingUser = true;
+      const btn = document.getElementById('btnAddUser');
+      btn.disabled = true; btn.textContent = 'Menyimpan...'; setStatus('');
+
+      callServer_(
+        'addUserByAdmin',
+        [payload, getAuthToken_()],
+        res => {
+          isSubmittingUser = false; btn.disabled = false; btn.textContent = '+ Tambah User';
+          if (!res || res.ok === false) {
+            setStatus((res && res.message) || 'Gagal menambah user.', true);
+            return;
+          }
+          setStatus(res.message || 'User berhasil ditambahkan.', false);
+          document.getElementById('addUserForm').reset();
+          loadUsers();
+        },
+        err => {
+          isSubmittingUser = false; btn.disabled = false; btn.textContent = '+ Tambah User';
+          setStatus((err && err.message) || 'Gagal menambah user.', true);
+        }
+      );
+    });
+
+    applyAccessUi();
+    registerServiceWorker_();
+    window.addEventListener('online', () => { syncNetBadge_(); loadUsers(); loadPendingUsers(); loadRejectedUsers(); });
+    window.addEventListener('offline', syncNetBadge_);
+  </script>
+</body>
+</html>
