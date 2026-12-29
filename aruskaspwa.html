@@ -98,15 +98,9 @@
           </div>
         </div>
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list">
-          <a class="menu-item" id="linkHome" href="<?= homeUrl ?>" target="_top">⌂ Home</a>
-          <a class="menu-item" id="linkDashboard" href="<?= dashboardUrl ?>" target="_top">◔ Dashboard</a>
-          <a class="menu-item active" id="linkArusKas" href="<?= arusKasUrl ?>" target="_top">▥ Arus Kas</a>
-          <a class="menu-item" id="linkLabaRugi" href="<?= labaRugiUrl ?>" target="_top" style="display:none;">⚖ Laba Rugi</a>
-          <a class="menu-item" id="linkNeraca" href="<?= neracaUrl ?>" target="_top" style="display:none;">◫ Neraca</a>
-          <a class="menu-item" id="linkMutasi" href="<?= mutasiUrl ?>" target="_top">▤ Mutasi</a>
-          <a class="menu-item" id="linkUserAdd" href="<?= userAddUrl ?>" target="_top" style="display:none;">👤 UserAdd</a>
-        </nav>
+        
+       <nav class="menu-list" data-helwa-nav aria-label="Navigasi Utama"></nav>
+        
       </div>
       <div class="sidebar-footer">
         <button class="logout-btn" type="button" onclick="doLogout()">↪ Logout</button>
@@ -154,8 +148,9 @@
       </div>
     </main>
   </div>
-
+<script src="./helwa-nav.js"></script>
   <script>
+   
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     // Ganti dengan URL Web App GAS (/exec) jika dibuka langsung dari domain PWA/GitHub Pages
     const API_BASE_URL = (window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || APP_URL || '').trim();
@@ -464,12 +459,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      initHomeLink_();
-      setDefaultDates();
-      document.getElementById('btnMuat').addEventListener('click', loadArusKas);
-      ['tglAwal', 'tglAkhir', 'filterKat', 'filterPic'].forEach(id => document.getElementById(id).addEventListener('change', loadArusKas));
-      loadArusKas();
-    });
+    // Di aruskaspwa.html
+const ok = HelwaNav.enforcePageAccess('aruskas', {
+  activeId: 'aruskas',
+  serverRole: SERVER_ROLE,
+  appUrl: APP_URL,
+  onDenied: () => renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.')
+});
   </script>
 </body>
 </html>
