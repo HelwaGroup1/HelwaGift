@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="./helwa-nav.js" defer></script>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -408,7 +409,7 @@
         </div>
 
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" id="sideNav"></nav>
+        <nav class="menu-list" id="sideNav" data-helwa-nav></nav>
       </div>
 
       <div class="sidebar-footer">
@@ -626,7 +627,7 @@
     const BRAND_LOGO_PATH = './BrandLogopwa.html';
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
-    const LOGIN_PWA_FILE = './Loginpwa.html';
+    const LOGIN_PWA_FILE = './loginpwa.html';
     const LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
 
     const MUTASI_CACHE_PREFIX = 'helwa_mutasi_cache_v2_';
@@ -635,20 +636,13 @@
 
     const PWA_PAGE_MAP = {
       home: './index.html',
-      dashboard: './Dashboardpwa.html',
-      aruskas: './ArusKaspwa.html',
-      labarugi: './LabaRugipwa.html',
-      neraca: './Neracapwa.html',
-      useradd: './Userpwa.html',
-      mutasi: './Mutasipwa.html',
+      dashboard: './dashboardpwa.html',
+      aruskas: './aruskaspwa.html',
+      labarugi: './labarugipwa.html',
+      neraca: './neracapwa.html',
+      useradd: './useraddpwa.html',
+      mutasi: './mutasipwa.html',
       login: LOGIN_PWA_FILE
-    };
-
-    const ALLOWED_PAGES_BY_ROLE = {
-      admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
-      spv: ['mutasi', 'dashboard', 'aruskas'],
-      staff: ['mutasi'],
-      cashier: ['mutasi']
     };
 
     const ID_MONTHS = {
@@ -671,6 +665,7 @@
       try {
         localStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
         sessionStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
+        localStorage.setItem('helwa_api_url', DEFAULT_EXEC_URL);
       } catch (_) {}
       showToast('URL Apps Script direset ke DEFAULT_EXEC_URL.');
       refreshAllDashboard(true);
@@ -760,6 +755,9 @@
     }
 
     function normalizeRoleKey(role) {
+      if (window.HelwaNav && typeof window.HelwaNav.normalizeRole === 'function') {
+        return window.HelwaNav.normalizeRole(role);
+      }
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
       if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
       if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
@@ -768,6 +766,9 @@
     }
 
     function getToken_() {
+      if (window.HelwaNav && typeof window.HelwaNav.getToken === 'function') {
+        return window.HelwaNav.getToken();
+      }
       try {
         const t = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
         if (t) {
@@ -792,15 +793,26 @@
       }
     }
 
-    function getAllowedPages() {
+    function getCurrentRoleKey_() {
       const u = getSessionUser();
-      const rk = normalizeRoleKey(u && (u.roleKey || u.role));
-      return { roleKey: rk, pages: ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff };
+      if (window.HelwaNav && typeof window.HelwaNav.getRole === 'function') {
+        return window.HelwaNav.getRole(u && (u.roleKey || u.role));
+      }
+      return normalizeRoleKey(u && (u.roleKey || u.role));
     }
 
     function goPage(page) {
+      const key = String(page || 'dashboard').toLowerCase();
+      const roleKey = getCurrentRoleKey_();
+      if (window.HelwaNav && typeof window.HelwaNav.isAllowed === 'function' && !window.HelwaNav.isAllowed(key, roleKey)) {
+        showToast('Akses halaman "' + key + '" tidak diizinkan untuk role Anda.');
+        return;
+      }
+      const item = window.HelwaNav && Array.isArray(window.HelwaNav.items)
+        ? window.HelwaNav.items.find(x => x.id === key)
+        : null;
       const tok = getToken_();
-      const file = PWA_PAGE_MAP[page] || './Mutasipwa.html';
+      const file = (item && item.pwa) || PWA_PAGE_MAP[key] || './mutasipwa.html';
       redirectTop_(`${file}${tok ? '?token=' + encodeURIComponent(tok) : ''}`);
     }
 
@@ -850,9 +862,13 @@
     }
 
     function doLogout() {
+      if (window.HelwaNav && typeof window.HelwaNav.logout === 'function') {
+        window.HelwaNav.logout(LOGOUT_URL);
+        return;
+      }
       const tok = getToken_();
       try {
-        ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
+        ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
           sessionStorage.removeItem(k);
           localStorage.removeItem(k);
         });
@@ -862,28 +878,18 @@
     }
 
     function buildNav() {
-      const { roleKey, pages } = getAllowedPages();
-      const items = [
-        { key: 'home', label: 'Home', icon: '⌂' },
-        { key: 'dashboard', label: 'Dashboard', icon: '◔' },
-        { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
-        { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
-        { key: 'neraca', label: 'Neraca', icon: '◫' },
-        { key: 'mutasi', label: 'Mutasi', icon: '▤' },
-        { key: 'useradd', label: 'UserAdd', icon: '👤' }
-      ].filter(it => pages.includes(it.key));
-
-      document.getElementById('sideNav').innerHTML = items.map(it => `
-        <a href="#" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'dashboard' ? 'active' : ''}">
-          <span>${it.icon}</span>${esc(it.label)}
-        </a>
-      `).join('');
-
-      const quick = document.getElementById('btnQuickUserAdd');
-      if (quick) quick.style.display = roleKey === 'admin' ? '' : 'none';
-
       const u = getSessionUser();
-      const uname = (u && u.username) ? u.username : (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
+      const roleKey = window.HelwaNav && typeof window.HelwaNav.renderMenu === 'function'
+        ? window.HelwaNav.renderMenu({ activeId: 'dashboard', serverRole: u && (u.roleKey || u.role), appUrl: getExecBaseUrl_() })
+        : getCurrentRoleKey_();
+
+      const canUserAdd = window.HelwaNav && typeof window.HelwaNav.isAllowed === 'function'
+        ? window.HelwaNav.isAllowed('useradd', roleKey)
+        : roleKey === 'admin';
+      const quick = document.getElementById('btnQuickUserAdd');
+      if (quick) quick.style.display = canUserAdd ? '' : 'none';
+
+      const uname = (u && (u.name || u.username)) ? (u.name || u.username) : (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
       document.getElementById('userName').textContent = uname;
       document.getElementById('userAvatar').textContent = String(uname).charAt(0).toUpperCase() || 'A';
       document.getElementById('userRole').textContent = (u && u.role) || roleKey.toUpperCase();
@@ -1139,6 +1145,9 @@
               try {
                 sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
                 localStorage.setItem('helwa_user', JSON.stringify(res.user));
+                if (res.user.roleKey || res.user.role) {
+                  sessionStorage.setItem('helwa_role', String(res.user.roleKey || res.user.role));
+                }
               } catch (_) {}
               buildNav();
             }
@@ -1188,6 +1197,7 @@
       try {
         localStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
         sessionStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
+        localStorage.setItem('helwa_api_url', DEFAULT_EXEC_URL);
       } catch (_) {}
       initLogos();
       buildNav();
