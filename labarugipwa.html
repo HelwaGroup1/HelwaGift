@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helwa Group">
   <title>Laporan Laba Rugi — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <?!= include('Styles'); ?>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -30,18 +36,21 @@
       font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--helwa-bg);
       color: var(--helwa-text);
-      min-height: 100vh;
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .app-shell {
       display: flex;
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
-    /* Sidebar desktop persis Dashboard */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
       background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
       color: #ffffff;
       padding: 18px 14px;
@@ -164,12 +173,10 @@
       background: rgba(255, 255, 255, 0.24);
     }
 
-    /* Header khusus HP (disamakan dengan Dashboard) */
     .mobile-header {
       display: none;
     }
 
-    /* Konten utama */
     .main-area {
       flex: 1;
       padding: 18px;
@@ -200,6 +207,10 @@
     .sub { font-size: 12.5px; color: var(--helwa-muted); margin-top: 2px; }
 
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge-pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .badge-online { background: #e6f4ea; color: #137333; }
+    .badge-offline { background: #fef3c7; color: #92400e; }
 
     .role-badge {
       background: #e4eefb;
@@ -256,7 +267,6 @@
       font-family: inherit;
     }
 
-    /* 4 Kartu KPI — selalu sejajar 1 baris, ukuran & nominal menyesuaikan layar */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -303,6 +313,7 @@
     .kpi .k-val.pos { color: #059669; }
     .kpi .k-val.neg { color: #dc2626; }
 
+    .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--helwa-border); font-size: 13px; }
     th { text-align: left; background: #f3f7fc; color: var(--helwa-blue-dark); }
@@ -324,7 +335,6 @@
 
     .print-header { display: none; margin-bottom: 12px; border-bottom: 2px solid var(--helwa-blue-dark); padding-bottom: 8px; }
 
-    /* Di HP: header logo + nama + keluar di atas, menu pindah ke bawah */
     @media (max-width: 860px) {
       .app-shell {
         flex-direction: column-reverse;
@@ -332,7 +342,7 @@
       }
 
       .main-area {
-        padding: 12px 12px 84px;
+        padding: calc(12px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom));
       }
 
       .mobile-header {
@@ -375,13 +385,15 @@
       .sidebar {
         position: sticky;
         bottom: 0;
+        top: auto;
+        height: auto;
         z-index: 30;
         width: 100%;
         flex-direction: row;
         align-items: center;
         justify-content: flex-start;
         gap: 6px;
-        padding: 8px 10px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
@@ -469,23 +481,24 @@
       <div>
         <div class="brand-box">
           <div class="brand-logo-wrap">
-            <?!= include('BrandLogo'); ?>
+            <img class="brand-img" src="./icons/icon-192.png" alt="Logo Helwa Group" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <div>
-            <div class="brand-title">HELWA GROUP</div>
+            <div class="brand-title brand-title-text">HELWA GROUP</div>
             <div class="brand-sub">Finance &amp; Cash Flow</div>
           </div>
         </div>
 
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list">
-          <a class="menu-item" id="linkHome" href="#" target="_top">⌂ Home</a>
-          <a class="menu-item" id="linkDashboard" href="#" target="_top">◔ Dashboard</a>
-          <a class="menu-item" id="linkArusKas" href="#" target="_top">▥ Arus Kas</a>
-          <a class="menu-item active" id="linkLabaRugi" href="#" target="_top">⚖ Laba Rugi</a>
-          <a class="menu-item" id="linkNeraca" href="#" target="_top">◫ Neraca</a>
-          <a class="menu-item" id="linkMutasi" href="#" target="_top">▤ Mutasi</a>
-          <a class="menu-item" id="linkUserAdd" href="#" target="_top" style="display:none;">👤 UserAdd</a>
+        <nav class="menu-list" id="sideNav">
+          <a class="menu-item" id="linkHome" href="./index.html">⌂ Home</a>
+          <a class="menu-item" id="linkDashboard" href="./dashboardpwa.html">◔ Dashboard</a>
+          <a class="menu-item" id="linkArusKas" href="./aruskaspwa.html">▥ Arus Kas</a>
+          <a class="menu-item active" id="linkLabaRugi" href="./labarugipwa.html">⚖ Laba Rugi</a>
+          <a class="menu-item" id="linkNeraca" href="./neracapwa.html">◫ Neraca</a>
+          <a class="menu-item" id="linkMutasi" href="./mutasipwa.html">▤ Mutasi</a>
+          <a class="menu-item" id="linkUserAdd" href="./useraddpwa.html" style="display:none;">👤 UserAdd</a>
         </nav>
       </div>
 
@@ -498,9 +511,10 @@
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
           <div class="brand-logo-wrap">
-            <?!= include('BrandLogo'); ?>
+            <img class="brand-img" src="./icons/icon-192.png" alt="Logo Helwa Group" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
-          <span class="mobile-brand-name">HELWA GROUP</span>
+          <span class="mobile-brand-name brand-title-text">HELWA GROUP</span>
         </div>
         <button type="button" class="mobile-logout-btn" id="btnLogoutMobile">Keluar</button>
       </header>
@@ -524,6 +538,7 @@
             </div>
 
             <div class="nav-actions">
+              <span class="badge-pill badge-online" id="netBadge">● Online</span>
               <span class="role-badge" id="roleBadge">Role: -</span>
               <button type="button" id="btnPrint">Cetak</button>
               <button type="button" class="primary" id="btnLoad">Muat Ulang</button>
@@ -576,46 +591,47 @@
         </div>
 
         <div class="card">
-          <table>
-            <thead>
-              <tr>
-                <th>Pos Laporan</th>
-                <th class="num">Nominal</th>
-              </tr>
-            </thead>
-            <tbody id="lrBody">
-              <tr><td colspan="2" style="text-align:center;padding:18px;">Memuat laporan laba rugi...</td></tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos Laporan</th>
+                  <th class="num">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="lrBody">
+                <tr><td colspan="2" style="text-align:center;padding:18px;">Memuat laporan laba rugi...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
   </div>
 
   <script>
-    const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    const STORE_NAME = '<?= typeof storeName !== "undefined" && storeName ? storeName : "Helwa Group" ?>';
-    const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-    const SERVER_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
-    const SERVER_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
-    const SERVER_ALLOWED = <?!= JSON.stringify(typeof allowedPages !== "undefined" && Array.isArray(allowedPages) ? allowedPages : []) ?>;
+    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
+    const EXEC_URL_STORAGE_KEY = 'helwa_exec_url';
+    const OUTLET_ID = 'helwa';
+    const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
+    const LOGIN_PWA_URL = './loginpwa.html';
+    const CACHE_PREFIX = 'helwa_labarugi_cache_v1_';
+
+    const PWA_ROUTES = {
+      home: './index.html',
+      dashboard: './dashboardpwa.html',
+      aruskas: './aruskaspwa.html',
+      labarugi: './labarugipwa.html',
+      neraca: './neracapwa.html',
+      mutasi: './mutasipwa.html',
+      useradd: './useraddpwa.html',
+      login: './loginpwa.html'
+    };
 
     const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
-    let retryCount_ = 0;
-    const MAX_RETRY_ = 5;
-
-    function getRunner_() {
-      return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
-    }
 
     function redirectTop_(url) {
       if (!url) return;
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.href = url;
-          return;
-        }
-      } catch (e) {}
       window.location.href = url;
     }
 
@@ -661,15 +677,6 @@
         }
       } catch (e) {}
 
-      if (SERVER_TOKEN && SERVER_TOKEN.trim()) {
-        const tok = SERVER_TOKEN.trim();
-        try {
-          sessionStorage.setItem('helwa_token', tok);
-          localStorage.setItem('helwa_token', tok);
-        } catch (e) {}
-        return tok;
-      }
-
       try {
         return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
       } catch (e) {
@@ -677,17 +684,75 @@
       }
     }
 
-    function buildPageUrl_(page, token) {
-      const re = /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i;
-      const m = String(APP_URL || window.location.href || document.referrer || '').match(re);
-      const base = m && m[1] ? m[1] : (APP_URL || '');
-      if (!base) {
-        return page === 'home' ? HOME_FALLBACK_URL : '#';
+    function readCachedUser_() {
+      try {
+        const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function getExecBaseUrl_() {
+      try {
+        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(saved)) return saved;
+      } catch (_) {}
+      return DEFAULT_EXEC_URL;
+    }
+
+    function callApiJsonp_(action, payload, token) {
+      return new Promise((resolve, reject) => {
+        const cb = '__helwaLrCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke server laba rugi.')); }, 25000);
+        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
+        const url = new URL(getExecBaseUrl_());
+        url.searchParams.set('action', action);
+        url.searchParams.set('outlet_id', OUTLET_ID);
+        if (token) url.searchParams.set('token', token);
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+        });
+        url.searchParams.set('callback', cb);
+        url.searchParams.set('_ts', String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung ke server laba rugi.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function apiCall_(action, payload, token) {
+      const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
+      const baseUrl = getExecBaseUrl_();
+      try {
+        const resp = await fetch(baseUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const text = await resp.text();
+        const trimmed = text.trim();
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) return JSON.parse(trimmed);
+        throw new Error('Respons bukan JSON');
+      } catch (postErr) {
+        return await callApiJsonp_(action, payload, token);
       }
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      let url = base + sep + 'page=' + encodeURIComponent(page);
-      if (token) url += '&token=' + encodeURIComponent(token);
-      return url;
+    }
+
+    function buildPageUrl_(page, token) {
+      const route = PWA_ROUTES[page] || './labarugipwa.html';
+      if (page === 'login') return route;
+      if (!token) return route;
+      return `${route}?token=${encodeURIComponent(token)}`;
     }
 
     function initNavAndBrand_() {
@@ -698,7 +763,7 @@
         linkArusKas: buildPageUrl_('aruskas', token),
         linkLabaRugi: buildPageUrl_('labarugi', token),
         linkNeraca: buildPageUrl_('neraca', token),
-        linkMutasi: buildPageUrl_('mutasihelwamart', token),
+        linkMutasi: buildPageUrl_('mutasi', token),
         linkUserAdd: buildPageUrl_('useradd', token)
       };
       Object.keys(map).forEach(id => {
@@ -706,8 +771,20 @@
         if (el) el.href = map[id];
       });
 
+      document.querySelectorAll('.brand-title-text').forEach(el => {
+        el.textContent = String(STORE_NAME || 'Helwa Group').toUpperCase();
+      });
       const pb = document.getElementById('printBrand');
       if (pb) pb.textContent = String(STORE_NAME || 'Helwa Group').toUpperCase() + ' — LAPORAN LABA RUGI';
+    }
+
+    function syncNetBadge_() {
+      const badge = document.getElementById('netBadge');
+      if (!badge) return;
+      const online = navigator.onLine !== false;
+      badge.classList.toggle('badge-online', online);
+      badge.classList.toggle('badge-offline', !online);
+      badge.textContent = online ? '● Online' : '● Offline';
     }
 
     function initDefaultDates_() {
@@ -733,42 +810,40 @@
     }
 
     function syncRoleUi_(roleKey, userObj) {
-      const label = (userObj && userObj.role) ? userObj.role : (SERVER_ROLE || roleKey || 'Admin');
+      const rk = normalizeRoleKey(roleKey);
+      const label = (userObj && userObj.role) ? userObj.role : rk.toUpperCase();
       const badge = document.getElementById('roleBadge');
       if (badge) badge.textContent = 'Role: ' + label;
 
       const userAddLink = document.getElementById('linkUserAdd');
-      if (userAddLink) userAddLink.style.display = normalizeRoleKey(roleKey) === 'admin' ? '' : 'none';
+      if (userAddLink) userAddLink.style.display = rk === 'admin' ? '' : 'none';
     }
 
-    function syncSession_(cb) {
-      const token = getToken_();
-      const runner = getRunner_();
+    async function syncSession_() {
+      const cachedUser = readCachedUser_();
       const fallbackRole = normalizeRoleKey(
-        SERVER_ROLE || (Array.isArray(SERVER_ALLOWED) && SERVER_ALLOWED.includes('useradd') ? 'admin' : 'staff')
+        (cachedUser && (cachedUser.roleKey || cachedUser.role)) || localStorage.getItem('helwa_role') || 'staff'
       );
-      syncRoleUi_(fallbackRole, null);
+      syncRoleUi_(fallbackRole, cachedUser);
 
-      if (!token || !runner || typeof runner.getSessionInfo !== 'function') return cb(fallbackRole);
+      const token = getToken_();
+      if (!token || navigator.onLine === false) return fallbackRole;
 
-      runner
-        .withSuccessHandler(res => {
-          if (res && res.ok && res.user) {
-            const rk = normalizeRoleKey(res.user.roleKey || res.user.role);
-            try {
-              sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
-              localStorage.setItem('helwa_user', JSON.stringify(res.user));
-            } catch (e) {}
-            syncRoleUi_(rk, res.user);
-            return cb(rk);
-          }
-          cb(fallbackRole);
-        })
-        .withFailureHandler(() => cb(fallbackRole))
-        .getSessionInfo(token);
+      try {
+        const res = await apiCall_('getSessionInfo', {}, token);
+        if (res && res.ok && res.user) {
+          const rk = normalizeRoleKey(res.user.roleKey || res.user.role);
+          try {
+            sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
+            localStorage.setItem('helwa_user', JSON.stringify(res.user));
+          } catch (e) {}
+          syncRoleUi_(rk, res.user);
+          return rk;
+        }
+      } catch (_) {}
+      return fallbackRole;
     }
 
-    /* Mengecilkan font-size nominal agar pas dengan lebar card tanpa memotong angka */
     function fitKpiNominal_(el) {
       if (!el) return;
       const parent = el.parentElement;
@@ -801,10 +876,7 @@
       el.textContent = text;
       el.title = text;
       el.className = 'k-val';
-      if (mode === 'revenue') {
-        if (num > 0) el.classList.add('pos');
-        else if (num < 0) el.classList.add('neg');
-      } else if (mode === 'profit') {
+      if (mode === 'revenue' || mode === 'profit') {
         if (num > 0) el.classList.add('pos');
         else if (num < 0) el.classList.add('neg');
       } else if (mode === 'cost' && num < 0) {
@@ -871,26 +943,17 @@
       fillSelectOptions_(document.getElementById('filterPic'), res.picOptions || res.pics, pic);
     }
 
-    function loadLabaRugi() {
+    async function loadLabaRugi() {
       hideBanner();
-      const runner = getRunner_();
-      const btn = document.getElementById('btnLoad');
-
-      if (!runner || typeof runner.getLabaRugiData !== 'function') {
-        if (retryCount_ < MAX_RETRY_) {
-          retryCount_ += 1;
-          setTimeout(loadLabaRugi, 300);
-          return;
-        }
-        showBanner('Koneksi google.script.run atau getLabaRugiData() tidak tersedia. Pastikan Code.gs sudah di-deploy ulang.');
-        return;
-      }
-      retryCount_ = 0;
+      syncNetBadge_();
+      initNavAndBrand_();
 
       const tglAwal = document.getElementById('tglAwal').value || '';
       const tglAkhir = document.getElementById('tglAkhir').value || '';
       const kategori = document.getElementById('filterKategori').value || '';
       const pic = document.getElementById('filterPic').value || '';
+      const token = getToken_();
+      const cacheKey = `${CACHE_PREFIX}${OUTLET_ID}_${tglAwal}_${tglAkhir}_${kategori}_${pic}`;
 
       const payload = {
         tglAwal,
@@ -898,29 +961,36 @@
         startDate: tglAwal,
         endDate: tglAkhir,
         kategori,
-        pic,
-        token: getToken_()
+        pic
       };
 
+      const btn = document.getElementById('btnLoad');
       if (btn) {
         btn.disabled = true;
         btn.textContent = 'Memuat...';
       }
 
-      runner
-        .withSuccessHandler(res => {
-          if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; }
-          if (!res || res.ok === false) {
-            showBanner((res && res.message) || 'Gagal memuat laporan Laba Rugi.');
+      try {
+        const res = await apiCall_('getLabaRugiData', payload, token);
+        if (!res || res.ok === false) {
+          showBanner((res && res.message) || 'Gagal memuat laporan Laba Rugi.');
+          return;
+        }
+        try { localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: res })); } catch (_) {}
+        renderLabaRugi_(res);
+      } catch (err) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+          if (cached && cached.data) {
+            renderLabaRugi_(cached.data);
+            showBanner('Menampilkan cache offline. ' + (err && err.message ? err.message : ''));
             return;
           }
-          renderLabaRugi_(res);
-        })
-        .withFailureHandler(err => {
-          if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; }
-          showBanner('Error getLabaRugiData(): ' + (err && err.message ? err.message : String(err)));
-        })
-        .getLabaRugiData(payload);
+        } catch (_) {}
+        showBanner('Error getLabaRugiData(): ' + (err && err.message ? err.message : String(err)));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; }
+      }
     }
 
     function doLogout() {
@@ -931,19 +1001,20 @@
           localStorage.removeItem(k);
         });
       } catch (e) {}
-      const target = buildPageUrl_('home', '') || HOME_FALLBACK_URL;
-      const finish = () => redirectTop_(target);
-      const runner = getRunner_();
-      if (runner && typeof runner.logout === 'function') {
-        runner.withSuccessHandler(finish).withFailureHandler(finish).logout(token);
-      } else {
-        finish();
-      }
+      const finish = () => redirectTop_(LOGIN_PWA_URL);
+      apiCall_('logout', {}, token).then(finish).catch(finish);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function registerServiceWorker_() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
       initNavAndBrand_();
       initDefaultDates_();
+      syncNetBadge_();
       fitAllKpiNominals_();
 
       const grid = document.getElementById('kpiGrid');
@@ -962,17 +1033,20 @@
       document.getElementById('filterKategori').addEventListener('change', loadLabaRugi);
       document.getElementById('filterPic').addEventListener('change', loadLabaRugi);
 
-      syncSession_(roleKey => {
-        if (roleKey !== 'admin') {
-          showBanner('Laporan Laba Rugi khusus untuk role Admin. Mengalihkan ke Dashboard...');
-          setTimeout(() => {
-            redirectTop_(buildPageUrl_('dashboard', getToken_()));
-          }, 900);
-          return;
-        }
-        loadLabaRugi();
-      });
+      const roleKey = await syncSession_();
+      if (roleKey !== 'admin') {
+        showBanner('Laporan Laba Rugi khusus untuk role Admin. Mengalihkan ke Dashboard...');
+        setTimeout(() => {
+          redirectTop_(buildPageUrl_('dashboard', getToken_()));
+        }, 900);
+        return;
+      }
+      loadLabaRugi();
+      registerServiceWorker_();
     });
+
+    window.addEventListener('online', () => { syncNetBadge_(); loadLabaRugi(); });
+    window.addEventListener('offline', syncNetBadge_);
   </script>
 </body>
 </html>
