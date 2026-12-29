@@ -77,7 +77,16 @@
       text-align: center;
       width: 100%;
     }
-    .brand-lockup img {
+    .brand-logo-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: var(--logo-max-w);
+      min-height: var(--logo-size);
+    }
+    .brand-logo-slot img,
+    .brand-logo-slot svg {
       width: auto;
       max-width: var(--logo-max-w);
       height: var(--logo-size);
@@ -235,12 +244,8 @@
   </div>
 
   <main class="brand-stack">
-    <div class="brand-lockup">
-      <img
-        src="./icons/icon-192.png"
-        alt="Logo Helwa Group"
-        onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='inline-flex';"
-      >
+    <div class="brand-lockup" data-brand-logo-src="./brandlogo.html" data-brand-fallback-img="./icons/icon-192.png">
+      <div class="brand-logo-slot" id="brandLogoSlot" aria-label="Logo Helwa Group"></div>
       <div class="brand-fallback-badge" id="brandFallback" style="display:none;">Helwa Group</div>
     </div>
 
@@ -392,6 +397,8 @@
     const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
     const HOME_FALLBACK_URL = './index.html';
     const DASHBOARD_PWA_URL = './dashboardpwa.html';
+    const BRAND_LOGO_URL = './brandlogo.html';
+    const BRAND_LOGO_FALLBACK_IMG = './icons/icon-192.png';
     const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
     const CONFIG_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -401,6 +408,76 @@
     let syncedExecUrl = '';
     let lastModalTrigger = null;
     const modalTimers = {};
+
+    function renderBrandLogoFallback_(fallbackSrc) {
+      const slot = document.getElementById('brandLogoSlot');
+      const badge = document.getElementById('brandFallback');
+      if (!slot) return;
+
+      const img = document.createElement('img');
+      img.src = fallbackSrc || BRAND_LOGO_FALLBACK_IMG;
+      img.alt = 'Logo Helwa Group';
+      img.onerror = function () {
+        img.remove();
+        if (badge) badge.style.display = 'inline-flex';
+      };
+      slot.replaceChildren(img);
+    }
+
+    function extractBrandLogoFragment_(htmlText) {
+      const doc = new DOMParser().parseFromString(String(htmlText || ''), 'text/html');
+      doc.querySelectorAll('script').forEach(function (el) { el.remove(); });
+
+      const target =
+        doc.querySelector('[data-brand-logo]') ||
+        doc.querySelector('svg') ||
+        doc.querySelector('img') ||
+        doc.body;
+
+      if (!target) return null;
+
+      const fragment = document.createDocumentFragment();
+      doc.querySelectorAll('style').forEach(function (styleEl) {
+        if (styleEl.textContent && styleEl.textContent.trim()) {
+          const cloneStyle = document.createElement('style');
+          cloneStyle.textContent = styleEl.textContent;
+          fragment.appendChild(cloneStyle);
+        }
+      });
+
+      if (target === doc.body) {
+        Array.from(doc.body.childNodes).forEach(function (node) {
+          fragment.appendChild(node.cloneNode(true));
+        });
+      } else {
+        fragment.appendChild(target.cloneNode(true));
+      }
+      return fragment;
+    }
+
+    async function injectBrandLogo_() {
+      const lockup = document.querySelector('.brand-lockup');
+      const slot = document.getElementById('brandLogoSlot');
+      const badge = document.getElementById('brandFallback');
+      if (!lockup || !slot) return;
+
+      const logoUrl = (lockup.getAttribute('data-brand-logo-src') || BRAND_LOGO_URL).trim();
+      const fallbackSrc = (lockup.getAttribute('data-brand-fallback-img') || BRAND_LOGO_FALLBACK_IMG).trim();
+      if (badge) badge.style.display = 'none';
+
+      try {
+        const resp = await fetch(logoUrl, { cache: 'no-cache' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const html = await resp.text();
+        const fragment = extractBrandLogoFragment_(html);
+        if (!fragment || !fragment.childNodes.length) {
+          throw new Error('Konten brandlogo.html kosong');
+        }
+        slot.replaceChildren(fragment);
+      } catch (_) {
+        renderBrandLogoFallback_(fallbackSrc);
+      }
+    }
 
     function updateOnlineState_() {
       const online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
@@ -773,6 +850,7 @@
     window.addEventListener('DOMContentLoaded', function () {
       updateOnlineState_();
       updateRolePreview();
+      injectBrandLogo_();
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
       syncConfigUrl_(true).then(function () {
