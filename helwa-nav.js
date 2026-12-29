@@ -8,11 +8,11 @@
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
     { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'home',            roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboardpwa.html',       roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboardpwa.html', roles: ['admin', 'spv', 'cashier', 'staff'], pwaOnly: true },
     { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: 'aruskas',         roles: ['admin', 'spv'] },
     { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: 'labarugi',        roles: ['admin'] },
     { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: 'neraca',          roles: ['admin'] },
-    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: 'mutasipwa.html', roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: 'mutasipwa.html',  roles: ['admin', 'spv', 'cashier', 'staff'] },
     { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: 'useradd',         roles: ['admin'] }
   ];
 
@@ -92,6 +92,7 @@
   }
 
   function buildGasFallbackUrl(item, opts) {
+    if (item && item.pwaOnly) return '';
     const token = getToken();
     const gasUrl = getGasExecUrl(opts && opts.appUrl);
     if (!gasUrl) return '';
@@ -103,7 +104,7 @@
     // Prioritas 1: Link PWA / GitHub
     const githubUrl = resolveGithubPwaUrl(item, opts);
     if (githubUrl) return githubUrl;
-    // Prioritas 2: Fallback Apps Script
+    // Prioritas 2: Fallback Apps Script (kecuali pwaOnly)
     return buildGasFallbackUrl(item, opts) || item.pwa;
   }
 
@@ -120,9 +121,13 @@
 
   async function navigateWithFallback(item, opts) {
     const githubUrl = resolveGithubPwaUrl(item, opts);
+    if (item && item.pwaOnly) {
+      navigateTop(githubUrl || item.pwa);
+      return;
+    }
+
     const gasUrl = buildGasFallbackUrl(item, opts);
 
-    // Jika sedang berada di dalam iframe Apps Script dan tidak ada base GitHub eksplisit, cek dulu ketersediaan relatif
     if (global.navigator && global.navigator.onLine === false) {
       navigateTop(githubUrl || gasUrl);
       return;
@@ -175,6 +180,7 @@
         a.textContent = item.label;
 
         a.addEventListener('click', function (ev) {
+          if (item.pwaOnly) return; // selalu pakai href ./dashboardpwa.html (+ token)
           const gasUrl = buildGasFallbackUrl(item, cfg);
           if (!gasUrl) return; // biarkan navigasi normal ke GitHub/PWA
           ev.preventDefault();
