@@ -5,8 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b5ed7">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="helwa-app-url" content="">
+  <link rel="manifest" href="manifest.json">
   <title>Login — Helwa Group</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,7 +236,7 @@
           <h2 class="login-title">Masuk ke Sistem</h2>
           <p class="login-subtitle">Gunakan akun resmi yang terdaftar.</p>
         </div>
-        <a class="card-home-link" id="linkHomeAppsScript" href="index.html">Home</a>
+        <a class="card-home-link" id="linkHomeAppsScript" href="dashboardpwa.html">Home</a>
       </div>
 
       <form id="loginForm" novalidate>
@@ -539,6 +541,9 @@
           if (err && err.name === 'AbortError') {
             throw new Error('Waktu koneksi habis (' + timeoutMs + 'ms).');
           }
+          if (err && /Failed to fetch|NetworkError/i.test(err.message || '')) {
+            throw new Error('Gagal terhubung ke server (cek koneksi atau CORS /exec).');
+          }
           throw err;
         } finally {
           clearTimeout(timer);
@@ -551,8 +556,9 @@
         if (!candidate) return '';
         try {
           const cfg = await fetchRequest_(candidate, { action: 'config' }, 6000);
-          if (cfg && cfg.ok && isSafeUrl_(cfg.execUrl || '')) {
-            syncedExecUrl = extractExecBase_(cfg.execUrl) || candidate;
+          const nextUrl = extractExecBase_(cfg && cfg.execUrl);
+          if (cfg && cfg.ok && isSafeUrl_(nextUrl)) {
+            syncedExecUrl = nextUrl;
             try {
               localStorage.setItem(HELWA_CONFIG_CACHE_KEY, JSON.stringify({
                 execUrl: syncedExecUrl,
@@ -563,8 +569,8 @@
             return syncedExecUrl;
           }
         } catch (_) {}
-        syncedExecUrl = candidate;
-        return candidate;
+        if (!syncedExecUrl) syncedExecUrl = candidate;
+        return syncedExecUrl;
       }
 
       async function callServer_(fetchAction, fetchParams) {
@@ -844,10 +850,9 @@
           const resetRes = await callServer_('updateuserbyadmin', {
             token: loginRes.token,
             outlet_id: outletId,
-            user: {
-              username: targetUser,
-              password: newPass
-            }
+            target_username: targetUser,
+            new_password: newPass,
+            user: JSON.stringify({ username: targetUser, password: newPass })
           });
           if (!resetRes || !resetRes.ok) {
             throw new Error((resetRes && resetRes.message) || 'Gagal mereset password.');
@@ -856,6 +861,8 @@
           setModalMsg('resetErrorBox', 'resetOkBox', resetRes.message || 'Password berhasil direset.', false);
           document.getElementById('username').value = targetUser;
           document.getElementById('password').value = '';
+          document.getElementById('adminPass').value = '';
+          document.getElementById('newPass').value = '';
           showInfo('Password untuk ' + targetUser + ' sudah diperbarui. Silakan masuk.');
           scheduleModalClose('resetModal', 900);
         } catch (err) {
@@ -896,6 +903,7 @@
           const res = await callServer_('login', payload);
           if (res && res.ok) {
             saveSession_(res, username);
+            document.getElementById('password').value = '';
             redirected = true;
             redirectAfterLogin_(res.redirectUrl, res.token);
           } else {
