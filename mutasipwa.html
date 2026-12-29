@@ -952,6 +952,11 @@
     function buildPageUrl(page) {
       const key = String(page || 'mutasi').toLowerCase();
       const tok = getToken_();
+      if (key === 'dashboard') {
+        return tok
+          ? `./dashboardpwa.html?token=${encodeURIComponent(tok)}`
+          : './dashboardpwa.html';
+      }
       const baseUrl = getExecBaseUrl_();
       const pageParam = PAGE_PARAM_MAP[key] || 'mutasihelwamart';
       try {
