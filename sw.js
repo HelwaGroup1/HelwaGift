@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 
@@ -6,6 +6,11 @@ const STATIC_ASSETS = [
   './',
   './index.html',
   './loginpwa.html',
+  './dashboardpwa.html',
+  './mutasipwa.html',
+  './aruskaspwa.html',
+  './useraddpwa.html',
+  './brandlogo.html',
   './manifest.webmanifest'
 ];
 
@@ -52,18 +57,33 @@ self.addEventListener('message', (event) => {
   }
 });
 
+function matchCachedPage_(request, url) {
+  return caches.match(request, { ignoreSearch: true })
+    .then((hit) => hit || caches.match(url.pathname, { ignoreSearch: true }))
+    .then((hit) => {
+      if (hit) return hit;
+      const file = url.pathname.split('/').pop() || '';
+      if (file) return caches.match(`./${file}`, { ignoreSearch: true });
+      return null;
+    });
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
-  // Jangan cache API Apps Script atau query dinamis
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
+  // Jangan cache API Apps Script, query action dinamis, atau asset Googleusercontent
+  if (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('googleusercontent.com') ||
+    url.searchParams.has('action')
+  ) {
     return;
   }
 
-  // Navigasi halaman (HTML): Network First -> fallback ke halaman yang diminta / index.html
+  // Navigasi halaman (HTML): Network First -> fallback ke halaman cache / loginpwa / index
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
@@ -75,7 +95,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => {
-          const cachedPage = await caches.match(request);
+          const cachedPage = await matchCachedPage_(request, url);
           if (cachedPage) return cachedPage;
           if (url.pathname.endsWith('loginpwa.html')) {
             return caches.match('./loginpwa.html') || caches.match('./index.html');
@@ -89,7 +109,7 @@ self.addEventListener('fetch', (event) => {
   // Aset same-origin (CSS, JS, gambar, font): Stale-While-Revalidate
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      caches.match(request, { ignoreSearch: true }).then((cached) => {
         const networkFetch = fetch(request)
           .then((response) => {
             if (response && response.status === 200 && response.type === 'basic') {
