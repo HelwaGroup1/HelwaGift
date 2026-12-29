@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Datang — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <?!= include('Styles'); ?>
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #1c2430;
+      --helwa-muted: #526882;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
+        radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
+        #f7faff;
+      color: var(--helwa-text);
+      padding: 28px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .page-wrap {
+      width: 100%;
+      max-width: 2020px;
+      margin: 0 auto;
+    }
+
+    .portal-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 30px 34px;
+      box-shadow: 0 20px 44px rgba(6, 47, 99, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .portal-hero::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(242, 196, 0, 0.22) 0%, rgba(242, 196, 0, 0) 70%);
+      pointer-events: none;
+    }
+
+    .portal-hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .portal-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .portal-logo-wrap .oi-logo-lockup,
+    .portal-logo-wrap .oi-logo-lockup * {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important;
+    }
+
+    .portal-logo-wrap .oi-logo-img-full,
+    .portal-logo-wrap img,
+    .portal-logo-wrap svg {
+      max-width: 248px;
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 1 !important;
+      mix-blend-mode: normal !important;
+    }
+
+    .portal-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(242, 196, 0, 0.2);
+      border: 1px solid rgba(242, 196, 0, 0.45);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fff6c2;
+    }
+
+    .portal-title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .portal-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .portal-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .portal-nav a.primary {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 11px 22px;
+      border-radius: 11px;
+      background: var(--helwa-gold);
+      color: var(--helwa-blue-dark);
+      border: 1px solid var(--helwa-gold);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .portal-nav a.primary:hover {
+      background: #ffd21a;
+      border-color: #ffd21a;
+      transform: translateY(-1px);
+    }
+
+    .portal-nav a.primary:focus-visible {
+      outline: 3px solid rgba(242, 196, 0, 0.75);
+      outline-offset: 2px;
+    }
+
+    .portal-cards {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .portal-card {
+      background: #ffffff;
+      border: 1px solid var(--helwa-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(6, 47, 99, 0.06);
+      text-decoration: none;
+      color: var(--helwa-text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--helwa-blue);
+      box-shadow: 0 14px 30px rgba(6, 47, 99, 0.12);
+    }
+
+    .portal-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--helwa-blue-dark);
+    }
+
+    .portal-card-desc {
+      font-size: 12.5px;
+      color: var(--helwa-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .portal-hero {
+        padding: 24px 22px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <?
+    var DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbwsilOGWo89Tml1CUqUfxKZnDzXTdcK-z2Htjqo5SPZw9RnabWML4N9cTO8-0u3ok5O/exec";
+
+    function sanitizeLoginHref_(raw, fallbackExec) {
+      var s = String(raw || "").trim();
+      if (!s || /userCodeAppPanel|createOAuthDialog/i.test(s)) {
+        return (fallbackExec || DEFAULT_EXEC_URL) + "?page=login";
+      }
+      if (/^https:\/\/script\.google\.com\/macros\/s\//i.test(s)) return s;
+      if (/^\?page=/i.test(s)) return (fallbackExec || DEFAULT_EXEC_URL) + s;
+      return (fallbackExec || DEFAULT_EXEC_URL) + "?page=login";
+    }
+
+    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
+    var safeAppUrl = (typeof appUrl !== "undefined" && appUrl && String(appUrl).trim())
+      ? String(appUrl).trim()
+      : DEFAULT_EXEC_URL;
+    var safeLoginUrl = sanitizeLoginHref_((typeof loginUrl !== "undefined" && loginUrl) ? loginUrl : "", safeAppUrl);
+    var safeToken = (typeof sessionToken !== "undefined" && sessionToken) ? String(sessionToken).trim() : "";
+    var safeRole = (typeof sessionRole !== "undefined" && sessionRole) ? String(sessionRole).trim() : "";
+  ?>
+
+  <div class="page-wrap">
+    <header class="portal-hero">
+      <div class="portal-hero-copy">
+        <div class="portal-logo-wrap" aria-label="Brand Logo <?= safeStoreName ?>">
+          <?!= include('BrandLogo'); ?>
+        </div>
+        <div class="portal-meta-row">
+          <div class="portal-badge">PORTAL INTERNAL</div>
+          <span class="session-pill" id="sessionPill" style="display:none;"></span>
+        </div>
+        <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
+        <p class="portal-desc">
+          Web internal <?= safeStoreName ?> untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+        </p>
+      </div>
+
+     
+        <a class="primary" id="btnLoginLink"
+   href="https://script.google.com/macros/s/AKfycbwsilOGWo89Tml1CUqUfxKZnDzXTdcK-z2Htjqo5SPZw9RnabWML4N9cTO8-0u3ok5O/exec?page=login"
+   target="_top">Login</a>
+
+
+    </header>
+
+    <section class="portal-cards" id="portalCards" aria-label="Akses Cepat Menu"></section>
+  </div>
+
+  <script>
+    (function () {
+      const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwsilOGWo89Tml1CUqUfxKZnDzXTdcK-z2Htjqo5SPZw9RnabWML4N9cTO8-0u3ok5O/exec';
+      const APP_URL = <?= JSON.stringify(safeAppUrl) ?> || DEFAULT_EXEC_URL;
+      const LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
+      const SERVER_TOKEN = <?= JSON.stringify(safeToken) ?>;
+      const SERVER_ROLE = <?= JSON.stringify(safeRole) ?>;
+
+      const PAGE_PARAM_MAP = {
+        home: 'home',
+        dashboard: 'dashboard',
+        mutasi: 'mutasihelwamart',
+        mutasihelwamart: 'mutasihelwamart',
+        aruskas: 'aruskas',
+        labarugi: 'labarugi',
+        neraca: 'neraca',
+        useradd: 'useradd'
+      };
+
+      const DEFAULT_PAGES_BY_ROLE = {
+        admin: ['home', 'dashboard', 'mutasi', 'aruskas', 'labarugi', 'neraca', 'useradd'],
+        spv: ['home', 'dashboard', 'mutasi', 'aruskas'],
+        staff: ['home', 'dashboard', 'mutasi'],
+        cashier: ['dashboard', 'mutasi']
+      };
+
+      const MENU_META = [
+        { key: 'dashboard', label: 'Dashboard', desc: 'Ringkasan kas masuk, keluar, saldo, dan aktivitas terbaru.' },
+        { key: 'mutasi', label: 'Mutasi', desc: 'Input mutasi baru, filter data, serta ajukan edit atau hapus.' },
+        { key: 'aruskas', label: 'Arus Kas', desc: 'Laporan arus kas masuk & keluar per periode dan PIC.' },
+        { key: 'labarugi', label: 'Laba Rugi', desc: 'Rekap pendapatan, HPP, beban operasional, dan laba bersih.' },
+        { key: 'neraca', label: 'Neraca', desc: 'Posisi aset, liabilitas, dan ekuitas perusahaan.' },
+        { key: 'useradd', label: 'UserAdd', desc: 'Kelola akun pengguna, role, dan persetujuan akses.' }
+      ];
+
+      function normalizeRoleKey(role) {
+        const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+        if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
+        if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
+        if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
+        return 'staff';
+      }
+
+      function getToken() {
+        try {
+          const q = new URLSearchParams(window.location.search || '');
+          const uTok = (q.get('token') || '').trim();
+          if (uTok) {
+            sessionStorage.setItem('helwa_token', uTok);
+            localStorage.setItem('helwa_token', uTok);
+            return uTok;
+          }
+        } catch (_) {}
+        if (SERVER_TOKEN) return SERVER_TOKEN;
+        try {
+          return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function readUser() {
+        try {
+          const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function getExecBase() {
+        const m = String(window.location.href || '').match(
+          /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
+        );
+        if (m && m[1]) return m[1];
+        if (APP_URL && /script\.google\.com\/macros\/s\//i.test(APP_URL)) return APP_URL;
+        return DEFAULT_EXEC_URL;
+      }
+
+      function buildPageUrl(key, token) {
+        const pageParam = PAGE_PARAM_MAP[key] || key;
+        const base = getExecBase();
+        const sep = base.indexOf('?') === -1 ? '?' : '&';
+        return `${base}${sep}page=${encodeURIComponent(pageParam)}${token ? '&token=' + encodeURIComponent(token) : ''}`;
+      }
+
+      function resolveLoginUrl() {
+        const base = getExecBase();
+        const sep = base.indexOf('?') === -1 ? '?' : '&';
+        const candidate = `${base}${sep}page=login`;
+        if (!/userCodeAppPanel|createOAuthDialog/i.test(candidate)) return candidate;
+        return LOGIN_URL && !/userCodeAppPanel|createOAuthDialog/i.test(LOGIN_URL)
+          ? LOGIN_URL
+          : `${DEFAULT_EXEC_URL}?page=login`;
+      }
+
+      function renderPortal() {
+        const token = getToken();
+        const user = readUser();
+        const pill = document.getElementById('sessionPill');
+        const nav = document.getElementById('portalNav');
+        const cards = document.getElementById('portalCards');
+        const loginHref = resolveLoginUrl();
+
+        if (nav) {
+          nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${loginHref}" target="_top">Login</a>`;
+        }
+
+        if (token && (user || SERVER_ROLE)) {
+          const roleKey = normalizeRoleKey((user && (user.roleKey || user.role)) || SERVER_ROLE || 'staff');
+          const allowed = DEFAULT_PAGES_BY_ROLE[roleKey] || DEFAULT_PAGES_BY_ROLE.staff;
+          const displayName = (user && (user.name || user.username)) || roleKey.toUpperCase();
+          const displayRole = (user && user.role) || roleKey.toUpperCase();
+
+          try {
+            localStorage.setItem('helwa_last_role', displayRole);
+          } catch (_) {}
+
+          if (pill) {
+            pill.textContent = `${displayName} • ${displayRole}`;
+            pill.style.display = 'inline-flex';
+          }
+
+          const roleItems = MENU_META.filter(m => allowed.includes(m.key));
+          cards.innerHTML = roleItems.map(m =>
+            `<a class="portal-card" href="${buildPageUrl(m.key, token)}" target="_top">
+              <div class="portal-card-title">${m.label}</div>
+              <div class="portal-card-desc">${m.desc}</div>
+            </a>`
+          ).join('');
+        } else {
+          let lastRole = '';
+          try {
+            lastRole = localStorage.getItem('helwa_last_role') || '';
+          } catch (_) {}
+
+          if (pill) pill.style.display = 'none';
+          cards.innerHTML = `
+            <a class="portal-card" href="${loginHref}" target="_top">
+              <div class="portal-card-title">Masuk ke Portal</div>
+              <div class="portal-card-desc">
+                ${lastRole ? `Sesi sebelumnya: <b>${lastRole}</b>. ` : ''}Silakan login ulang untuk menampilkan menu sesuai role.
+              </div>
+            </a>
+          `;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', renderPortal);
+    })();
+  </script>
+</body>
+</html>
