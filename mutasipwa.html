@@ -949,13 +949,17 @@
       return null;
     }
 
-    function buildPageUrl(page) {
+   function buildPageUrl(page) {
       const key = String(page || 'mutasi').toLowerCase();
       const tok = getToken_();
-      if (key === 'dashboard') {
-        return tok
-          ? `./dashboardpwa.html?token=${encodeURIComponent(tok)}`
-          : './dashboardpwa.html';
+      const pwaRoutes = {
+        dashboard: './dashboardpwa.html',
+        neraca: './neracapwa.html',
+        labarugi: './labarugipwa.html'
+      };
+      if (Object.prototype.hasOwnProperty.call(pwaRoutes, key)) {
+        const base = pwaRoutes[key];
+        return tok ? `${base}?token=${encodeURIComponent(tok)}` : base;
       }
       const baseUrl = getExecBaseUrl_();
       const pageParam = PAGE_PARAM_MAP[key] || 'mutasihelwamart';
@@ -970,6 +974,7 @@
         return `${baseUrl}${sep}page=${encodeURIComponent(pageParam)}&outlet_id=${encodeURIComponent(OUTLET_ID)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
       }
     }
+    
 
     function goPage(page) {
       const url = buildPageUrl(page);
