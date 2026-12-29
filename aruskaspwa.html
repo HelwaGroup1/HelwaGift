@@ -34,8 +34,9 @@
       color: #fff; padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
     }
     .brand-box { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid rgba(255,255,255,.16); }
-    .brand-logo-wrap { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .brand-logo-wrap { width: 42px; height: 42px; border-radius: 10px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
     .brand-logo-wrap img, .brand-logo-wrap svg { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .logo-fallback { font-size: 12px; font-weight: 800; color: #fff; }
     .brand-title, .mobile-brand-name { font-size: 13.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; }
     .brand-sub { font-size: 10.5px; color: var(--helwa-gold); font-weight: 600; margin-top: 2px; }
     .menu-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.65); padding: 10px 10px 6px; text-transform: uppercase; }
@@ -91,16 +92,16 @@
     <aside class="sidebar" aria-label="Menu Utama">
       <div>
         <div class="brand-box">
-          <div class="brand-logo-wrap"><?!= include('BrandLogo'); ?></div>
+          <div class="brand-logo-wrap" data-brand-logo>
+            <span class="logo-fallback">HG</span>
+          </div>
           <div>
             <div class="brand-title">Helwa Group</div>
             <div class="brand-sub">Finance &amp; Cash Flow</div>
           </div>
         </div>
         <div class="menu-label">Menu Utama</div>
-        
-       <nav class="menu-list" data-helwa-nav aria-label="Navigasi Utama"></nav>
-        
+        <nav class="menu-list" data-helwa-nav aria-label="Navigasi Utama"></nav>
       </div>
       <div class="sidebar-footer">
         <button class="logout-btn" type="button" onclick="doLogout()">↪ Logout</button>
@@ -110,7 +111,9 @@
     <main class="main-area">
       <header class="mobile-header">
         <div class="mobile-brand">
-          <div class="brand-logo-wrap"><?!= include('BrandLogo'); ?></div>
+          <div class="brand-logo-wrap" data-brand-logo>
+            <span class="logo-fallback">HG</span>
+          </div>
           <span class="mobile-brand-name">Helwa Group</span>
         </div>
         <button class="mobile-logout-btn" type="button" onclick="doLogout()">Keluar</button>
@@ -148,16 +151,18 @@
       </div>
     </main>
   </div>
-<script src="./helwa-nav.js"></script>
+
+  <script src="./helwa-nav.js"></script>
   <script>
-   
-    const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    // Ganti dengan URL Web App GAS (/exec) jika dibuka langsung dari domain PWA/GitHub Pages
-    const API_BASE_URL = (window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || APP_URL || '').trim();
+    const RAW_APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
+    const APP_URL = RAW_APP_URL.includes('<?=') ? '' : RAW_APP_URL;
+    const API_BASE_URL = (window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || localStorage.getItem('helwa_exec_url') || APP_URL || '').trim();
     const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-    const LOGOUT_URL = HOME_FALLBACK_URL;
-    const SERVER_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
-    const SERVER_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
+    const LOGOUT_URL = './loginpwa.html';
+    const RAW_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
+    const RAW_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
+    const SERVER_TOKEN = RAW_TOKEN.includes('<?=') ? '' : RAW_TOKEN;
+    const SERVER_ROLE = RAW_ROLE.includes('<?=') ? '' : RAW_ROLE;
     const REQUEST_TIMEOUT_MS = 15000;
 
     const moneyDec = v => (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -167,6 +172,7 @@
     }
 
     function normalizeRole(r) {
+      if (window.HelwaNav && typeof window.HelwaNav.normalizeRole === 'function') return window.HelwaNav.normalizeRole(r);
       const s = String(r || '').trim().toLowerCase().replace(/[^a-z]/g, '');
       if (s === 'admin' || s === 'administrator' || s === 'owner') return 'admin';
       if (s === 'spv' || s === 'supervisor' || s === 'picfinance') return 'spv';
@@ -175,22 +181,23 @@
     }
 
     function getToken() {
+      if (window.HelwaNav && typeof window.HelwaNav.getToken === 'function') return window.HelwaNav.getToken();
       try {
         const q = new URLSearchParams(window.location.search || '');
         const t = (q.get('token') || '').trim();
         if (t) { sessionStorage.setItem('helwa_token', t); return t; }
       } catch (_) {}
-      return (SERVER_TOKEN && !SERVER_TOKEN.includes('<?=') ? SERVER_TOKEN : '') || sessionStorage.getItem('helwa_token') || '';
+      return SERVER_TOKEN || sessionStorage.getItem('helwa_token') || '';
     }
 
     function getRole() {
+      if (window.HelwaNav && typeof window.HelwaNav.getRole === 'function') return window.HelwaNav.getRole(SERVER_ROLE);
       try {
         const q = new URLSearchParams(window.location.search || '');
         const r = (q.get('role') || '').trim();
         if (r) { sessionStorage.setItem('helwa_role', r); return r; }
       } catch (_) {}
-      const srv = (SERVER_ROLE && !SERVER_ROLE.includes('<?=') ? SERVER_ROLE : '').trim();
-      return srv || (sessionStorage.getItem('helwa_role') || 'admin').trim();
+      return SERVER_ROLE || (sessionStorage.getItem('helwa_role') || 'admin').trim();
     }
 
     function getApiEndpoint() {
@@ -198,37 +205,26 @@
         /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
       );
       if (m && m[1]) return m[1];
-      if (API_BASE_URL && !API_BASE_URL.includes('<?=')) return API_BASE_URL;
-      return '';
+      return /^https:\/\/script\.google\.com\//i.test(API_BASE_URL) ? API_BASE_URL : '';
     }
 
-    function buildHomeUrl_() {
-      const base = getApiEndpoint();
-      if (!base) return HOME_FALLBACK_URL;
-      const tok = getToken();
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
-    }
-
-    function initHomeLink_() {
-      const el = document.getElementById('linkHome');
-      if (!el) return;
-      const current = (el.getAttribute('href') || '').trim();
-      if (!current || current === '#' || /undefined/i.test(current) || current.includes('<?=') || (/script\.google\.com/i.test(current) && !/page=home/i.test(current))) {
-        el.href = buildHomeUrl_();
-      }
-    }
-
-    function applyRoleMenu(roleKey) {
-      const rk = normalizeRole(roleKey);
-      document.getElementById('roleBadge').textContent = 'Role: ' + rk.toUpperCase();
-      const isAdmin = rk === 'admin';
-      const isSpvOrAdmin = rk === 'admin' || rk === 'spv';
-      document.getElementById('linkArusKas').style.display = isSpvOrAdmin ? '' : 'none';
-      document.getElementById('linkLabaRugi').style.display = isAdmin ? '' : 'none';
-      document.getElementById('linkNeraca').style.display = isAdmin ? '' : 'none';
-      document.getElementById('linkUserAdd').style.display = isAdmin ? '' : 'none';
-      return isSpvOrAdmin;
+    async function initBrandLogos() {
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch('./brandlogo.html', { cache: 'default' });
+        if (!res.ok) return;
+        const html = await res.text();
+        const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+        const src = match && match[1] && !/<\?!=?[\s\S]*?\?>/.test(match[1]) ? match[1].trim() : '';
+        if (!src) return;
+        document.querySelectorAll('[data-brand-logo]').forEach(wrap => {
+          const img = document.createElement('img');
+          img.alt = 'Logo Helwa Group';
+          img.referrerPolicy = 'no-referrer';
+          img.onload = () => { wrap.innerHTML = ''; wrap.appendChild(img); };
+          img.src = src;
+        });
+      } catch (_) {}
     }
 
     function isoToDmy(iso) {
@@ -299,14 +295,10 @@
     function fetchArusKasViaApi(payload) {
       const endpoint = getApiEndpoint();
       if (!endpoint) {
-        return Promise.reject(new Error('Endpoint API belum dikonfigurasi. Isi API_BASE_URL atau buka dari Google Apps Script.'));
+        return Promise.reject(new Error('Endpoint API belum dikonfigurasi. Set localStorage.helwa_api_url atau buka dari Google Apps Script.'));
       }
 
-      const body = JSON.stringify({
-        action: 'getArusKasData',
-        ...payload
-      });
-
+      const body = JSON.stringify({ action: 'getArusKasData', ...payload });
       return fetchWithTimeout(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -410,12 +402,6 @@
     }
 
     async function loadArusKas() {
-      const roleKey = normalizeRole(getRole());
-      if (!applyRoleMenu(roleKey)) {
-        renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.');
-        return;
-      }
-
       const btn = document.getElementById('btnMuat');
       const kat = document.getElementById('filterKat').value;
       const payload = {
@@ -444,28 +430,43 @@
     }
 
     function doLogout() {
+      if (window.HelwaNav && typeof window.HelwaNav.logout === 'function') {
+        window.HelwaNav.logout(LOGOUT_URL || HOME_FALLBACK_URL);
+        return;
+      }
       const tok = getToken();
-      try {
-        sessionStorage.removeItem('helwa_token');
-        sessionStorage.removeItem('helwa_role');
-        localStorage.removeItem('helwa_token');
-      } catch (_) {}
-      const finish = () => {
-        try { window.top.location.href = LOGOUT_URL; } catch (_) { window.location.href = LOGOUT_URL; }
-      };
+      try { sessionStorage.removeItem('helwa_token'); sessionStorage.removeItem('helwa_role'); localStorage.removeItem('helwa_token'); } catch (_) {}
+      const finish = () => { try { window.top.location.href = LOGOUT_URL; } catch (_) { window.location.href = LOGOUT_URL; } };
       const runner = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
       if (runner && typeof runner.logout === 'function') runner.withSuccessHandler(finish).withFailureHandler(finish).logout(tok);
       else finish();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-    // Di aruskaspwa.html
-const ok = HelwaNav.enforcePageAccess('aruskas', {
-  activeId: 'aruskas',
-  serverRole: SERVER_ROLE,
-  appUrl: APP_URL,
-  onDenied: () => renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.')
-});
+      initBrandLogos();
+      setDefaultDates();
+
+      const allowed = (window.HelwaNav && typeof window.HelwaNav.enforcePageAccess === 'function')
+        ? window.HelwaNav.enforcePageAccess('aruskas', {
+            activeId: 'aruskas',
+            serverRole: SERVER_ROLE,
+            appUrl: APP_URL,
+            onDenied: () => renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.')
+          })
+        : ['admin', 'spv'].includes(normalizeRole(getRole()));
+
+      if (!allowed) {
+        document.getElementById('roleBadge').textContent = 'Role: ' + normalizeRole(getRole()).toUpperCase();
+        renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.');
+        return;
+      }
+
+      document.getElementById('btnMuat').addEventListener('click', loadArusKas);
+      ['tglAwal', 'tglAkhir', 'filterKat', 'filterPic'].forEach(id => {
+        document.getElementById(id).addEventListener('change', loadArusKas);
+      });
+      loadArusKas();
+    });
   </script>
 </body>
 </html>
