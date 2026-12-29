@@ -3,7 +3,7 @@
 
   const DEFAULT_API_URL = '';
   const DEFAULT_LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-  const DEFAULT_GITHUB_BASE = ''; // opsional, misal: 'https://helwagroup1.github.io/HelwaGift/'
+  const DEFAULT_GITHUB_BASE = 'https://helwagroup1.github.io/HelwaGift/';
 
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
@@ -18,10 +18,18 @@
 
   function normalizeRole(role) {
     const s = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-    if (s === 'admin' || s === 'administrator' || s === 'owner') return 'admin';
-    if (s === 'spv' || s === 'supervisor' || s === 'picfinance') return 'spv';
+    if (s === 'admin' || s === 'administrator' || s === 'owner' || s === 'superadmin') return 'admin';
+    if (s === 'spv' || s === 'supervisor' || s === 'picfinance' || s === 'finance') return 'spv';
     if (s === 'cashier' || s === 'cahsier' || s === 'kasir') return 'cashier';
     return 'staff';
+  }
+
+  function isGithubPagesContext() {
+    try {
+      return /github\.io$/i.test(String(global.location.hostname || ''));
+    } catch (_) {
+      return false;
+    }
   }
 
   function getToken() {
@@ -46,8 +54,10 @@
       const q = new URLSearchParams(global.location.search || '');
       const r = (q.get('role') || '').trim();
       if (r) {
-        sessionStorage.setItem('helwa_role', r);
-        return normalizeRole(r);
+        const norm = normalizeRole(r);
+        sessionStorage.setItem('helwa_role', norm);
+        localStorage.setItem('helwa_role', norm);
+        return norm;
       }
     } catch (_) {}
     try {
@@ -65,6 +75,7 @@
   }
 
   function getGasExecUrl(appUrl) {
+    if (isGithubPagesContext()) return '';
     const raw = String(global.HELWA_API_URL || localStorage.getItem('helwa_api_url') || appUrl || DEFAULT_API_URL || '').trim();
     const m = String(global.location.href || document.referrer || raw).match(
       /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
@@ -92,7 +103,7 @@
   }
 
   function buildGasFallbackUrl(item, opts) {
-    if (item && item.pwaOnly) return '';
+    if (!item || item.pwaOnly) return '';
     const token = getToken();
     const gasUrl = getGasExecUrl(opts && opts.appUrl);
     if (!gasUrl) return '';
@@ -101,10 +112,8 @@
   }
 
   function buildItemHref(item, opts) {
-    // Prioritas 1: Link PWA / GitHub
     const githubUrl = resolveGithubPwaUrl(item, opts);
     if (githubUrl) return githubUrl;
-    // Prioritas 2: Fallback Apps Script (kecuali pwaOnly)
     return buildGasFallbackUrl(item, opts) || item.pwa;
   }
 
@@ -121,7 +130,7 @@
 
   async function navigateWithFallback(item, opts) {
     const githubUrl = resolveGithubPwaUrl(item, opts);
-    if (item && item.pwaOnly) {
+    if (!item || item.pwaOnly || isGithubPagesContext()) {
       navigateTop(githubUrl || item.pwa);
       return;
     }
@@ -180,9 +189,9 @@
         a.textContent = item.label;
 
         a.addEventListener('click', function (ev) {
-          if (item.pwaOnly) return; // selalu pakai href ./dashboardpwa.html (+ token)
+          if (item.pwaOnly || isGithubPagesContext()) return;
           const gasUrl = buildGasFallbackUrl(item, cfg);
-          if (!gasUrl) return; // biarkan navigasi normal ke GitHub/PWA
+          if (!gasUrl) return;
           ev.preventDefault();
           navigateWithFallback(item, cfg);
         });
@@ -212,11 +221,10 @@
     const tok = getToken();
     const dest = (logoutUrl || localStorage.getItem('helwa_logout_url') || DEFAULT_LOGOUT_URL).trim();
     try {
-      sessionStorage.removeItem('helwa_token');
-      sessionStorage.removeItem('helwa_role');
-      sessionStorage.removeItem('helwa_user');
-      localStorage.removeItem('helwa_token');
-      localStorage.removeItem('helwa_user');
+      ['helwa_token', 'helwa_role', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
+        sessionStorage.removeItem(k);
+        localStorage.removeItem(k);
+      });
     } catch (_) {}
     const finish = () => navigateTop(dest);
     const runner = (global.google && google.script && google.script.run) ? google.script.run : null;
