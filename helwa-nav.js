@@ -7,13 +7,13 @@
 
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
-    { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'home',            roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboardpwa.html', roles: ['admin', 'spv', 'cashier', 'staff'], pwaOnly: true },
-    { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: 'aruskas',         roles: ['admin', 'spv'] },
-    { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: 'labarugi',        roles: ['admin'] },
-    { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: 'neraca',          roles: ['admin'] },
-    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: 'mutasipwa.html',  roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: 'useradd',         roles: ['admin'] }
+    { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: './index.html'',            roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: './dashboardpwa.html', roles: ['admin', 'spv', 'cashier', 'staff'], pwaOnly: true },
+    { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: './aruskaspwa.html',         roles: ['admin', 'spv'] },
+    { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: '/labarugipwa.html',        roles: ['admin'] },
+    { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: './neracapwa.html',          roles: ['admin'] },
+    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: '/mutasipwa.html',  roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: '/useraddpwa.html',         roles: ['admin'] }
   ];
 
   function normalizeRole(role) {
