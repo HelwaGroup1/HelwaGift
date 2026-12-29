@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="./helwa-nav.js"></script>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -76,18 +77,14 @@
     .badge-online { background: #e6f4ea; color: #137333; }
     .badge-offline { background: #fef3c7; color: #92400e; }
     .badge-status { background: #e4eefb; color: var(--helwa-blue-dark); }
-    .badge-cancel { background: #fee2e2; color: #991b1b; }
     .role-badge { background: #e4eefb; color: var(--helwa-blue-dark); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
 
     button, a.btn-link { border: 1px solid var(--helwa-border); background: #ffffff; color: var(--helwa-blue-dark); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; text-decoration: none; }
     button:hover, a.btn-link:hover { background: #e4eefb; }
     button.primary { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
     button.primary:hover { background: var(--helwa-blue-dark); }
-    button.danger { background: #fef2f2; color: var(--keluar); border-color: #fecaca; }
-    button.danger:hover { background: #fee2e2; }
     button.sm, a.btn-link.sm { padding: 5px 9px; font-size: 11.5px; }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
-    .action-group { display: inline-flex; align-items: center; gap: 6px; }
 
     .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
     .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -111,47 +108,14 @@
     .trend-bar-track { width: 100%; height: 7px; background: #e4eefb; border-radius: 999px; overflow: hidden; margin-top: 5px; }
     .trend-bar-fill { height: 100%; background: linear-gradient(90deg, var(--helwa-blue), var(--helwa-gold)); border-radius: 999px; }
 
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--helwa-muted); margin-bottom: 4px; }
-    .field input, .field select { width: 100%; padding: 8px 10px; border: 1px solid var(--helwa-border); border-radius: 8px; font-size: 13px; color: var(--helwa-text); background: #ffffff; font-family: inherit; }
-    .field input[readonly], .field select:disabled { background: #f1f5f9; color: #475569; }
-    .combo-row { display: flex; gap: 6px; align-items: center; }
-    .combo-row select { flex: 1; min-width: 0; }
-    .hint-meta { font-size: 11px; color: var(--helwa-muted); margin-top: 4px; }
-    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-    .status-line { font-size: 12px; color: var(--helwa-muted); margin-bottom: 10px; }
-    .status-line.err { color: var(--keluar); font-weight: 600; }
-
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--helwa-border); font-size: 12.5px; vertical-align: middle; white-space: nowrap; }
     th { text-align: left; background: #f3f7fc; color: var(--helwa-blue-dark); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
-    .saldo-col { font-weight: 700; color: var(--helwa-blue-dark); }
     .loading { text-align: center; color: var(--helwa-muted); padding: 16px; }
 
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .badge.DEBIT, .badge.MASUK { background: #d1fae5; color: #065f46; }
-    .badge.KREDIT, .badge.KELUAR { background: #fee2e2; color: #991b1b; }
-    .badge.PENDING { background: #fef3c7; color: var(--pending); }
-    .badge.DELETE_REQ { background: #fee2e2; color: #991b1b; }
-
     .banner { display: none; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; border: 1px solid #fdba74; background: #fff7ed; color: #9a3412; }
-
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(6, 47, 99, 0.45); z-index: 1200; align-items: center; justify-content: center; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; background: #ffffff; border: 1px solid var(--helwa-border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 18px 48px rgba(6, 47, 99, 0.28); }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .modal-head h3 { margin: 0; font-size: 16px; color: var(--helwa-blue-dark); }
-    .modal-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .modal-list { border: 1px solid var(--helwa-border); border-radius: 10px; overflow: hidden; }
-    .modal-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--helwa-border); font-size: 12.5px; flex-wrap: wrap; }
-    .modal-item:last-child { border-bottom: none; }
-    .modal-item-meta { color: var(--helwa-muted); font-size: 11.5px; margin-top: 2px; }
-    .modal-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .delete-preview { border: 1px solid #fecaca; background: #fef2f2; color: #7f1d1d; border-radius: 10px; padding: 12px 14px; font-size: 12.5px; margin-bottom: 12px; line-height: 1.5; }
-
     .toast { position: fixed; right: 18px; bottom: 18px; background: var(--helwa-blue-dark); color: #ffffff; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; z-index: 1400; }
     .toast.show { opacity: 1; transform: translateY(0); }
 
@@ -176,9 +140,6 @@
       .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
       .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
-
-    @media (max-width: 980px) { .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 600px) { .form-grid, .filter-bar, .modal-form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -196,7 +157,7 @@
           </div>
         </div>
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" id="sideNav"></nav>
+        <nav class="menu-list" id="sideNav" data-helwa-nav></nav>
       </div>
       <div class="sidebar-footer">
         <button type="button" class="logout-btn" id="btnLogoutSide">↪ Logout</button>
@@ -307,7 +268,7 @@
                 <div class="eyebrow">Categories</div>
                 <h3>Kategori / Pos Transaksi Trend</h3>
               </div>
-              <a class="btn-link sm" data-nav-page="mutasi" href="./mutasihelwamartpwa.html">Mutasi →</a>
+              <a class="btn-link sm" data-nav-page="mutasi" href="./mutasipwa.html">Mutasi →</a>
             </div>
             <div class="table-wrap">
               <table>
@@ -350,10 +311,10 @@
               <h3>Informasi Detail Transaksi Terbaru</h3>
             </div>
             <div class="nav-actions">
-              <a class="btn-link sm" data-nav-page="mutasi" href="./mutasihelwamartpwa.html">Input Mutasi →</a>
+              <a class="btn-link sm" data-nav-page="mutasi" href="./mutasipwa.html">Input Mutasi →</a>
               <a class="btn-link sm" data-nav-page="aruskas" href="./aruskaspwa.html">Arus Kas →</a>
-              <a class="btn-link sm" data-nav-page="labarugi" href="./dashboardpwa.html?view=labarugi">Laba Rugi →</a>
-              <a class="btn-link sm" data-nav-page="neraca" href="./dashboardpwa.html?view=neraca">Neraca →</a>
+              <a class="btn-link sm" data-nav-page="labarugi" id="btnQuickLabaRugi" href="./labarugipwa.html" style="display:none;">Laba Rugi →</a>
+              <a class="btn-link sm" data-nav-page="neraca" id="btnQuickNeraca" href="./neracapwa.html" style="display:none;">Neraca →</a>
               <a class="btn-link sm" data-nav-page="useradd" id="btnQuickUserAdd" href="./useraddpwa.html" style="display:none;">UserAdd →</a>
             </div>
           </div>
@@ -405,18 +366,17 @@
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const LOGOUT_URL = './loginpwa.html';
-
     const MUTASI_CACHE_KEY = 'helwa_dash_mutasi_cache_v1';
 
-    const PWA_PAGE_ROUTES = {
+    const FALLBACK_ROUTES = {
       home: './index.html',
       dashboard: './dashboardpwa.html',
       aruskas: './aruskaspwa.html',
-      labarugi: './dashboardpwa.html?view=labarugi',
-      neraca: './dashboardpwa.html?view=neraca',
+      labarugi: './labarugipwa.html',
+      neraca: './neracapwa.html',
       useradd: './useraddpwa.html',
-      mutasi: './mutasihelwamartpwa.html',
-      mutasihelwamart: './mutasihelwamartpwa.html',
+      mutasi: './mutasipwa.html',
+      mutasihelwamart: './mutasipwa.html',
       login: './loginpwa.html'
     };
 
@@ -426,7 +386,7 @@
       login: 'login'
     };
 
-    const ALLOWED_PAGES_BY_ROLE = {
+    const FALLBACK_ROLES = {
       admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca', 'login'],
       spv: ['mutasi', 'dashboard', 'aruskas', 'login'],
       staff: ['home', 'dashboard', 'mutasi', 'login'],
@@ -478,11 +438,12 @@
         if (fromQuery && /^https?:\/\//i.test(fromQuery)) {
           localStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery.trim());
           sessionStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery.trim());
+          localStorage.setItem('helwa_api_url', fromQuery.trim());
           return fromQuery.trim();
         }
       } catch (_) {}
       try {
-        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || '').trim();
+        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || localStorage.getItem('helwa_api_url') || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || '').trim();
         if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(saved)) return saved;
       } catch (_) {}
       return DEFAULT_EXEC_URL;
@@ -527,13 +488,10 @@
     }
 
     function getToken_() {
+      if (window.HelwaNav && typeof window.HelwaNav.getToken === 'function') return window.HelwaNav.getToken();
       try {
         const urlTok = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
-        if (urlTok) {
-          sessionStorage.setItem('helwa_token', urlTok);
-          localStorage.setItem('helwa_token', urlTok);
-          return urlTok;
-        }
+        if (urlTok) { sessionStorage.setItem('helwa_token', urlTok); localStorage.setItem('helwa_token', urlTok); return urlTok; }
       } catch (_) {}
       try { return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim(); } catch (_) { return ''; }
     }
@@ -543,361 +501,6 @@
     }
 
     function normalizeRoleKey(role) {
+      if (window.HelwaNav && typeof window.HelwaNav.normalizeRole === 'function') return window.HelwaNav.normalizeRole(role);
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-      if (['admin', 'administrator', 'owner'].includes(r)) return 'admin';
-      if (['spv', 'supervisor', 'picfinance'].includes(r)) return 'spv';
-      if (['cashier', 'cahsier', 'kasir'].includes(r)) return 'cashier';
-      return 'staff';
-    }
-
-    function readCachedUser_() {
-      try { const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user'); return raw ? JSON.parse(raw) : null; } catch (_) { return null; }
-    }
-
-    function readStoredAllowedPages_() {
-      try {
-        const arr = JSON.parse(sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages') || 'null');
-        if (Array.isArray(arr) && arr.length) {
-          return arr
-            .map(p => String(p).toLowerCase())
-            .map(p => p === 'mutasihelwamart' ? 'mutasi' : p)
-            .filter(p => p !== 'penyesuaian');
-        }
-      } catch (_) {}
-      return null;
-    }
-
-    function buildPageUrl(page) {
-      const key = String(page || 'dashboard').toLowerCase();
-      const tok = getToken_();
-      const rel = PWA_PAGE_ROUTES[key] || './dashboardpwa.html';
-
-      if (/script\.google\.com/i.test(window.location.href || '')) {
-        const baseUrl = getExecBaseUrl_();
-        const pageParam = PAGE_PARAM_MAP[key] || 'dashboard';
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        return `${baseUrl}${sep}page=${encodeURIComponent(pageParam)}&outlet_id=${encodeURIComponent(OUTLET_ID)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
-      }
-
-      const urlObj = new URL(rel, window.location.href);
-      if (tok) urlObj.searchParams.set('token', tok);
-      return urlObj.pathname + urlObj.search;
-    }
-
-    function goPage(page) {
-      const url = buildPageUrl(page);
-      window.location.assign(url);
-    }
-
-    function syncStaticLinks_() {
-      document.querySelectorAll('[data-nav-page]').forEach(el => {
-        const key = el.getAttribute('data-nav-page');
-        if (!key) return;
-        const href = buildPageUrl(key);
-        el.setAttribute('href', href);
-        el.onclick = e => { e.preventDefault(); goPage(key); };
-      });
-    }
-
-    const showBanner = msg => { const el = document.getElementById('banner'); if (el) { el.textContent = msg; el.style.display = 'block'; } };
-    const hideBanner = () => { const el = document.getElementById('banner'); if (el) { el.style.display = 'none'; el.textContent = ''; } };
-    const showToast = msg => { const el = document.getElementById('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2800); };
-
-    function syncNetBadge() {
-      const badge = document.getElementById('netBadge');
-      const online = navigator.onLine;
-      if (badge) { badge.classList.toggle('badge-online', online); badge.classList.toggle('badge-offline', !online); badge.textContent = online ? '● Online' : '● Offline'; }
-    }
-
-    function applyLogoSrc_(url) {
-      if (!url) return;
-      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
-        const img = wrap.querySelector('img.brand-img');
-        const fb = wrap.querySelector('.logo-fallback');
-        if (!img) return;
-        img.style.display = ''; if (fb) fb.style.display = 'none';
-        img.dataset.retried = ''; img.src = url;
-      });
-    }
-
-    async function initLogos() {
-      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
-      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
-        const img = wrap.querySelector('img.brand-img');
-        const fb = wrap.querySelector('.logo-fallback');
-        if (!img) return;
-        img.onerror = function() {
-          if (!img.dataset.retried) { img.dataset.retried = '1'; img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL; return; }
-          img.style.display = 'none'; if (fb) fb.style.display = 'block';
-        };
-        img.src = PRIMARY_LOGO_URL;
-      });
-      if (!navigator.onLine) return;
-      try {
-        const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
-        if (!res.ok) return;
-        const m = (await res.text()).match(/<img[^>]+src=["']([^"']+)["']/i);
-        if (m && m[1] && !/<\?!=?[\s\S]*?\?>/.test(m[1])) applyLogoSrc_(m[1].trim());
-      } catch (_) {}
-    }
-
-    async function hydrateSessionFromToken_() {
-      const tok = getToken_();
-      if (!tok || !navigator.onLine) return;
-      try {
-        const res = await apiCall_('session', {}, tok);
-        if (res && res.ok && res.user) {
-          sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
-          localStorage.setItem('helwa_user', JSON.stringify(res.user));
-          if (Array.isArray(res.allowedPages) && res.allowedPages.length) {
-            const cleaned = res.allowedPages.map(p => String(p).toLowerCase()).filter(p => p !== 'penyesuaian');
-            sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(cleaned));
-            localStorage.setItem('helwa_allowed_pages', JSON.stringify(cleaned));
-          }
-        }
-      } catch (_) {}
-    }
-
-    function buildNav() {
-      const u = readCachedUser_();
-      const rk = normalizeRoleKey(u && (u.roleKey || u.role));
-      currentRoleKey_ = rk;
-      lockedStaffPic_ = rk === 'staff' ? String((u && (u.pic || u.name || u.nama || u.username)) || '').trim() : '';
-
-      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.admin;
-      const storedPages = readStoredAllowedPages_();
-      let finalAllowed = storedPages ? roleDefault.filter(p => storedPages.includes(p) || p === 'login') : roleDefault.slice();
-      if (!finalAllowed.length) finalAllowed = roleDefault;
-
-      const view = getViewParam_();
-      const activeKey = view === 'labarugi' ? 'labarugi' : (view === 'neraca' ? 'neraca' : 'dashboard');
-      const titleEl = document.getElementById('dashboardTitle');
-      if (titleEl) {
-        titleEl.textContent = view === 'labarugi'
-          ? 'Dashboard Laba Rugi'
-          : (view === 'neraca' ? 'Dashboard Neraca' : 'Dashboard Arus Kas');
-      }
-
-      document.getElementById('roleBadge').textContent = 'Role: ' + ((u && u.role) || rk.toUpperCase());
-      const uname = (u && (u.name || u.username)) ? (u.name || u.username) : (rk === 'admin' ? 'Admin' : rk.toUpperCase());
-      document.getElementById('userName').textContent = uname;
-      document.getElementById('userAvatar').textContent = String(uname).charAt(0).toUpperCase() || 'A';
-      document.getElementById('userRole').textContent = (u && u.role) || rk.toUpperCase();
-      document.getElementById('btnQuickUserAdd').style.display = rk === 'admin' ? '' : 'none';
-
-      const scopeBadge = document.getElementById('picScopeBadge');
-      if (scopeBadge) {
-        scopeBadge.textContent = (rk === 'staff' && lockedStaffPic_)
-          ? `Scope PIC: ${lockedStaffPic_}`
-          : 'Scope PIC: Semua PIC';
-      }
-
-      const items = [
-        { key: 'home', label: 'Home', icon: '⌂' },
-        { key: 'dashboard', label: 'Dashboard', icon: '◔' },
-        { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
-        { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
-        { key: 'neraca', label: 'Neraca', icon: '◫' },
-        { key: 'mutasi', label: 'Mutasi', icon: '▤' },
-        { key: 'useradd', label: 'UserAdd', icon: '👤' },
-        { key: 'login', label: 'Login', icon: '🔑' }
-      ].filter(it => finalAllowed.includes(it.key));
-
-      document.getElementById('sideNav').innerHTML = items.map(it => `
-        <a href="${esc(buildPageUrl(it.key))}" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === activeKey ? 'active' : ''}">
-          <span>${it.icon}</span>${esc(it.label)}
-        </a>
-      `).join('');
-
-      syncStaticLinks_();
-    }
-
-    function parseDate(raw) {
-      if (!raw) return null;
-      if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
-      const s = String(raw).trim();
-      if (!s) return null;
-      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
-      if (iso) { const dt = new Date(+iso[1], +iso[2] - 1, +iso[3]); return isNaN(dt.getTime()) ? null : dt; }
-      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s+.*)?$/);
-      if (dmy) { const dt = new Date(+dmy[3], +dmy[2] - 1, +dmy[1]); return isNaN(dt.getTime()) ? null : dt; }
-      const idText = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
-      if (idText) { const mIdx = ID_MONTHS[idText[2].toLowerCase()]; if (mIdx !== undefined) { const dt = new Date(+idText[3], mIdx, +idText[1]); return isNaN(dt.getTime()) ? null : dt; } }
-      const dt = new Date(s);
-      return isNaN(dt.getTime()) ? null : dt;
-    }
-
-    const dayKey = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-
-    function normalizeMutasiRow_(r) {
-      if (r && Array.isArray(r.values)) {
-        const v = r.values, masuk = parseDecimalInput(v[3]), keluar = parseDecimalInput(v[4]);
-        return { id: String(r.rowNumber || v[0] || '-'), date: String(v[1] || '-'), pic: String(v[12] || 'Internal'), party: String(v[6] || v[12] || 'Internal'), channel: 'Offline', note: String(v[11] || '-'), status: 'Selesai', category: String(v[9] || 'Umum'), masuk, keluar, total: masuk || keluar };
-      }
-      const masuk = parseDecimalInput(r.masuk ?? r.Masuk ?? 0), keluar = parseDecimalInput(r.keluar ?? r.Keluar ?? 0);
-      return { id: String(r.rowNumber || r.OrderID || r.id || '-'), date: String(r.tanggal || r.date || r.Date || '-'), pic: String(r.pic || r.PIC || 'Internal'), party: String(r.customer || r.CustomerName || r.pic || r.PIC || 'Internal'), channel: String(r.channel || r.Channel || 'Offline'), note: String(r.keterangan || r.note || r.Item || '-'), status: String(r.status || r.Status || 'Selesai'), category: String(r.kategori || r.category || r.Category || 'Umum'), masuk, keluar, total: parseDecimalInput(r.nominal ?? r.Total ?? (masuk || keluar)) };
-    }
-
-    function renderAnalytics_() {
-      const sourceRows = mutasiRows.map(normalizeMutasiRow_);
-      const picSelect = document.getElementById('picFilterSelect');
-      const prevPic = picSelect.value;
-      const picMap = new Map();
-      sourceRows.forEach(r => { const k = normPic_(r.pic); if (k && k !== '-') picMap.set(k, r.pic); });
-
-      if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
-        picSelect.innerHTML = `<option value="${esc(normPic_(lockedStaffPic_))}">${esc(lockedStaffPic_)}</option>`;
-        selectedPic = normPic_(lockedStaffPic_);
-        picSelect.value = selectedPic;
-        picSelect.disabled = true;
-      } else {
-        picSelect.disabled = false;
-        picSelect.innerHTML = '<option value="__ALL__">Semua PIC</option>' + Array.from(picMap.entries()).sort((a,b) => a[1].localeCompare(b[1], 'id')).map(([k,v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
-        if (prevPic && Array.from(picSelect.options).some(o => o.value === prevPic)) picSelect.value = prevPic;
-        selectedPic = picSelect.value || '__ALL__';
-      }
-
-      const scoped = sourceRows.filter(r => selectedPic === '__ALL__' || normPic_(r.pic) === selectedPic);
-      const keys = [];
-      const now = new Date();
-      for (let i = selectedDays - 1; i >= 0; i--) keys.push(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
-      const allowed = new Set(keys);
-      const mapDay = {};
-      keys.forEach(k => { mapDay[k] = { total: 0, online: 0, offline: 0 }; });
-
-      const catMap = {}, partyMap = {};
-      let periodTotal = 0, periodOnline = 0, periodOffline = 0, pendingCnt = 0, totalMasuk = 0, totalKeluar = 0;
-
-      scoped.forEach(r => {
-        const isCancel = String(r.status).toLowerCase() === 'cancel';
-        if (!isCancel && String(r.status).toLowerCase() === 'pending') pendingCnt++;
-        const dt = parseDate(r.date);
-        const dk = dt ? dayKey(dt) : '';
-        const isOnline = String(r.channel).toLowerCase().includes('online');
-        const amt = isCancel ? 0 : r.total;
-        if (!isCancel) {
-          totalMasuk += r.masuk || 0;
-          totalKeluar += r.keluar || 0;
-        }
-        if (!isCancel && dk && allowed.has(dk)) {
-          mapDay[dk].total += amt;
-          periodTotal += amt;
-          if (isOnline) { mapDay[dk].online += amt; periodOnline += amt; } else { mapDay[dk].offline += amt; periodOffline += amt; }
-          if (!catMap[r.category]) catMap[r.category] = { name: r.category, qty: 0, rev: 0 };
-          catMap[r.category].qty++; catMap[r.category].rev += amt;
-          if (!partyMap[r.party]) partyMap[r.party] = { name: r.party, cnt: 0, sum: 0 };
-          partyMap[r.party].cnt++; partyMap[r.party].sum += amt;
-        }
-      });
-
-      document.getElementById('kpiDebit').textContent = moneyNoZero(totalMasuk);
-      document.getElementById('kpiKredit').textContent = moneyNoZero(totalKeluar);
-      document.getElementById('kpiPending').textContent = String(pendingCnt);
-      document.getElementById('periodTotalSales').textContent = moneyNoZero(periodTotal);
-      document.getElementById('periodChannelSplit').textContent = `Online ${moneyNoZero(periodOnline)} • Offline ${moneyNoZero(periodOffline)}`;
-      document.getElementById('dailyChartBadge').textContent = `${selectedDays} Hari`;
-      document.getElementById('productCount').textContent = String(Object.keys(catMap).length);
-      document.getElementById('lowStockCount').textContent = String(pendingCnt);
-
-      if (typeof Chart !== 'undefined') {
-        const labels = keys.map(k => { const [y,m,d] = k.split('-'); return new Date(+y, +m-1, +d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }); });
-        const c1 = document.getElementById('dailyRevenueChart');
-        if (c1) { const ex = Chart.getChart(c1); if (ex) ex.destroy(); new Chart(c1, { type: 'line', data: { labels, datasets: [{ label: 'Total Perolehan', data: keys.map(k => mapDay[k].total), borderColor: '#0b4fa2', backgroundColor: 'rgba(11,79,162,0.12)', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
-        const c2 = document.getElementById('dailyChannelChart');
-        if (c2) { const ex = Chart.getChart(c2); if (ex) ex.destroy(); new Chart(c2, { type: 'bar', data: { labels, datasets: [{ label: 'Online', data: keys.map(k => mapDay[k].online), backgroundColor: '#059669' }, { label: 'Offline', data: keys.map(k => mapDay[k].offline), backgroundColor: '#f2c400' }] }, options: { responsive: true, maintainAspectRatio: false } }); }
-      }
-
-      const cats = Object.values(catMap).sort((a,b) => b.rev - a.rev).slice(0, 8);
-      const maxRev = Math.max(1, ...cats.map(x => x.rev));
-      document.getElementById('trendingBreadBody').innerHTML = cats.length ? cats.map((x,i) => `<tr><td>${i+1}</td><td><div>${esc(x.name)}</div><div class="trend-bar-track"><div class="trend-bar-fill" style="width:${Math.round((x.rev/maxRev)*100)}%"></div></div></td><td class="num">${x.qty}</td><td class="num">${moneyNoZero(x.rev)}</td></tr>`).join('') : '<tr><td colspan="4" class="loading">Tidak ada data kategori.</td></tr>';
-
-      const parties = Object.values(partyMap).sort((a,b) => b.sum - a.sum).slice(0, 8);
-      document.getElementById('topCustomersBody').innerHTML = parties.length ? parties.map((p,i) => `<tr><td>${i+1}</td><td>${esc(p.name)}</td><td class="num">${p.cnt}</td><td class="num">${moneyNoZero(p.sum)}</td></tr>`).join('') : '<tr><td colspan="4" class="loading">Tidak ada data pihak.</td></tr>';
-
-      const latest = scoped.slice(0, 15);
-      document.getElementById('detailTxBody').innerHTML = latest.length ? latest.map(r => {
-        const isOnline = String(r.channel).toLowerCase().includes('online');
-        return `<tr><td>${esc(r.id)}</td><td>${esc(r.date)}</td><td>${esc(r.pic)}</td><td>${esc(r.party)}</td><td><span class="badge-pill ${isOnline ? 'badge-online' : 'badge-offline'}">${isOnline ? 'Online' : 'Offline'}</span></td><td>${esc(r.note)}</td><td><span class="badge-pill badge-status">${esc(r.status)}</span></td><td class="num">${moneyNoZero(r.total)}</td></tr>`;
-      }).join('') : '<tr><td colspan="8" class="loading">Belum ada transaksi terbaru.</td></tr>';
-
-      document.getElementById('latestBody').innerHTML = cats.length ? cats.slice(0, 6).map((c,i) => `<tr><td>${esc(c.name)}</td><td>POS-${i+1}</td><td>${esc(c.name)}</td><td class="num">${moneyNoZero(c.rev)}</td></tr>`).join('') : '<tr><td colspan="4" class="loading">Belum ada ringkasan pos.</td></tr>';
-    }
-
-    window.setPeriodDays = days => {
-      selectedDays = Number(days) || 7;
-      document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === selectedDays));
-      renderAnalytics_();
-    };
-    window.setSelectedPic = val => { selectedPic = val || '__ALL__'; renderAnalytics_(); };
-
-    async function loadAll() {
-      hideBanner();
-      syncNetBadge();
-      await hydrateSessionFromToken_();
-      buildNav();
-
-      const token = getToken_();
-      document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
-
-      try {
-        const res = await apiCall_('getMutasiData', { sheet: 'Data Mutasi' }, token);
-        const rows = Array.isArray(res) ? res : (res?.rows || res?.data || res?.items || []);
-        if (Array.isArray(rows)) {
-          mutasiRows = rows;
-          try { localStorage.setItem(MUTASI_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
-          renderAnalytics_();
-          document.getElementById('metaSub').textContent = `Sinkronisasi Data Mutasi • ${mutasiRows.length} baris • Live ${new Date().toLocaleTimeString('id-ID')}`;
-          document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
-          return;
-        }
-      } catch (err) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(MUTASI_CACHE_KEY) || 'null');
-          if (cached && Array.isArray(cached.rows)) {
-            mutasiRows = cached.rows;
-            renderAnalytics_();
-            showBanner('Menampilkan cache offline. ' + (err?.message || ''));
-            document.getElementById('metaSub').textContent = `Sinkronisasi Data Mutasi • ${mutasiRows.length} baris • Cache`;
-            document.getElementById('lastSyncLabel').textContent = 'Cache offline';
-            return;
-          }
-        } catch (_) {}
-        showBanner('Gagal memuat data mutasi: ' + (err?.message || err));
-      }
-
-      renderAnalytics_();
-      document.getElementById('metaSub').textContent = 'Sinkronisasi Data Mutasi • 0 baris • Kosong';
-      document.getElementById('lastSyncLabel').textContent = 'Belum tersinkron';
-    }
-
-    function doLogout() {
-      const tok = getToken_();
-      try { ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch (_) {}
-      const done = () => window.location.assign(LOGOUT_URL);
-      apiCall_('logout', {}, tok).then(done).catch(done);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      initLogos();
-      buildNav();
-      syncNetBadge();
-
-      document.getElementById('btnRefresh').addEventListener('click', () => {
-        try { localStorage.removeItem(MUTASI_CACHE_KEY); } catch (_) {}
-        loadAll();
-        showToast('Memperbarui dashboard...');
-      });
-      document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
-      document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
-
-      loadAll();
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-      }
-    });
-
-    window.addEventListener('online', () => { syncNetBadge(); loadAll(); });
-    window.addEventListener('offline', syncNetBadge);
-  </script>
-</body>
-</html>
+      if (['
