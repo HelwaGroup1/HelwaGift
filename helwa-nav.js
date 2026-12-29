@@ -3,16 +3,17 @@
 
   const DEFAULT_API_URL = '';
   const DEFAULT_LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
+  const DEFAULT_GITHUB_BASE = ''; // opsional, misal: 'https://helwagroup1.github.io/HelwaGift/'
 
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
-    { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'home',           roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboard',      roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: 'aruskas',        roles: ['admin', 'spv'] },
-    { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: 'labarugi',       roles: ['admin'] },
-    { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: 'neraca',         roles: ['admin'] },
-    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: 'mutasihelwamart',roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: 'useradd',        roles: ['admin'] }
+    { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'home',            roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboard',       roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: 'aruskas',         roles: ['admin', 'spv'] },
+    { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: 'labarugi',        roles: ['admin'] },
+    { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: 'neraca',          roles: ['admin'] },
+    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: 'mutasihelwamart', roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: 'useradd',         roles: ['admin'] }
   ];
 
   function normalizeRole(role) {
@@ -72,14 +73,79 @@
     return /^https:\/\/script\.google\.com\//i.test(raw) ? raw : '';
   }
 
-  function buildItemHref(item, opts) {
+  function resolveGithubPwaUrl(item, opts) {
+    const token = getToken();
+    const cfg = opts || {};
+    const base = String(cfg.githubBase || global.HELWA_GITHUB_BASE || localStorage.getItem('helwa_github_base') || DEFAULT_GITHUB_BASE || '').trim();
+    let url = item.pwa;
+
+    if (base && /^\.\//.test(url)) {
+      const cleanBase = base.endsWith('/') ? base : base + '/';
+      url = cleanBase + url.slice(2);
+    }
+
+    if (token) {
+      const sep = url.indexOf('?') === -1 ? '?' : '&';
+      url = `${url}${sep}token=${encodeURIComponent(token)}`;
+    }
+    return url;
+  }
+
+  function buildGasFallbackUrl(item, opts) {
     const token = getToken();
     const gasUrl = getGasExecUrl(opts && opts.appUrl);
-    if (gasUrl) {
-      const sep = gasUrl.indexOf('?') === -1 ? '?' : '&';
-      return `${gasUrl}${sep}page=${encodeURIComponent(item.gasPage)}${token ? '&token=' + encodeURIComponent(token) : ''}`;
+    if (!gasUrl) return '';
+    const sep = gasUrl.indexOf('?') === -1 ? '?' : '&';
+    return `${gasUrl}${sep}page=${encodeURIComponent(item.gasPage)}${token ? '&token=' + encodeURIComponent(token) : ''}`;
+  }
+
+  function buildItemHref(item, opts) {
+    // Prioritas 1: Link PWA / GitHub
+    const githubUrl = resolveGithubPwaUrl(item, opts);
+    if (githubUrl) return githubUrl;
+    // Prioritas 2: Fallback Apps Script
+    return buildGasFallbackUrl(item, opts) || item.pwa;
+  }
+
+  function navigateTop(url) {
+    if (!url) return;
+    try {
+      if (global.top && global.top !== global.self) {
+        global.top.location.href = url;
+        return;
+      }
+    } catch (_) {}
+    global.location.href = url;
+  }
+
+  async function navigateWithFallback(item, opts) {
+    const githubUrl = resolveGithubPwaUrl(item, opts);
+    const gasUrl = buildGasFallbackUrl(item, opts);
+
+    // Jika sedang berada di dalam iframe Apps Script dan tidak ada base GitHub eksplisit, cek dulu ketersediaan relatif
+    if (global.navigator && global.navigator.onLine === false) {
+      navigateTop(githubUrl || gasUrl);
+      return;
     }
-    return item.pwa;
+
+    try {
+      const res = await fetch(githubUrl, { method: 'GET', cache: 'no-store' });
+      if (res.ok) {
+        navigateTop(githubUrl);
+        return;
+      }
+      if (gasUrl) {
+        navigateTop(gasUrl);
+        return;
+      }
+    } catch (_) {
+      if (gasUrl) {
+        navigateTop(gasUrl);
+        return;
+      }
+    }
+
+    navigateTop(githubUrl);
   }
 
   function isAllowed(itemId, roleKey) {
@@ -107,6 +173,14 @@
         a.href = buildItemHref(item, cfg);
         a.target = '_top';
         a.textContent = item.label;
+
+        a.addEventListener('click', function (ev) {
+          const gasUrl = buildGasFallbackUrl(item, cfg);
+          if (!gasUrl) return; // biarkan navigasi normal ke GitHub/PWA
+          ev.preventDefault();
+          navigateWithFallback(item, cfg);
+        });
+
         nav.appendChild(a);
       });
     });
@@ -123,7 +197,7 @@
     const targetUrl = buildItemHref(fallback, cfg);
     if (typeof cfg.onDenied === 'function') cfg.onDenied(roleKey, targetUrl);
     setTimeout(() => {
-      try { window.top.location.href = targetUrl; } catch (_) { window.location.href = targetUrl; }
+      navigateWithFallback(fallback, cfg);
     }, 350);
     return false;
   }
@@ -138,9 +212,7 @@
       localStorage.removeItem('helwa_token');
       localStorage.removeItem('helwa_user');
     } catch (_) {}
-    const finish = () => {
-      try { window.top.location.href = dest; } catch (_) { window.location.href = dest; }
-    };
+    const finish = () => navigateTop(dest);
     const runner = (global.google && google.script && google.script.run) ? google.script.run : null;
     if (runner && typeof runner.logout === 'function') runner.withSuccessHandler(finish).withFailureHandler(finish).logout(tok);
     else finish();
@@ -154,6 +226,7 @@
     isAllowed,
     renderMenu,
     enforcePageAccess,
+    navigateWithFallback,
     logout
   };
 })(window);
