@@ -700,15 +700,37 @@
   <script src="./helwa-nav.js"></script>
   <script>
     const APP_URL = "";
+    const API_ENDPOINT = ""; // Opsional: isi URL Web App Apps Script (.../exec) jika ingin di-hardcode
     const LOGOUT_URL = "https://monoarfadam-bmi.github.io/Helwa_Group/";
     const SAFE_MUTASI_URL = "./mutasipwa.html";
     const STORE_NAME = (window.HELWA_STORE_NAME || localStorage.getItem("helwa_store_name") || "Helwa Group").trim();
 
     let retryCount_ = 0;
-    const MAX_RETRY_ = 5;
+    const MAX_RETRY_ = 2;
 
     function getRunner_() {
       return (window.google && google.script && google.script.run) ? google.script.run : null;
+    }
+
+    function getApiEndpoint_() {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        const qApi = (q.get("api") || "").trim();
+        if (qApi && /^https:\/\/script\.google\.com\//i.test(qApi)) {
+          localStorage.setItem("helwa_api_url", qApi);
+          return qApi;
+        }
+      } catch (e) {}
+
+      const raw = String(
+        window.HELWA_API_URL ||
+        localStorage.getItem("helwa_api_url") ||
+        sessionStorage.getItem("helwa_api_url") ||
+        API_ENDPOINT ||
+        ""
+      ).trim();
+
+      return /^https:\/\/script\.google\.com\//i.test(raw) ? raw : "";
     }
 
     function redirectTop_(url) {
@@ -1072,6 +1094,35 @@
       }
     }
 
+    async function fetchNeracaFromApi_(payload) {
+      const endpoint = getApiEndpoint_();
+      if (!endpoint) {
+        return {
+          ok: false,
+          message: "URL API Apps Script belum diatur. Set localStorage.setItem('helwa_api_url', 'https://script.google.com/macros/s/.../exec') atau buka dengan ?api=..."
+        };
+      }
+
+      const url = new URL(endpoint);
+      url.searchParams.set("action", "getNeracaData");
+      url.searchParams.set("tglPosisi", payload.tglPosisi || "");
+      url.searchParams.set("tglAwalTahun", payload.tglAwalTahun || "");
+      url.searchParams.set("endDate", payload.endDate || "");
+      url.searchParams.set("pic", payload.pic || "");
+      if (payload.token) url.searchParams.set("token", payload.token);
+
+      const res = await fetch(url.toString(), { method: "GET", cache: "no-store" });
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + " saat mengambil data neraca.");
+      }
+
+      const data = await res.json();
+      if (data && typeof data === "object" && data.ok === undefined) {
+        return { ok: true, data: data };
+      }
+      return data;
+    }
+
     function loadNeraca() {
       if (!enforceAdminAccess_()) return;
 
@@ -1091,12 +1142,23 @@
 
       const runner = getRunner_();
       if (!runner) {
-        if (retryCount_ < MAX_RETRY_) {
-          retryCount_ += 1;
-          setTimeout(loadNeraca, 300);
+        if (!token) {
+          renderNeraca({ ok: false, message: "Sesi token tidak ditemukan. Silakan login ulang agar data neraca tampil." }, payload);
           return;
         }
-        renderNeraca({ ok: false, message: "Mode statis GitHub Pages: google.script.run tidak tersedia." }, payload);
+        if (btn) { btn.disabled = true; btn.textContent = "Memuat..."; }
+        fetchNeracaFromApi_(payload)
+          .then(function (res) {
+            if (btn) { btn.disabled = false; btn.textContent = "Muat Ulang"; }
+            renderNeraca(res, payload);
+          })
+          .catch(function (err) {
+            if (btn) { btn.disabled = false; btn.textContent = "Muat Ulang"; }
+            renderNeraca({
+              ok: false,
+              message: (err && err.message) ? err.message : "Gagal memuat neraca dari API."
+            }, payload);
+          });
         return;
       }
 
