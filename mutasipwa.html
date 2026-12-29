@@ -470,6 +470,7 @@
             <div>
               <h2>Input Mutasi</h2>
               <div class="sub" id="metaSub">Sinkronisasi Data Mutasi • Menunggu data...</div>
+              <div class="sub" id="scopeSummary">Scope: -</div>
             </div>
             <div class="nav-actions">
               <span class="badge-pill badge-online" id="netBadge">● Online</span>
@@ -744,6 +745,11 @@
 
     function normPic_(v) {
       return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function resolveStaffPic_(userObj) {
+      if (!userObj) return '';
+      return String(userObj.pic || userObj.PIC || userObj.name || userObj.nama || userObj.username || '').trim();
     }
 
     function canApproveEdit_() {
@@ -1049,27 +1055,46 @@
       const inpPic = document.getElementById('inpPic');
       const fltPic = document.getElementById('fltPic');
       const hintEl = document.getElementById('picLockHint');
+      const scopeEl = document.getElementById('scopeSummary');
 
       if (rk === 'staff') {
-        const staffName = String((userObj && (userObj.pic || userObj.name || userObj.nama || userObj.username)) || '').trim();
+        const staffName = resolveStaffPic_(userObj);
         lockedStaffPic_ = staffName;
-        if (inpPic && staffName) { inpPic.value = staffName; inpPic.readOnly = true; }
+
+        if (inpPic) {
+          if (staffName) inpPic.value = staffName;
+          inpPic.readOnly = Boolean(staffName);
+        }
         if (hintEl) hintEl.style.display = staffName ? '' : 'none';
-        if (fltPic && staffName) {
-          const exists = Array.from(fltPic.options).some(o => normPic_(o.value) === normPic_(staffName));
-          if (!exists) {
-            const opt = document.createElement('option');
-            opt.value = staffName; opt.textContent = staffName;
-            fltPic.appendChild(opt);
+
+        if (fltPic) {
+          if (staffName) {
+            const exists = Array.from(fltPic.options).some(o => normPic_(o.value) === normPic_(staffName));
+            if (!exists) {
+              const opt = document.createElement('option');
+              opt.value = staffName;
+              opt.textContent = staffName;
+              fltPic.appendChild(opt);
+            }
+            fltPic.value = staffName;
           }
-          fltPic.value = staffName;
-          fltPic.disabled = true;
+          fltPic.disabled = Boolean(staffName);
+        }
+
+        if (scopeEl) {
+          scopeEl.textContent = staffName
+            ? `Scope: Role STAFF • Terkunci ke PIC "${staffName}" (hanya mutasi milik sendiri & pengajuan edit/hapus).`
+            : 'Scope: Role STAFF • PIC belum terdeteksi pada sesi (hubungi Admin untuk melengkapi profil PIC).';
         }
       } else {
         lockedStaffPic_ = '';
         if (inpPic) inpPic.readOnly = false;
         if (hintEl) hintEl.style.display = 'none';
         if (fltPic) fltPic.disabled = false;
+        if (scopeEl) {
+          const mode = canApproveEdit_() ? 'Dapat approve/reject edit & hapus' : 'Akses multi-PIC (tanpa approve)';
+          scopeEl.textContent = `Scope: Role ${rk.toUpperCase()} • ${mode}.`;
+        }
       }
     }
 
@@ -1509,7 +1534,7 @@
         jenis: r.tipe || 'MASUK',
         nominal: r.nominal || 0,
         category: r.category || 'Umum',
-        pic: r.pic || lockedStaffPic_ || '-',
+        pic: (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (r.pic || '-'),
         customer: r.customer || '-',
         recipient: r.recipient || '-',
         noWa: r.wa || '-',
@@ -1714,6 +1739,7 @@
       const isNonAdmin = currentRoleKey_ !== 'admin';
 
       const filtered = allRows.filter(r => {
+        if (currentRoleKey_ === 'staff' && lockedStaffPic_ && normPic_(r.pic) !== normPic_(lockedStaffPic_)) return false;
         if (picFilter && normPic_(r.pic) !== picFilter) return false;
         if (kat && r.category !== kat) return false;
         if (tipe !== 'ALL' && r.tipe !== tipe) return false;
@@ -1840,6 +1866,10 @@
       await syncSessionFromServer_(token);
       await loadPendingEdits_();
 
+      if (currentRoleKey_ === 'staff' && !lockedStaffPic_) {
+        showBanner('Role STAFF terdeteksi, tetapi PIC akun belum tersedia di sesi. Hubungi Admin untuk melengkapi profil PIC.');
+      }
+
       const picParam = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : '';
       document.getElementById('metaSub').textContent = `Sinkronisasi ${sheetMeta.sheetDataMutasi} • Memuat...`;
       setStatus('Memuat data dari sheet Data Mutasi...');
@@ -1853,8 +1883,11 @@
           if (Array.isArray(raw)) {
             sheetMeta.sheetDataMutasi = res?.sheetName || sheetName;
             if (res && res.lockedPic && currentRoleKey_ === 'staff') {
-              lockedStaffPic_ = String(res.lockedPic).trim();
-              applyStaffPicLock_(currentRoleKey_, Object.assign({}, readCachedUser_(), { pic: lockedStaffPic_ }));
+              const serverPic = String(res.lockedPic).trim();
+              if (serverPic) {
+                const mergedUser = Object.assign({}, readCachedUser_(), { pic: serverPic });
+                applyStaffPicLock_(currentRoleKey_, mergedUser);
+              }
             }
             try { localStorage.setItem(cacheKey_(sheetName), JSON.stringify({ ts: Date.now(), rows: raw })); } catch (_) {}
             applyMutasiRows_(raw, sheetMeta.sheetDataMutasi, 'Live');
@@ -1888,8 +1921,11 @@
       const nominal = parseDecimalInput(document.getElementById('inpNominal').value);
       if (nominal <= 0) { showBanner('Nominal harus lebih dari 0.'); return; }
 
+      const staffPicFallback = resolveStaffPic_(readCachedUser_());
       const katObj = katMaster[Number(document.getElementById('selKategori').value)] || { kategori: 'Penjualan', posKategori: 'Pendapatan', posRemark: '' };
-      const pic = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('inpPic').value.trim() || 'Internal');
+      const pic = (currentRoleKey_ === 'staff')
+        ? (lockedStaffPic_ || staffPicFallback || 'Staff')
+        : (document.getElementById('inpPic').value.trim() || 'Internal');
       const customer = document.getElementById('inpCustomer').value.trim() || '-';
       const recipient = document.getElementById('inpPenerima').value.trim() || '-';
       const noWa = document.getElementById('inpNoWa').value.trim() || '-';
