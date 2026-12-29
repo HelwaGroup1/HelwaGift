@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b4fa2">
-  <title>Mengalihkan ke Portal — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <title>Home — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
   <?
     var DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
     var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
@@ -19,19 +19,13 @@
     var execSep = safeAppUrl.indexOf("?") === -1 ? "?" : "&";
     var homeUrl = safeAppUrl + execSep + "page=" + encodeURIComponent(targetPage);
   ?>
-  <noscript>
-    <meta http-equiv="refresh" content="0;url=<?= homeUrl ?>">
-  </noscript>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
       --helwa-blue-dark: #062f63;
       --helwa-gold: #f2c400;
       --helwa-bg: #f7faff;
-      --helwa-surface: #ffffff;
       --helwa-border: #d3e1f1;
-      --helwa-text: #1c2430;
-      --helwa-muted: #526882;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -39,116 +33,133 @@
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100dvh;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--helwa-bg);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 15%, rgba(11, 79, 162, 0.14), transparent 42%),
-        radial-gradient(circle at 88% 85%, rgba(242, 196, 0, 0.14), transparent 42%),
-        var(--helwa-bg);
-      color: var(--helwa-text);
-      display: grid;
-      place-items: center;
-      padding: 20px;
     }
 
-    .redirect-card {
+    .home-frame {
       width: 100%;
-      max-width: 440px;
-      background: var(--helwa-surface);
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+    }
+
+    .fallback-wrap {
+      display: none;
+      height: 100%;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fallback-wrap.is-visible {
+      display: flex;
+    }
+
+    .fallback-card {
+      max-width: 520px;
+      width: 100%;
+      background: #ffffff;
       border: 1px solid var(--helwa-border);
       border-radius: 20px;
-      padding: 28px 24px;
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(6, 47, 99, 0.12);
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(6, 47, 99, 0.12);
     }
 
-    .spinner {
-      width: 38px;
-      height: 38px;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      border: 3.5px solid rgba(11, 79, 162, 0.18);
-      border-top-color: var(--helwa-blue);
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    h1 {
+    .fallback-card h1 {
       margin: 0 0 8px;
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 20px;
       color: var(--helwa-blue-dark);
     }
 
-    p {
-      margin: 0 0 18px;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--helwa-muted);
+    .fallback-card p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: #526882;
+      line-height: 1.5;
     }
 
-    .btn-go {
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .menu-link {
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--helwa-border);
+      color: var(--helwa-blue-dark);
+      font-weight: 700;
+      font-size: 13px;
+      background: #f7faff;
+    }
+
+    .btn-open {
       display: inline-block;
       text-decoration: none;
+      padding: 11px 18px;
+      border-radius: 11px;
       background: var(--helwa-gold);
       color: var(--helwa-blue-dark);
       font-weight: 800;
       font-size: 13.5px;
-      padding: 11px 20px;
-      border-radius: 11px;
-      border: 1px solid var(--helwa-gold);
-    }
-
-    .btn-go:hover {
-      background: #ffd21a;
     }
   </style>
 </head>
 <body>
-  <main class="redirect-card" id="redirectCard" aria-live="polite">
-    <div class="spinner" aria-hidden="true"></div>
-    <h1>Mengalihkan ke Home <?= safeStoreName ?></h1>
-    <p id="statusMsg">Menghubungkan ke aplikasi Google Apps Script...</p>
-    <a class="btn-go" id="manualLink" href="<?= homeUrl ?>" target="_top">Buka Home Sekarang</a>
-  </main>
+  <iframe
+    id="homeFrame"
+    class="home-frame"
+    src="<?= homeUrl ?>"
+    title="Home <?= safeStoreName ?>"
+    allow="clipboard-read; clipboard-write"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+  <div class="fallback-wrap" id="fallbackWrap" aria-live="polite">
+    <div class="fallback-card">
+      <h1>Home <?= safeStoreName ?></h1>
+      <p>Tampilan Apps Script belum dapat dimuat di frame (atau sedang offline). Pilih modul di bawah atau buka langsung.</p>
+      <div class="menu-grid">
+        <a class="menu-link" href="./dashboardpwa.html">Dashboard</a>
+        <a class="menu-link" href="./mutasipwa.html">Mutasi</a>
+        <a class="menu-link" href="./aruskaspwa.html">Arus Kas</a>
+        <a class="menu-link" href="./labarugipwa.html">Laba Rugi</a>
+        <a class="menu-link" href="./neracapwa.html">Neraca</a>
+        <a class="menu-link" href="./useraddpwa.html">UserAdd</a>
+      </div>
+      <a class="btn-open" href="<?= homeUrl ?>" target="_top">Buka Home Apps Script</a>
+    </div>
+  </div>
 
   <script>
     (function () {
-      const TARGET_URL = <?= JSON.stringify(homeUrl) ?>;
-      const params = new URLSearchParams(window.location.search || "");
+      const frame = document.getElementById("homeFrame");
+      const fallback = document.getElementById("fallbackWrap");
+      let loaded = false;
 
-      // Cegah loop redirect manual saat debugging
-      if (params.get("no_redirect") === "1") {
-        const msg = document.getElementById("statusMsg");
-        if (msg) msg.textContent = "Redirect dijeda (no_redirect=1). Klik tombol di bawah untuk lanjut.";
+      if (!navigator.onLine) {
+        frame.style.display = "none";
+        fallback.classList.add("is-visible");
         return;
       }
 
-      // Hindari redirect berulang jika URL saat ini sudah mengarah ke target yang sama
-      if (window.location.href === TARGET_URL) return;
+      frame.addEventListener("load", function () {
+        loaded = true;
+      });
 
-      function goTop(url) {
-        try {
-          if (window.top && window.top !== window) {
-            window.top.location.replace(url);
-            return;
-          }
-        } catch (_) {}
-        window.location.replace(url);
-      }
-
-      goTop(TARGET_URL);
-
-      // Fallback jika top-level navigation diblokir browser/iframe
       setTimeout(function () {
-        const msg = document.getElementById("statusMsg");
-        if (msg) {
-          msg.textContent = "Pengalihan otomatis tertahan. Silakan klik tombol di bawah.";
+        if (!loaded) {
+          frame.style.display = "none";
+          fallback.classList.add("is-visible");
         }
-      }, 2500);
+      }, 4500);
     })();
   </script>
 </body>
