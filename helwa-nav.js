@@ -8,7 +8,7 @@
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
     { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'home',            roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboard',       roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboardpwa.html',       roles: ['admin', 'spv', 'cashier', 'staff'] },
     { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: 'aruskas',         roles: ['admin', 'spv'] },
     { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: 'labarugi',        roles: ['admin'] },
     { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: 'neraca',          roles: ['admin'] },
