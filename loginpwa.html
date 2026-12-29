@@ -182,12 +182,77 @@
       cursor: pointer; padding: 6px 8px; border-radius: 6px;
     }
     .btn-toggle-pw:hover { background: #eff6ff; }
+    .human-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+    .human-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #0f172a;
+      user-select: none;
+    }
+    .human-check input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: #0b5ed7;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .human-challenge {
+      display: none;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .human-challenge.is-open { display: flex; }
+    .human-question {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .human-answer {
+      width: 72px;
+      padding: 5px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .btn-refresh-human {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0b5ed7;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-refresh-human:hover { background: #eff6ff; }
     .form-group input:focus-visible,
     .form-group select:focus-visible,
     .btn-toggle-pw:focus-visible,
     .btn-login:focus-visible,
     .btn-secondary:focus-visible,
-    .link-reset:focus-visible {
+    .link-reset:focus-visible,
+    .human-answer:focus-visible,
+    .btn-refresh-human:focus-visible {
       outline: none; border-color: #0b5ed7;
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.2);
     }
@@ -285,8 +350,8 @@
       </div>
 
       <div class="auth-tabs" role="tablist" aria-label="Pilih mode autentikasi">
-        <button type="button" class="auth-tab is-active" id="tabSignIn" role="tab" aria-selected="true" aria-controls="panelSignIn">SignIn</button>
-        <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" aria-controls="panelSignUp">Signup</button>
+        <button type="button" class="auth-tab is-active" id="tabSignIn" role="tab" aria-selected="true" aria-controls="panelSignIn">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" aria-controls="panelSignUp">Sign Up</button>
       </div>
 
       <div id="panelSignIn" role="tabpanel" aria-labelledby="tabSignIn">
@@ -302,6 +367,21 @@
               <button type="button" class="btn-toggle-pw" id="btnTogglePw" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
             </div>
           </div>
+
+          <div class="human-box" id="humanBoxLogin">
+            <label class="human-check" for="humanCheckLogin">
+              <input type="checkbox" id="humanCheckLogin">
+              <span>I'm human (verifikasi manusia)</span>
+            </label>
+            <div class="human-challenge" id="humanChallengeLogin">
+              <span class="human-question" id="humanQuestionLogin"></span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="number" inputmode="numeric" class="human-answer" id="humanAnswerLogin" placeholder="Hasil" aria-label="Jawaban verifikasi manusia">
+                <button type="button" class="btn-refresh-human" id="btnRefreshLogin">Ulang</button>
+              </div>
+            </div>
+          </div>
+
           <button type="submit" class="btn-login" id="btnSubmit">SignIn</button>
           <div class="msg-error" id="errorBox" role="alert" aria-live="assertive"></div>
           <div class="msg-ok" id="infoBox" role="status" aria-live="polite"></div>
@@ -349,6 +429,21 @@
             <label for="regPassword">Password (min. 6 karakter)</label>
             <input type="password" id="regPassword" minlength="6" autocomplete="new-password" required>
           </div>
+
+          <div class="human-box" id="humanBoxRegister">
+            <label class="human-check" for="humanCheckRegister">
+              <input type="checkbox" id="humanCheckRegister">
+              <span>I'm human (verifikasi manusia)</span>
+            </label>
+            <div class="human-challenge" id="humanChallengeRegister">
+              <span class="human-question" id="humanQuestionRegister"></span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <input type="number" inputmode="numeric" class="human-answer" id="humanAnswerRegister" placeholder="Hasil" aria-label="Jawaban verifikasi pendaftaran">
+                <button type="button" class="btn-refresh-human" id="btnRefreshRegister">Ulang</button>
+              </div>
+            </div>
+          </div>
+
           <button type="submit" class="btn-login" id="btnSubmitRegister">Signup</button>
           <div class="msg-error" id="regErrorBox" role="alert"></div>
           <div class="msg-ok" id="regOkBox" role="status"></div>
@@ -392,6 +487,63 @@
     let isRegistering = false;
     let syncedExecUrl = '';
     let lastModalTrigger = null;
+
+    const humanChallenges = {
+      Login: { expected: 0 },
+      Register: { expected: 0 }
+    };
+
+    function initHumanChallenge_(key) {
+      const a = Math.floor(Math.random() * 8) + 2;
+      const b = Math.floor(Math.random() * 8) + 1;
+      const useMinus = Math.random() > 0.5 && a > b;
+      const expected = useMinus ? (a - b) : (a + b);
+      const label = useMinus ? `${a} - ${b} = ?` : `${a} + ${b} = ?`;
+
+      humanChallenges[key] = { expected: expected };
+      const qEl = document.getElementById('humanQuestion' + key);
+      const ansEl = document.getElementById('humanAnswer' + key);
+      if (qEl) qEl.textContent = label;
+      if (ansEl) ansEl.value = '';
+    }
+
+    function bindHumanControl_(key) {
+      const checkEl = document.getElementById('humanCheck' + key);
+      const panelEl = document.getElementById('humanChallenge' + key);
+      const refreshEl = document.getElementById('btnRefresh' + key);
+      initHumanChallenge_(key);
+
+      if (checkEl && panelEl) {
+        checkEl.addEventListener('change', function () {
+          panelEl.classList.toggle('is-open', checkEl.checked);
+          if (checkEl.checked) {
+            initHumanChallenge_(key);
+            document.getElementById('humanAnswer' + key)?.focus();
+          }
+        });
+      }
+      if (refreshEl) {
+        refreshEl.addEventListener('click', function () {
+          initHumanChallenge_(key);
+          document.getElementById('humanAnswer' + key)?.focus();
+        });
+      }
+    }
+
+    function verifyHuman_(key) {
+      const checkEl = document.getElementById('humanCheck' + key);
+      const ansEl = document.getElementById('humanAnswer' + key);
+      if (!checkEl || !checkEl.checked) {
+        return { ok: false, message: 'Centang "I\'m human" terlebih dahulu.' };
+      }
+      const userAns = Number(String(ansEl ? ansEl.value : '').trim());
+      const expected = humanChallenges[key]?.expected;
+      if (!Number.isFinite(userAns) || userAns !== expected) {
+        initHumanChallenge_(key);
+        return { ok: false, message: 'Verifikasi manusia salah. Coba soal baru.' };
+      }
+      return { ok: true };
+    }
 
     function setAuthTab(mode) {
       const isSignUp = mode === 'signup';
@@ -804,6 +956,8 @@
     window.addEventListener('DOMContentLoaded', function () {
       updateOnlineState_();
       updateRolePreview();
+      bindHumanControl_('Login');
+      bindHumanControl_('Register');
       injectBrandLogo_();
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
@@ -841,6 +995,12 @@
         return;
       }
 
+      const humanCheck = verifyHuman_('Register');
+      if (!humanCheck.ok) {
+        setModalMsg('regErrorBox', 'regOkBox', humanCheck.message, true);
+        return;
+      }
+
       isRegistering = true;
       const btn = document.getElementById('btnSubmitRegister');
       btn.disabled = true;
@@ -856,7 +1016,8 @@
           role: role,
           notifyChannel: notifyChannel,
           password: password,
-          outlet_id: outletId
+          outlet_id: outletId,
+          human_verified: '1'
         });
         if (!res || !res.ok) {
           setModalMsg('regErrorBox', 'regOkBox', (res && res.message) || 'Pengajuan gagal dikirim.', true);
@@ -893,11 +1054,17 @@
         return;
       }
 
+      const humanCheck = verifyHuman_('Login');
+      if (!humanCheck.ok) {
+        showError(humanCheck.message);
+        return;
+      }
+
       isLoggingIn = true;
       btn.disabled = true;
       btn.textContent = 'Memproses...';
 
-      const payload = { username: username, password: password };
+      const payload = { username: username, password: password, human_verified: '1' };
       if (outletId) payload.outlet_id = outletId;
 
       let redirected = false;
@@ -908,9 +1075,11 @@
           redirected = true;
           redirectAfterLogin_(res.redirectUrl, res.token);
         } else {
+          initHumanChallenge_('Login');
           showError((res && res.message) || 'Login gagal. Periksa kembali akun Anda.');
         }
       } catch (error) {
+        initHumanChallenge_('Login');
         showError((error && error.message) || 'Terjadi kesalahan koneksi.');
       } finally {
         if (!redirected) {
