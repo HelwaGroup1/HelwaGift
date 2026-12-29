@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b4fa2">
-  <title>Dasboard — Helwa Group</title>
+  <title>Dashboard — Helwa Group</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -61,32 +62,54 @@
     .container { max-width: 1280px; margin: 0 auto; }
 
     .card { background: #ffffff; border: 1px solid var(--helwa-border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 6px 24px rgba(6, 47, 99, 0.06); margin-bottom: 14px; }
-    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .top-bar h2 { margin: 0; font-size: 20px; color: var(--helwa-blue-dark); font-weight: 800; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--helwa-border); }
+    .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--helwa-blue-mid); }
+    .top-bar h2 { margin: 2px 0; font-size: clamp(20px, 2.2vw, 26px); color: var(--helwa-blue-dark); font-weight: 800; line-height: 1.15; }
     .sub { font-size: 12.5px; color: var(--helwa-muted); margin-top: 2px; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .badge-pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .pic-scope-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #e4eefb; color: var(--helwa-blue-dark); }
+    .user-chip { display: inline-flex; align-items: center; gap: 9px; background: #f4f8fd; border: 1px solid var(--helwa-border); padding: 4px 11px; border-radius: 999px; font-size: 12px; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--helwa-blue); color: #ffffff; font-weight: 800; display: grid; place-items: center; }
+
+    .badge-pill { display: inline-flex; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .badge-online { background: #e6f4ea; color: #137333; }
     .badge-offline { background: #fef3c7; color: #92400e; }
+    .badge-status { background: #e4eefb; color: var(--helwa-blue-dark); }
+    .badge-cancel { background: #fee2e2; color: #991b1b; }
     .role-badge { background: #e4eefb; color: var(--helwa-blue-dark); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
 
-    button { border: 1px solid var(--helwa-border); background: #ffffff; color: var(--helwa-blue-dark); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
-    button:hover { background: #e4eefb; }
+    button, a.btn-link { border: 1px solid var(--helwa-border); background: #ffffff; color: var(--helwa-blue-dark); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; text-decoration: none; }
+    button:hover, a.btn-link:hover { background: #e4eefb; }
     button.primary { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
     button.primary:hover { background: var(--helwa-blue-dark); }
     button.danger { background: #fef2f2; color: var(--keluar); border-color: #fecaca; }
     button.danger:hover { background: #fee2e2; }
-    button.sm { padding: 5px 9px; font-size: 11.5px; }
+    button.sm, a.btn-link.sm { padding: 5px 9px; font-size: 11.5px; }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
     .action-group { display: inline-flex; align-items: center; gap: 6px; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(5px, 1.4vw, 10px); margin-top: 10px; align-items: stretch; }
-    .kpi { border: 1px solid var(--helwa-border); background: #f8fbff; border-radius: 10px; padding: clamp(6px, 1.5vw, 12px); min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
-    .kpi .k-label { font-size: clamp(8.5px, 2.2vw, 11.5px); color: var(--helwa-muted); font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi .k-val { font-size: clamp(8px, 2.7vw, 16px); font-weight: 800; color: var(--helwa-blue-dark); margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; letter-spacing: -0.02em; }
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+    .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill-btn { border: 1px solid var(--helwa-border); background: #ffffff; color: var(--helwa-blue-dark); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .pill-btn.active { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
+    .pic-select { border: 1px solid var(--helwa-border); background: #ffffff; color: var(--helwa-blue-dark); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; font-family: inherit; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; align-items: stretch; }
+    .kpi { border: 1px solid var(--helwa-border); background: #f8fbff; border-radius: 12px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .kpi .k-top { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--helwa-muted); font-weight: 700; }
+    .kpi .k-val { font-size: clamp(16px, 1.8vw, 22px); font-weight: 800; color: var(--helwa-blue-dark); margin-top: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kpi .k-val.masuk { color: var(--masuk); }
     .kpi .k-val.keluar { color: var(--keluar); }
+    .kpi .k-note { font-size: 11px; color: var(--helwa-muted); margin-top: 4px; }
+
+    .chart-grid, .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .panel-head h3 { margin: 2px 0 0; font-size: 15px; color: var(--helwa-blue-dark); }
+    .chart-box { position: relative; height: 260px; width: 100%; }
+
+    .trend-bar-track { width: 100%; height: 7px; background: #e4eefb; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+    .trend-bar-fill { height: 100%; background: linear-gradient(90deg, var(--helwa-blue), var(--helwa-gold)); border-radius: 999px; }
 
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
     .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--helwa-muted); margin-bottom: 4px; }
@@ -106,6 +129,7 @@
     th { text-align: left; background: #f3f7fc; color: var(--helwa-blue-dark); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .saldo-col { font-weight: 700; color: var(--helwa-blue-dark); }
+    .loading { text-align: center; color: var(--helwa-muted); padding: 16px; }
 
     .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge.DEBIT, .badge.MASUK { background: #d1fae5; color: #065f46; }
@@ -130,6 +154,11 @@
 
     .toast { position: fixed; right: 18px; bottom: 18px; background: var(--helwa-blue-dark); color: #ffffff; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; z-index: 1400; }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chart-grid, .split-grid { grid-template-columns: 1fr; }
+    }
 
     @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
@@ -189,27 +218,86 @@
       <div class="container">
         <div class="banner" id="banner"></div>
 
-        <!-- Ringkasan / KPI Penyesuaian -->
+        <!-- Header & KPI Dashboard + Penyesuaian -->
         <div class="card">
           <div class="top-bar">
             <div>
+              <div class="eyebrow">Overview, Analytics &amp; Jurnal Penyesuaian</div>
               <h2>Dashboard Penyesuaian</h2>
-              <div class="sub" id="metaSub">Sinkronisasi Jurnal Penyesuaian • Menunggu data...</div>
+              <div class="sub" id="metaSub">Sinkronisasi Analitik &amp; Penyesuaian • Menunggu data...</div>
+              <div class="pic-scope-badge" id="picScopeBadge">Scope PIC: Memuat...</div>
             </div>
             <div class="nav-actions">
               <span class="badge-pill badge-online" id="netBadge">● Online</span>
               <span class="role-badge" id="roleBadge">Role: -</span>
-              <button type="button" class="primary" id="btnRefresh">Refresh</button>
+              <button type="button" class="primary" id="btnRefresh">↻ Refresh</button>
+              <div class="user-chip">
+                <div class="avatar" id="userAvatar">A</div>
+                <span><b id="userName">Admin</b><br><small style="color:var(--helwa-muted)" id="userRole">Finance</small></span>
+              </div>
             </div>
           </div>
 
+          <div class="toolbar-row">
+            <div class="filter-pills" role="group" aria-label="Filter rentang hari">
+              <button class="pill-btn active" type="button" data-days="7" onclick="setPeriodDays(7)">7 Hari Terakhir</button>
+              <button class="pill-btn" type="button" data-days="14" onclick="setPeriodDays(14)">14 Hari</button>
+              <button class="pill-btn" type="button" data-days="30" onclick="setPeriodDays(30)">30 Hari</button>
+              <select class="pic-select" id="picFilterSelect" aria-label="Filter PIC" onchange="setSelectedPic(this.value)">
+                <option value="__ALL__">Semua PIC</option>
+              </select>
+            </div>
+            <div style="color:var(--helwa-muted);font-size:12px;" id="lastSyncLabel">Memuat analitik...</div>
+          </div>
+
           <div class="kpi-grid">
-            <div class="kpi"><div class="k-label" title="Total Debit Penyesuaian">Total Debit</div><div class="k-val masuk" id="kpiDebit" title="Rp 0">Rp 0</div></div>
-            <div class="kpi"><div class="k-label" title="Total Kredit Penyesuaian">Total Kredit</div><div class="k-val keluar" id="kpiKredit" title="Rp 0">Rp 0</div></div>
-            <div class="kpi"><div class="k-label" title="Selisih Debit - Kredit">Selisih (D - K)</div><div class="k-val" id="kpiSelisih" title="Rp 0">Rp 0</div></div>
-            <div class="kpi"><div class="k-label" title="Jumlah Entri Pending">Pending Approve</div><div class="k-val" id="kpiPending" title="0">0</div></div>
+            <div class="kpi">
+              <div class="k-top"><span>Total Debit</span><span>↗</span></div>
+              <div class="k-val masuk" id="kpiDebit">Rp 0</div>
+              <div class="k-note" id="kpiDebitNote">Jurnal penyesuaian debit</div>
+            </div>
+            <div class="kpi">
+              <div class="k-top"><span>Total Kredit</span><span>↙</span></div>
+              <div class="k-val keluar" id="kpiKredit">Rp 0</div>
+              <div class="k-note" id="kpiKreditNote">Jurnal penyesuaian kredit</div>
+            </div>
+            <div class="kpi">
+              <div class="k-top"><span>Total Periode</span><span>📈</span></div>
+              <div class="k-val" id="periodTotalSales">Rp 0</div>
+              <div class="k-note" id="periodChannelSplit">Online Rp 0 • Offline Rp 0</div>
+            </div>
+            <div class="kpi">
+              <div class="k-top"><span>Pending Approve</span><span>⏳</span></div>
+              <div class="k-val" id="kpiPending">0</div>
+              <div class="k-note" id="kpiPendingNote">Kategori: <span id="productCount">—</span> • Cek: <span id="lowStockCount">—</span></div>
+            </div>
           </div>
         </div>
+
+        <!-- Grafik Analitik -->
+        <section class="chart-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Daily Revenue</div>
+                <h3>Grafik Perolehan Harian</h3>
+              </div>
+              <span class="badge-pill badge-status" id="dailyChartBadge">7 Hari</span>
+            </div>
+            <div class="chart-box"><canvas id="dailyRevenueChart"></canvas></div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Online vs Offline</div>
+                <h3>Pendapatan Harian Online &amp; Offline</h3>
+              </div>
+              <span class="badge-pill badge-online" id="channelChartBadge">Per Hari</span>
+            </div>
+            <div class="chart-box"><canvas id="dailyChannelChart"></canvas></div>
+          </div>
+        </section>
 
         <!-- Antrean Approval Penyesuaian (Admin/SPV) -->
         <div class="card" id="editApprovalCard" style="display:none;">
@@ -281,6 +369,14 @@
 
         <!-- Filter & Tabel Penyesuaian -->
         <div class="card">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Adjustment Ledger</div>
+              <h3>Daftar Jurnal Penyesuaian</h3>
+            </div>
+            <span class="badge-pill badge-status" id="selisihBadge">Selisih (D - K): Rp 0</span>
+          </div>
+
           <div class="filter-bar">
             <div class="field"><label for="fltSearch">Cari ID / Akun / Pos / Ref / PIC / No WA / Uraian</label><input type="text" id="fltSearch" placeholder="Ketik kata kunci..."></div>
             <div class="field"><label for="fltPic">PIC</label><select id="fltPic"><option value="">Semua PIC</option></select></div>
@@ -301,7 +397,99 @@
                 </tr>
               </thead>
               <tbody id="penyesuaianBody">
-                <tr><td colspan="15" style="text-align:center;padding:18px;">Memuat data penyesuaian...</td></tr>
+                <tr><td colspan="15" class="loading">Memuat data penyesuaian...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tren Kategori & Pihak -->
+        <section class="split-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Categories</div>
+                <h3>Kategori / Pos Transaksi Trend</h3>
+              </div>
+              <a class="btn-link sm" href="./mutasihelwamartpwa.html">Mutasi →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Kategori / Pos</th><th class="num">Frekuensi</th><th class="num">Nominal</th></tr>
+                </thead>
+                <tbody id="trendingBreadBody">
+                  <tr><td colspan="4" class="loading">Memuat tren kategori...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Customers &amp; PIC</div>
+                <h3>Customer / Pihak Sering Transaksi</h3>
+              </div>
+              <a class="btn-link sm" href="./aruskaspwa.html">Laporan →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Nama / Pihak</th><th class="num">Trx</th><th class="num">Total Nominal</th></tr>
+                </thead>
+                <tbody id="topCustomersBody">
+                  <tr><td colspan="4" class="loading">Memuat data pihak...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Detail Transaksi Terbaru & Ringkasan Pos -->
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Detailed Transactions</div>
+              <h3>Informasi Detail Transaksi Terbaru</h3>
+            </div>
+            <div class="nav-actions">
+              <a class="btn-link sm" href="./mutasihelwamartpwa.html">Input Mutasi →</a>
+              <a class="btn-link sm" href="./aruskaspwa.html">Arus Kas →</a>
+              <a class="btn-link sm" href="./dashboardpwa.html?view=labarugi">Laba Rugi →</a>
+              <a class="btn-link sm" href="./dashboardpwa.html?view=neraca">Neraca →</a>
+              <a class="btn-link sm" id="btnQuickUserAdd" href="./useraddpwa.html" style="display:none;">UserAdd →</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th><th>Tanggal</th><th>PIC</th><th>Pihak</th><th>Kanal</th><th>Keterangan</th><th>Status</th><th class="num">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="detailTxBody">
+                <tr><td colspan="8" class="loading">Memuat detail transaksi...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <div class="eyebrow">Catalog</div>
+              <h3>Ringkasan Pos / Produk Terbaru</h3>
+            </div>
+            <a class="btn-link sm" href="./index.html">Halaman Home →</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Nama Pos / Item</th><th>Kode</th><th>Kategori</th><th class="num">Nominal</th></tr>
+              </thead>
+              <tbody id="latestBody">
+                <tr><td colspan="4" class="loading">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
@@ -397,6 +585,7 @@
     const LOGOUT_URL = './loginpwa.html';
 
     const CACHE_PREFIX = 'helwa_penyesuaian_cache_v1_';
+    const MUTASI_CACHE_KEY = 'helwa_dash_mutasi_cache_v1';
     const PENDING_CACHE_KEY = 'helwa_pending_penyesuaian_v1';
     const KAT_STORAGE_KEY = 'helwa_penyesuaian_akun_master_v1';
     const SHEET_CANDIDATES = ['Penyesuaian', 'Jurnal Penyesuaian', 'penyesuaian'];
@@ -427,9 +616,17 @@
       cashier: ['dashboard', 'mutasi', 'login']
     };
 
-    let allRows = [], pendingEdits = [], lastWaDecision_ = null, katMaster = [], editingKatIndex = -1;
+    const ID_MONTHS = {
+      jan: 0, januari: 0, feb: 1, februari: 1, mar: 2, maret: 2,
+      apr: 3, april: 3, mei: 4, jun: 5, juni: 5, jul: 6, juli: 6,
+      agu: 7, agustus: 7, sep: 8, sept: 8, september: 8,
+      okt: 9, oktober: 9, nov: 10, november: 10, des: 11, desember: 11
+    };
+
+    let allRows = [], mutasiRows = [], pendingEdits = [], lastWaDecision_ = null, katMaster = [], editingKatIndex = -1;
     let sheetMeta = { sheetName: 'Penyesuaian' };
     let currentRoleKey_ = 'staff', lockedStaffPic_ = '';
+    let selectedDays = 7, selectedPic = '__ALL__';
 
     const esc = v => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     const normPic_ = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -470,25 +667,6 @@
       ].join('|');
     }
 
-    function fitKpiFonts_() {
-      document.querySelectorAll('.kpi .k-val').forEach(el => {
-        const parent = el.parentElement;
-        if (!parent) return;
-        el.style.fontSize = '';
-        let size = parseFloat(getComputedStyle(el).fontSize) || 16;
-        const maxWidth = parent.clientWidth - 2;
-        if (maxWidth <= 0) return;
-        while (el.scrollWidth > maxWidth && size > 6.5) { size -= 0.5; el.style.fontSize = size + 'px'; }
-      });
-    }
-
-    function setKpiText_(id, text) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text; el.title = text;
-      requestAnimationFrame(fitKpiFonts_);
-    }
-
     function getExecBaseUrl_() {
       try {
         const fromQuery = new URLSearchParams(window.location.search || '').get('exec_url');
@@ -511,7 +689,7 @@
         const script = document.createElement('script');
         let done = false;
         const cleanup = () => { done = true; clearTimeout(timer); try { delete window[cb]; } catch (_) { window[cb] = undefined; } script.remove(); };
-        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke sheet penyesuaian.')); }, 25000);
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke server.')); }, 25000);
         window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
         const url = new URL(getExecBaseUrl_());
         url.searchParams.set('action', action);
@@ -522,7 +700,7 @@
         url.searchParams.set('_ts', String(Date.now()));
         script.src = url.toString();
         script.async = true;
-        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung ke sheet penyesuaian.')); };
+        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung.')); };
         document.head.appendChild(script);
       });
     }
@@ -538,7 +716,7 @@
         const text = (await resp.text()).trim();
         if (text.startsWith('{') || text.startsWith('[')) return JSON.parse(text);
         throw new Error('Respons bukan JSON');
-      } catch (postErr) {
+      } catch (_) {
         return callApiJsonp_(action, payload, token);
       }
     }
@@ -572,12 +750,12 @@
     }
 
     function buildPageUrl(page) {
-      const key = String(page || 'penyesuaian').toLowerCase();
+      const key = String(page || 'dashboard').toLowerCase();
       const tok = getToken_();
-      const rel = PWA_PAGE_ROUTES[key] || './penyesuaianpwa.html';
+      const rel = PWA_PAGE_ROUTES[key] || './dashboardpwa.html';
       if (/script\.google\.com/i.test(window.location.href || '')) {
         const baseUrl = getExecBaseUrl_();
-        const pageParam = PAGE_PARAM_MAP[key] || 'penyesuaian';
+        const pageParam = PAGE_PARAM_MAP[key] || 'dashboard';
         const sep = baseUrl.includes('?') ? '&' : '?';
         return `${baseUrl}${sep}page=${encodeURIComponent(pageParam)}&outlet_id=${encodeURIComponent(OUTLET_ID)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
       }
@@ -666,6 +844,19 @@
       if (!finalAllowed.length) finalAllowed = roleDefault;
 
       document.getElementById('roleBadge').textContent = 'Role: ' + ((u && u.role) || rk.toUpperCase());
+      const uname = (u && (u.name || u.username)) ? (u.name || u.username) : (rk === 'admin' ? 'Admin' : rk.toUpperCase());
+      document.getElementById('userName').textContent = uname;
+      document.getElementById('userAvatar').textContent = String(uname).charAt(0).toUpperCase() || 'A';
+      document.getElementById('userRole').textContent = (u && u.role) || rk.toUpperCase();
+      document.getElementById('btnQuickUserAdd').style.display = rk === 'admin' ? '' : 'none';
+
+      const scopeBadge = document.getElementById('picScopeBadge');
+      if (scopeBadge) {
+        scopeBadge.textContent = (rk === 'staff' && lockedStaffPic_)
+          ? `Scope PIC: ${lockedStaffPic_}`
+          : 'Scope PIC: Semua PIC';
+      }
+
       const items = [
         { key: 'home', label: 'Home', icon: '⌂' },
         { key: 'dashboard', label: 'Dashboard', icon: '◔' },
@@ -679,12 +870,122 @@
       ].filter(it => finalAllowed.includes(it.key));
 
       document.getElementById('sideNav').innerHTML = items.map(it => `
-        <a href="${esc(buildPageUrl(it.key))}" target="_top" rel="noopener" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'penyesuaian' ? 'active' : ''}">
+        <a href="${esc(buildPageUrl(it.key))}" target="_top" rel="noopener" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'dashboard' ? 'active' : ''}">
           <span>${it.icon}</span>${esc(it.label)}
         </a>
       `).join('');
       applyStaffPicLock_(rk, u);
     }
+
+    function parseDate(raw) {
+      if (!raw) return null;
+      if (raw instanceof Date) return isNaN(raw.getTime()) ? null : raw;
+      const s = String(raw).trim();
+      if (!s) return null;
+      const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/);
+      if (iso) { const dt = new Date(+iso[1], +iso[2] - 1, +iso[3]); return isNaN(dt.getTime()) ? null : dt; }
+      const dmy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:\s+.*)?$/);
+      if (dmy) { const dt = new Date(+dmy[3], +dmy[2] - 1, +dmy[1]); return isNaN(dt.getTime()) ? null : dt; }
+      const idText = s.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
+      if (idText) { const mIdx = ID_MONTHS[idText[2].toLowerCase()]; if (mIdx !== undefined) { const dt = new Date(+idText[3], mIdx, +idText[1]); return isNaN(dt.getTime()) ? null : dt; } }
+      const dt = new Date(s);
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    const dayKey = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+    function normalizeMutasiRow_(r) {
+      if (r && Array.isArray(r.values)) {
+        const v = r.values, masuk = parseDecimalInput(v[3]), keluar = parseDecimalInput(v[4]);
+        return { id: String(r.rowNumber || v[0] || '-'), date: String(v[1] || '-'), pic: String(v[12] || 'Internal'), party: String(v[6] || v[12] || 'Internal'), channel: 'Offline', note: String(v[11] || '-'), status: 'Selesai', category: String(v[9] || 'Umum'), total: masuk || keluar };
+      }
+      const masuk = parseDecimalInput(r.masuk ?? r.Masuk ?? 0), keluar = parseDecimalInput(r.keluar ?? r.Keluar ?? 0);
+      return { id: String(r.rowNumber || r.OrderID || r.id || '-'), date: String(r.tanggal || r.date || r.Date || '-'), pic: String(r.pic || r.PIC || 'Internal'), party: String(r.customer || r.CustomerName || r.pic || r.PIC || 'Internal'), channel: String(r.channel || r.Channel || 'Offline'), note: String(r.keterangan || r.note || r.Item || '-'), status: String(r.status || r.Status || 'Selesai'), category: String(r.kategori || r.category || r.Category || 'Umum'), total: parseDecimalInput(r.nominal ?? r.Total ?? (masuk || keluar)) };
+    }
+
+    function renderAnalytics_() {
+      const sourceRows = (mutasiRows.length ? mutasiRows : allRows).map(normalizeMutasiRow_);
+      const picSelect = document.getElementById('picFilterSelect');
+      const prevPic = picSelect.value;
+      const picMap = new Map();
+      sourceRows.forEach(r => { const k = normPic_(r.pic); if (k && k !== '-') picMap.set(k, r.pic); });
+      if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
+        picSelect.innerHTML = `<option value="${esc(normPic_(lockedStaffPic_))}">${esc(lockedStaffPic_)}</option>`;
+        selectedPic = normPic_(lockedStaffPic_);
+        picSelect.value = selectedPic;
+        picSelect.disabled = true;
+      } else {
+        picSelect.disabled = false;
+        picSelect.innerHTML = '<option value="__ALL__">Semua PIC</option>' + Array.from(picMap.entries()).sort((a,b) => a[1].localeCompare(b[1], 'id')).map(([k,v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+        if (prevPic && Array.from(picSelect.options).some(o => o.value === prevPic)) picSelect.value = prevPic;
+        selectedPic = picSelect.value || '__ALL__';
+      }
+
+      const scoped = sourceRows.filter(r => selectedPic === '__ALL__' || normPic_(r.pic) === selectedPic);
+      const keys = [];
+      const now = new Date();
+      for (let i = selectedDays - 1; i >= 0; i--) keys.push(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+      const allowed = new Set(keys);
+      const mapDay = {};
+      keys.forEach(k => { mapDay[k] = { total: 0, online: 0, offline: 0 }; });
+
+      const catMap = {}, partyMap = {};
+      let periodTotal = 0, periodOnline = 0, periodOffline = 0, pendingCnt = 0;
+
+      scoped.forEach(r => {
+        const isCancel = String(r.status).toLowerCase() === 'cancel';
+        if (!isCancel && String(r.status).toLowerCase() === 'pending') pendingCnt++;
+        const dt = parseDate(r.date);
+        const dk = dt ? dayKey(dt) : '';
+        const isOnline = String(r.channel).toLowerCase().includes('online');
+        const amt = isCancel ? 0 : r.total;
+        if (!isCancel && dk && allowed.has(dk)) {
+          mapDay[dk].total += amt;
+          periodTotal += amt;
+          if (isOnline) { mapDay[dk].online += amt; periodOnline += amt; } else { mapDay[dk].offline += amt; periodOffline += amt; }
+          if (!catMap[r.category]) catMap[r.category] = { name: r.category, qty: 0, rev: 0 };
+          catMap[r.category].qty++; catMap[r.category].rev += amt;
+          if (!partyMap[r.party]) partyMap[r.party] = { name: r.party, cnt: 0, sum: 0 };
+          partyMap[r.party].cnt++; partyMap[r.party].sum += amt;
+        }
+      });
+
+      document.getElementById('periodTotalSales').textContent = moneyNoZero(periodTotal);
+      document.getElementById('periodChannelSplit').textContent = `Online ${moneyNoZero(periodOnline)} • Offline ${moneyNoZero(periodOffline)}`;
+      document.getElementById('dailyChartBadge').textContent = `${selectedDays} Hari`;
+      document.getElementById('productCount').textContent = String(Object.keys(catMap).length || katMaster.length);
+      document.getElementById('lowStockCount').textContent = String(pendingCnt);
+
+      if (typeof Chart !== 'undefined') {
+        const labels = keys.map(k => { const [y,m,d] = k.split('-'); return new Date(+y, +m-1, +d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }); });
+        const c1 = document.getElementById('dailyRevenueChart');
+        if (c1) { const ex = Chart.getChart(c1); if (ex) ex.destroy(); new Chart(c1, { type: 'line', data: { labels, datasets: [{ label: 'Total Perolehan', data: keys.map(k => mapDay[k].total), borderColor: '#0b4fa2', backgroundColor: 'rgba(11,79,162,0.12)', fill: true, tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+        const c2 = document.getElementById('dailyChannelChart');
+        if (c2) { const ex = Chart.getChart(c2); if (ex) ex.destroy(); new Chart(c2, { type: 'bar', data: { labels, datasets: [{ label: 'Online', data: keys.map(k => mapDay[k].online), backgroundColor: '#059669' }, { label: 'Offline', data: keys.map(k => mapDay[k].offline), backgroundColor: '#f2c400' }] }, options: { responsive: true, maintainAspectRatio: false } }); }
+      }
+
+      const cats = Object.values(catMap).sort((a,b) => b.rev - a.rev).slice(0, 8);
+      const maxRev = Math.max(1, ...cats.map(x => x.rev));
+      document.getElementById('trendingBreadBody').innerHTML = cats.length ? cats.map((x,i) => `<tr><td>${i+1}</td><td><div>${esc(x.name)}</div><div class="trend-bar-track"><div class="trend-bar-fill" style="width:${Math.round((x.rev/maxRev)*100)}%"></div></div></td><td class="num">${x.qty}</td><td class="num">${moneyNoZero(x.rev)}</td></tr>`).join('') : '<tr><td colspan="4" class="loading">Tidak ada data kategori.</td></tr>';
+
+      const parties = Object.values(partyMap).sort((a,b) => b.sum - a.sum).slice(0, 8);
+      document.getElementById('topCustomersBody').innerHTML = parties.length ? parties.map((p,i) => `<tr><td>${i+1}</td><td>${esc(p.name)}</td><td class="num">${p.cnt}</td><td class="num">${moneyNoZero(p.sum)}</td></tr>`).join('') : '<tr><td colspan="4" class="loading">Tidak ada data pihak.</td></tr>';
+
+      const latest = scoped.slice(0, 15);
+      document.getElementById('detailTxBody').innerHTML = latest.length ? latest.map(r => {
+        const isOnline = String(r.channel).toLowerCase().includes('online');
+        return `<tr><td>${esc(r.id)}</td><td>${esc(r.date)}</td><td>${esc(r.pic)}</td><td>${esc(r.party)}</td><td><span class="badge-pill ${isOnline ? 'badge-online' : 'badge-offline'}">${isOnline ? 'Online' : 'Offline'}</span></td><td>${esc(r.note)}</td><td><span class="badge-pill badge-status">${esc(r.status)}</span></td><td class="num">${moneyNoZero(r.total)}</td></tr>`;
+      }).join('') : '<tr><td colspan="8" class="loading">Belum ada transaksi terbaru.</td></tr>';
+
+      document.getElementById('latestBody').innerHTML = cats.length ? cats.slice(0, 6).map((c,i) => `<tr><td>${esc(c.name)}</td><td>POS-${i+1}</td><td>${esc(c.name)}</td><td class="num">${moneyNoZero(c.rev)}</td></tr>`).join('') : '<tr><td colspan="4" class="loading">Belum ada ringkasan pos.</td></tr>';
+    }
+
+    window.setPeriodDays = days => {
+      selectedDays = Number(days) || 7;
+      document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === selectedDays));
+      renderAnalytics_();
+    };
+    window.setSelectedPic = val => { selectedPic = val || '__ALL__'; renderAnalytics_(); };
 
     function loadKatMaster_() {
       const defaults = [
@@ -699,11 +1000,8 @@
     function mergeKatMasterFromRows_() {
       const map = new Map();
       katMaster.forEach(item => { const key = String(item.kategori || '').trim().toLowerCase(); if (key) map.set(key, { ...item }); });
-      allRows.forEach(r => {
-        const k = String(r.category || '').trim();
-        if (k && !map.has(k.toLowerCase())) map.set(k.toLowerCase(), { kategori: k, posKategori: r.posKategori && r.posKategori !== '-' ? r.posKategori : 'Umum', posRemark: r.posRemark || '' });
-      });
-      katMaster = Array.from(map.values()).sort((a, b) => a.kategori.localeCompare(b.kategori, 'id'));
+      allRows.forEach(r => { const k = String(r.category || '').trim(); if (k && !map.has(k.toLowerCase())) map.set(k.toLowerCase(), { kategori: k, posKategori: r.posKategori && r.posKategori !== '-' ? r.posKategori : 'Umum', posRemark: r.posRemark || '' }); });
+      katMaster = Array.from(map.values()).sort((a,b) => a.kategori.localeCompare(b.kategori, 'id'));
       saveKatMaster_();
     }
 
@@ -719,29 +1017,21 @@
       selKat.innerHTML = katMaster.map((item, i) => `<option value="${i}">${esc(item.kategori)} (${esc(item.posKategori || '-')})</option>`).join('');
       if (prevKatName) { const idx = katMaster.findIndex(x => x.kategori.toLowerCase() === prevKatName.toLowerCase()); if (idx >= 0) selKat.value = String(idx); }
       updateKatMetaPreview_();
-      const names = Array.from(new Set(katMaster.map(x => x.kategori).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id'));
+      const names = Array.from(new Set(katMaster.map(x => x.kategori).filter(Boolean))).sort((a,b) => a.localeCompare(b, 'id'));
       fltKat.innerHTML = '<option value="">Semua Akun</option>' + names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       if (prevFltKat && names.includes(prevFltKat)) fltKat.value = prevFltKat;
-      const pics = Array.from(new Set(allRows.map(r => String(r.pic || '').trim()).filter(v => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id'));
+      const pics = Array.from(new Set(allRows.map(r => String(r.pic || '').trim()).filter(v => v && v !== '-'))).sort((a,b) => a.localeCompare(b, 'id'));
       if (lockedStaffPic_ && !pics.some(p => normPic_(p) === normPic_(lockedStaffPic_))) pics.unshift(lockedStaffPic_);
       fltPic.innerHTML = '<option value="">Semua PIC</option>' + pics.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
       if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
         const matchOpt = Array.from(fltPic.options).find(o => normPic_(o.value) === normPic_(lockedStaffPic_));
         fltPic.value = matchOpt ? matchOpt.value : lockedStaffPic_; fltPic.disabled = true;
-      } else {
-        fltPic.disabled = false;
-        if (prevFltPic && Array.from(fltPic.options).some(o => o.value === prevFltPic)) fltPic.value = prevFltPic;
-      }
+      } else { fltPic.disabled = false; if (prevFltPic && Array.from(fltPic.options).some(o => o.value === prevFltPic)) fltPic.value = prevFltPic; }
     }
 
     function renderKatModalList_() {
       const list = document.getElementById('katModalList');
-      list.innerHTML = katMaster.length ? katMaster.map((item, idx) => `
-        <div class="modal-item">
-          <div><strong>${esc(item.kategori)}</strong><div class="modal-item-meta">PosKategori: ${esc(item.posKategori || '-')} • PosRemark: ${esc(item.posRemark || '-')}</div></div>
-          <div class="modal-item-actions"><button type="button" class="sm" onclick="editKatItem(${idx})">Edit</button><button type="button" class="sm danger" onclick="deleteKatItem(${idx})">Hapus</button></div>
-        </div>
-      `).join('') : '<div class="modal-item"><span class="modal-item-meta">Belum ada akun penyesuaian.</span></div>';
+      list.innerHTML = katMaster.length ? katMaster.map((item, idx) => `<div class="modal-item"><div><strong>${esc(item.kategori)}</strong><div class="modal-item-meta">PosKategori: ${esc(item.posKategori || '-')} • PosRemark: ${esc(item.posRemark || '-')}</div></div><div class="modal-item-actions"><button type="button" class="sm" onclick="editKatItem(${idx})">Edit</button><button type="button" class="sm danger" onclick="deleteKatItem(${idx})">Hapus</button></div></div>`).join('') : '<div class="modal-item"><span class="modal-item-meta">Belum ada akun penyesuaian.</span></div>';
     }
 
     function openKatModal() {
@@ -754,31 +1044,16 @@
     }
     const closeKatModal = () => document.getElementById('katModal').classList.remove('open');
 
-    window.editKatItem = idx => {
-      const item = katMaster[idx]; if (!item) return;
-      editingKatIndex = idx;
-      document.getElementById('mKatName').value = item.kategori || '';
-      document.getElementById('mPosKat').value = item.posKategori || '';
-      document.getElementById('mPosRem').value = item.posRemark || '';
-      document.getElementById('btnModalCancelEdit').style.display = '';
-      document.getElementById('btnModalSaveKat').textContent = 'Update Akun';
-    };
-
-    window.deleteKatItem = idx => {
-      const item = katMaster[idx]; if (!item) return;
-      katMaster.splice(idx, 1); saveKatMaster_(); rebuildDropdowns_(); renderKatModalList_();
-      showToast(`Akun "${item.kategori}" dihapus.`);
-    };
+    window.editKatItem = idx => { const item = katMaster[idx]; if (!item) return; editingKatIndex = idx; document.getElementById('mKatName').value = item.kategori || ''; document.getElementById('mPosKat').value = item.posKategori || ''; document.getElementById('mPosRem').value = item.posRemark || ''; document.getElementById('btnModalCancelEdit').style.display = ''; document.getElementById('btnModalSaveKat').textContent = 'Update Akun'; };
+    window.deleteKatItem = idx => { const item = katMaster[idx]; if (!item) return; katMaster.splice(idx, 1); saveKatMaster_(); rebuildDropdowns_(); renderKatModalList_(); showToast(`Akun "${item.kategori}" dihapus.`); };
 
     function saveKatFromModal() {
-      const kategori = document.getElementById('mKatName').value.trim();
-      const posKategori = document.getElementById('mPosKat').value.trim() || 'Umum';
-      const posRemark = document.getElementById('mPosRem').value.trim();
+      const kategori = document.getElementById('mKatName').value.trim(), posKategori = document.getElementById('mPosKat').value.trim() || 'Umum', posRemark = document.getElementById('mPosRem').value.trim();
       if (!kategori) { showToast('Nama Akun / Pos wajib diisi.'); return; }
       const record = { kategori, posKategori, posRemark };
       if (editingKatIndex >= 0 && katMaster[editingKatIndex]) katMaster[editingKatIndex] = record;
       else { const dup = katMaster.findIndex(x => x.kategori.toLowerCase() === kategori.toLowerCase()); if (dup >= 0) katMaster[dup] = record; else katMaster.push(record); }
-      katMaster.sort((a, b) => a.kategori.localeCompare(b.kategori, 'id'));
+      katMaster.sort((a,b) => a.kategori.localeCompare(b.kategori, 'id'));
       saveKatMaster_(); rebuildDropdowns_();
       const newIdx = katMaster.findIndex(x => x.kategori.toLowerCase() === kategori.toLowerCase());
       if (newIdx >= 0) document.getElementById('selKategori').value = String(newIdx);
@@ -786,32 +1061,14 @@
       ['mKatName','mPosKat','mPosRem'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('btnModalCancelEdit').style.display = 'none';
       document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah';
-      renderKatModalList_();
-      showToast('Akun penyesuaian tersimpan.');
+      renderKatModalList_(); showToast('Akun penyesuaian tersimpan.');
     }
 
     function normalizeRow_(r) {
-      const debit = parseDecimalInput(r.debit ?? r.Debit ?? r.masuk ?? 0);
-      const kredit = parseDecimalInput(r.kredit ?? r.Kredit ?? r.keluar ?? 0);
+      const debit = parseDecimalInput(r.debit ?? r.Debit ?? r.masuk ?? 0), kredit = parseDecimalInput(r.kredit ?? r.Kredit ?? r.keluar ?? 0);
       const tipe = String(r.tipe || r.posisi || r.jenis || (kredit > 0 && debit === 0 ? 'KREDIT' : 'DEBIT')).toUpperCase();
       const dateStr = String(r.tanggal || r.date || '-').trim();
-      return {
-        rowNumber: Number(r.rowNumber || r.no || r.id || 0),
-        id: String(r.rowNumber || r.no || r.id || '-').trim(),
-        date: dateStr,
-        periode: String(r.periode || dateStr.slice(0, 7) || '-').trim(),
-        category: String(r.kategori || r.akun || r.category || 'Umum').trim(),
-        posKategori: String(r.posKategori || r.PosKategori || r.kategori || '-').trim(),
-        posRemark: String(r.posRemark || r.PosRemark || '').trim(),
-        pic: String(r.pic || r.PIC || '-').trim(),
-        refNo: String(r.refNo || r.ref || r.noRef || '-').trim(),
-        wa: String(r.noWa || r.wa || '-').trim(),
-        note: String(r.keterangan || r.uraian || r.note || '-').trim(),
-        tipe,
-        debit,
-        kredit,
-        nominal: parseDecimalInput(r.nominal) || (tipe === 'KREDIT' ? kredit : debit)
-      };
+      return { rowNumber: Number(r.rowNumber || r.no || r.id || 0), id: String(r.rowNumber || r.no || r.id || '-').trim(), date: dateStr, periode: String(r.periode || dateStr.slice(0,7) || '-').trim(), category: String(r.kategori || r.akun || r.category || 'Umum').trim(), posKategori: String(r.posKategori || r.PosKategori || r.kategori || '-').trim(), posRemark: String(r.posRemark || r.PosRemark || '').trim(), pic: String(r.pic || r.PIC || '-').trim(), refNo: String(r.refNo || r.ref || r.noRef || '-').trim(), wa: String(r.noWa || r.wa || '-').trim(), note: String(r.keterangan || r.uraian || r.note || '-').trim(), tipe, debit, kredit, nominal: parseDecimalInput(r.nominal) || (tipe === 'KREDIT' ? kredit : debit) };
     }
 
     function getRowEditStatus_(row) {
@@ -841,7 +1098,7 @@
       card.style.display = '';
       if (lastWaDecision_ && lastWaDecision_.waLink) showWaDecisionLink_(lastWaDecision_);
       const items = pendingEdits.filter(e => String(e.status || 'PENDING').toUpperCase() === 'PENDING');
-      setKpiText_('kpiPending', String(items.length));
+      document.getElementById('kpiPending').textContent = String(items.length);
       if (!items.length) { listEl.innerHTML = '<div class="modal-item"><span class="modal-item-meta">Tidak ada pengajuan edit/hapus penyesuaian.</span></div>'; return; }
       listEl.innerHTML = items.map(ed => {
         const reqType = getRequestType_(ed);
@@ -915,13 +1172,12 @@
       const r = allRows.find(x => Number(x.rowNumber || x.id) === rowNumber) || {};
       const user = readCachedUser_() || {};
       const payload = { rowNumber, txId: document.getElementById('delTxId').value || r.id || '', fingerprint: document.getElementById('delFingerprint').value || buildFingerprint_(r), requestType: 'DELETE', tipe: r.tipe || 'DEBIT', nominal: r.nominal || 0, category: r.category || 'Umum', pic: r.pic || lockedStaffPic_ || '-', refNo: r.refNo || '-', noWa: r.wa || '-', note: r.note || '-', reason, requestedBy: user.name || user.username || currentRoleKey_ };
-      const btn = document.getElementById('btnSubmitDelete');
-      btn.disabled = true; btn.textContent = 'Mengirim...';
+      const btn = document.getElementById('btnSubmitDelete'); btn.disabled = true; btn.textContent = 'Mengirim...';
       try {
         const res = await apiCall_('requestPenyesuaianDelete', payload, token);
         if (!res || res.ok === false) throw new Error((res && res.message) || 'Backend menolak pengajuan hapus.');
         showToast(res.message || 'Pengajuan hapus dikirim ke Admin/SPV.');
-        closeDeleteModal(); await loadPendingEdits_(); await loadPenyesuaian();
+        closeDeleteModal(); await loadPendingEdits_(); await loadAll();
       } catch (err) {
         const list = readLocalEdits_(); list.unshift(Object.assign({ id: 'LOCAL-DEL-' + Date.now(), status: 'PENDING', requestedAt: new Date().toISOString() }, payload));
         saveLocalEdits_(list); pendingEdits = list; renderPendingEdits_(); renderTable_(); closeDeleteModal();
@@ -940,14 +1196,13 @@
       if (!rowNumber || nominal <= 0 || !reason) { showToast('Lengkapi data dan alasan edit.'); return; }
       const user = readCachedUser_() || {};
       const r = allRows.find(x => Number(x.rowNumber || x.id) === rowNumber) || {};
-      const payload = { rowNumber, fingerprint: document.getElementById('editFingerprint').value || buildFingerprint_(r), requestType: 'EDIT', tanggal: document.getElementById('editTanggal').value, periode: document.getElementById('editPeriode').value || document.getElementById('editTanggal').value.slice(0, 7), tipe, nominal, debit: tipe === 'DEBIT' ? nominal : 0, kredit: tipe === 'KREDIT' ? nominal : 0, category: document.getElementById('editKategori').value.trim() || 'Umum', pic: (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('editPic').value.trim() || 'Internal'), refNo: document.getElementById('editRef').value.trim() || '-', noWa: document.getElementById('editNoWa').value.trim() || '-', note: document.getElementById('editKeterangan').value.trim(), reason, requestedBy: user.name || user.username || currentRoleKey_ };
-      const btn = document.getElementById('btnSubmitEdit');
-      btn.disabled = true; btn.textContent = 'Mengirim...';
+      const payload = { rowNumber, fingerprint: document.getElementById('editFingerprint').value || buildFingerprint_(r), requestType: 'EDIT', tanggal: document.getElementById('editTanggal').value, periode: document.getElementById('editPeriode').value || document.getElementById('editTanggal').value.slice(0,7), tipe, nominal, debit: tipe === 'DEBIT' ? nominal : 0, kredit: tipe === 'KREDIT' ? nominal : 0, category: document.getElementById('editKategori').value.trim() || 'Umum', pic: (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('editPic').value.trim() || 'Internal'), refNo: document.getElementById('editRef').value.trim() || '-', noWa: document.getElementById('editNoWa').value.trim() || '-', note: document.getElementById('editKeterangan').value.trim(), reason, requestedBy: user.name || user.username || currentRoleKey_ };
+      const btn = document.getElementById('btnSubmitEdit'); btn.disabled = true; btn.textContent = 'Mengirim...';
       try {
         const res = await apiCall_('requestPenyesuaianEdit', payload, token);
         if (!res || res.ok === false) throw new Error((res && res.message) || 'Backend menolak pengajuan edit.');
         showToast(res.message || 'Konfirmasi edit dikirim ke Admin/SPV.');
-        closeEditModal(); await loadPendingEdits_(); await loadPenyesuaian();
+        closeEditModal(); await loadPendingEdits_(); await loadAll();
       } catch (err) {
         const list = readLocalEdits_(); list.unshift(Object.assign({ id: 'LOCAL-EDIT-' + Date.now(), status: 'PENDING', requestedAt: new Date().toISOString() }, payload));
         saveLocalEdits_(list); pendingEdits = list; renderPendingEdits_(); renderTable_(); closeEditModal();
@@ -969,8 +1224,7 @@
           const msg = (res && res.message) || 'Gagal memproses konfirmasi.';
           if (String(editId).startsWith('LOCAL-') && /tidak ditemukan/i.test(msg)) {
             const cleaned = readLocalEdits_().filter(x => String(x.id) !== String(editId));
-            saveLocalEdits_(cleaned); pendingEdits = cleaned; renderPendingEdits_(); renderTable_();
-            showToast('Antrean lokal dibersihkan.'); return;
+            saveLocalEdits_(cleaned); pendingEdits = cleaned; renderPendingEdits_(); renderTable_(); showToast('Antrean lokal dibersihkan.'); return;
           }
           throw new Error(msg);
         }
@@ -978,7 +1232,7 @@
         const updatedLocal = readLocalEdits_().filter(x => String(x.id) !== String(editId));
         saveLocalEdits_(updatedLocal); pendingEdits = updatedLocal;
         clearCache_(); showToast(res.message || 'Diproses.');
-        await loadPendingEdits_(); await loadPenyesuaian();
+        await loadPendingEdits_(); await loadAll();
       } catch (err) { showBanner('Error ' + decision.toUpperCase() + ': ' + (err.message || 'Gagal memproses.')); }
     };
 
@@ -997,31 +1251,24 @@
       });
 
       let totalDebit = 0, totalKredit = 0;
-      filtered.forEach(r => {
-        totalDebit += r.tipe === 'DEBIT' ? r.nominal : r.debit;
-        totalKredit += r.tipe === 'KREDIT' ? r.nominal : r.kredit;
-      });
+      filtered.forEach(r => { totalDebit += r.tipe === 'DEBIT' ? r.nominal : r.debit; totalKredit += r.tipe === 'KREDIT' ? r.nominal : r.kredit; });
       const selisih = totalDebit - totalKredit;
 
-      setKpiText_('kpiDebit', moneyNoZero(totalDebit));
-      setKpiText_('kpiKredit', moneyNoZero(totalKredit));
-      setKpiText_('kpiSelisih', moneyNoZero(selisih));
-      document.getElementById('kpiSelisih').className = 'k-val ' + (selisih < 0 ? 'keluar' : 'masuk');
-      setKpiText_('kpiPending', String(pendingEdits.filter(e => String(e.status || 'PENDING').toUpperCase() === 'PENDING').length));
+      document.getElementById('kpiDebit').textContent = moneyNoZero(totalDebit);
+      document.getElementById('kpiKredit').textContent = moneyNoZero(totalKredit);
+      const selBadge = document.getElementById('selisihBadge');
+      selBadge.textContent = `Selisih (D - K): ${moneyNoZero(selisih)}`;
+      selBadge.className = 'badge-pill ' + (selisih < 0 ? 'badge-cancel' : 'badge-online');
 
       const tbody = document.getElementById('penyesuaianBody');
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:18px;color:#526882;">Tidak ada data penyesuaian yang cocok.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="15" class="loading">Tidak ada data penyesuaian yang cocok.</td></tr>';
         setStatus('0 jurnal penyesuaian ditampilkan.');
         return;
       }
 
-      let running = 0;
-      const saldoMap = new Map();
-      filtered.slice().reverse().forEach(r => {
-        running += (r.tipe === 'DEBIT' ? r.nominal : -r.nominal);
-        saldoMap.set(r, running);
-      });
+      let running = 0; const saldoMap = new Map();
+      filtered.slice().reverse().forEach(r => { running += (r.tipe === 'DEBIT' ? r.nominal : -r.nominal); saldoMap.set(r, running); });
 
       const displayRows = filtered.slice(0, 200);
       tbody.innerHTML = displayRows.map(r => {
@@ -1036,18 +1283,34 @@
     function applyRows_(raw, sheetLabel, sourceTag) {
       const normalized = (Array.isArray(raw) ? raw : []).map(normalizeRow_);
       allRows = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? normalized.filter(r => normPic_(r.pic) === normPic_(lockedStaffPic_)) : normalized;
-      mergeKatMasterFromRows_(); rebuildDropdowns_(); renderTable_();
+      mergeKatMasterFromRows_(); rebuildDropdowns_(); renderTable_(); renderAnalytics_();
       document.getElementById('metaSub').textContent = `Sinkronisasi ${sheetLabel} • ${allRows.length} baris • ${sourceTag} ${new Date().toLocaleTimeString('id-ID')}`;
     }
 
-    async function loadPenyesuaian() {
+    async function loadMutasiForAnalytics_(token) {
+      try {
+        const res = await apiCall_('getMutasiData', { sheet: 'Data Mutasi' }, token);
+        const rows = Array.isArray(res) ? res : (res?.rows || res?.data || res?.items || []);
+        if (Array.isArray(rows) && rows.length) {
+          mutasiRows = rows;
+          try { localStorage.setItem(MUTASI_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
+          return;
+        }
+      } catch (_) {}
+      try {
+        const cached = JSON.parse(localStorage.getItem(MUTASI_CACHE_KEY) || 'null');
+        if (cached && Array.isArray(cached.rows)) mutasiRows = cached.rows;
+      } catch (_) {}
+    }
+
+    async function loadAll() {
       syncNetBadge(); buildNav();
       const token = getToken_();
+      document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
       await loadPendingEdits_();
-      const picParam = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : '';
-      document.getElementById('metaSub').textContent = `Sinkronisasi ${sheetMeta.sheetName} • Memuat...`;
-      setStatus('Memuat data penyesuaian...');
+      await loadMutasiForAnalytics_(token);
 
+      const picParam = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : '';
       let lastErr = null;
       for (const sheetName of SHEET_CANDIDATES) {
         try {
@@ -1058,6 +1321,7 @@
             sheetMeta.sheetName = res?.sheetName || sheetName;
             try { localStorage.setItem(cacheKey_(sheetName), JSON.stringify({ ts: Date.now(), rows: raw })); } catch (_) {}
             applyRows_(raw, sheetMeta.sheetName, 'Live');
+            document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
             return;
           }
         } catch (e) { lastErr = e; }
@@ -1065,44 +1329,37 @@
       for (const sheetName of SHEET_CANDIDATES) {
         try {
           const cached = JSON.parse(localStorage.getItem(cacheKey_(sheetName)) || 'null');
-          if (cached && Array.isArray(cached.rows)) { applyRows_(cached.rows, sheetName, 'Cache'); showBanner('Menampilkan cache offline. ' + (lastErr?.message || '')); return; }
+          if (cached && Array.isArray(cached.rows)) {
+            applyRows_(cached.rows, sheetName, 'Cache');
+            showBanner('Menampilkan cache offline. ' + (lastErr?.message || ''));
+            document.getElementById('lastSyncLabel').textContent = 'Cache offline';
+            return;
+          }
         } catch (_) {}
       }
       applyRows_([], sheetMeta.sheetName, 'Kosong');
       setStatus(lastErr?.message || 'Belum ada data penyesuaian dari server.', true);
+      document.getElementById('lastSyncLabel').textContent = 'Belum tersinkron';
     }
 
     async function handleSave(e) {
       e.preventDefault(); hideBanner();
-      const token = getToken_();
-      const tanggal = document.getElementById('inpTanggal').value;
-      const periode = document.getElementById('inpPeriode').value || tanggal.slice(0, 7);
+      const token = getToken_(), tanggal = document.getElementById('inpTanggal').value;
+      const periode = document.getElementById('inpPeriode').value || tanggal.slice(0,7);
       const tipe = document.getElementById('inpJenis').value;
       const nominal = parseDecimalInput(document.getElementById('inpNominal').value);
       if (nominal <= 0) { showBanner('Nominal harus lebih dari 0.'); return; }
       const katObj = katMaster[Number(document.getElementById('selKategori').value)] || { kategori: 'Beban Penyusutan', posKategori: 'Beban Operasional', posRemark: '' };
       const pic = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('inpPic').value.trim() || 'Internal');
-      const btn = document.getElementById('btnSave');
-      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      const btn = document.getElementById('btnSave'); btn.disabled = true; btn.textContent = 'Menyimpan...';
       try {
-        const res = await apiCall_('savePenyesuaianData', {
-          tanggal, periode, tipe, nominal,
-          debit: tipe === 'DEBIT' ? nominal : 0,
-          kredit: tipe === 'KREDIT' ? nominal : 0,
-          category: katObj.kategori, posKategori: katObj.posKategori, posRemark: katObj.posRemark,
-          pic, refNo: document.getElementById('inpRef').value.trim() || '-',
-          noWa: document.getElementById('inpNoWa').value.trim() || '-',
-          note: document.getElementById('inpKeterangan').value.trim()
-        }, token);
+        const res = await apiCall_('savePenyesuaianData', { tanggal, periode, tipe, nominal, debit: tipe === 'DEBIT' ? nominal : 0, kredit: tipe === 'KREDIT' ? nominal : 0, category: katObj.kategori, posKategori: katObj.posKategori, posRemark: katObj.posRemark, pic, refNo: document.getElementById('inpRef').value.trim() || '-', noWa: document.getElementById('inpNoWa').value.trim() || '-', note: document.getElementById('inpKeterangan').value.trim() }, token);
         if (res && res.ok === false) throw new Error(res.message || 'Gagal menyimpan penyesuaian.');
-        clearCache_();
-        showToast(res?.message || 'Jurnal penyesuaian tersimpan.');
+        clearCache_(); showToast(res?.message || 'Jurnal penyesuaian tersimpan.');
         ['inpNominal','inpRef','inpNoWa','inpKeterangan'].forEach(id => document.getElementById(id).value = '');
-        applyStaffPicLock_(currentRoleKey_, readCachedUser_());
-        await loadPenyesuaian();
+        applyStaffPicLock_(currentRoleKey_, readCachedUser_()); await loadAll();
       } catch (err) {
-        const msg = 'Error simpan penyesuaian: ' + (err?.message || String(err));
-        showBanner(msg); setStatus(msg, true);
+        const msg = 'Error simpan penyesuaian: ' + (err?.message || String(err)); showBanner(msg); setStatus(msg, true);
       } finally { btn.disabled = false; btn.textContent = 'Simpan Penyesuaian'; }
     }
 
@@ -1117,9 +1374,7 @@
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById('inpTanggal').value = today;
       document.getElementById('inpPeriode').value = today.slice(0, 7);
-      initLogos(); loadKatMaster_(); rebuildDropdowns_(); buildNav(); syncNetBadge(); fitKpiFonts_();
-      window.addEventListener('resize', () => requestAnimationFrame(fitKpiFonts_));
-      if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(fitKpiFonts_)); document.querySelectorAll('.kpi-grid, .kpi').forEach(n => ro.observe(n)); }
+      initLogos(); loadKatMaster_(); rebuildDropdowns_(); buildNav(); syncNetBadge();
 
       ['inpNominal', 'editNominal'].forEach(id => {
         const el = document.getElementById(id);
@@ -1147,11 +1402,10 @@
       document.getElementById('btnDismissWaBar').addEventListener('click', () => { lastWaDecision_ = null; showWaDecisionLink_(null); });
       document.getElementById('penyesuaianForm').addEventListener('reset', () => setTimeout(() => {
         const d = new Date().toISOString().slice(0, 10);
-        document.getElementById('inpTanggal').value = d;
-        document.getElementById('inpPeriode').value = d.slice(0, 7);
+        document.getElementById('inpTanggal').value = d; document.getElementById('inpPeriode').value = d.slice(0, 7);
         applyStaffPicLock_(currentRoleKey_, readCachedUser_());
       }, 0));
-      document.getElementById('btnRefresh').addEventListener('click', () => { clearCache_(); loadPenyesuaian(); });
+      document.getElementById('btnRefresh').addEventListener('click', () => { clearCache_(); loadAll(); });
       document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
       document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
       document.getElementById('penyesuaianForm').addEventListener('submit', handleSave);
@@ -1161,13 +1415,13 @@
         document.getElementById(id).addEventListener('change', renderTable_);
       });
 
-      loadPenyesuaian();
+      loadAll();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
       }
     });
 
-    window.addEventListener('online', () => { syncNetBadge(); loadPenyesuaian(); });
+    window.addEventListener('online', () => { syncNetBadge(); loadAll(); });
     window.addEventListener('offline', syncNetBadge);
   </script>
 </body>
