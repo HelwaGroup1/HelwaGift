@@ -2,9 +2,7 @@
 <html lang="id">
 <head>
   <base target="_top">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b4fa2">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Selamat Datang — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
   <?!= include('Styles'); ?>
   <style>
@@ -13,28 +11,13 @@
       --helwa-blue-dark: #062f63;
       --helwa-blue-mid: #1463bd;
       --helwa-gold: #f2c400;
-      --helwa-gold-hover: #ffd21a;
-      --helwa-bg: #f7faff;
-      --helwa-surface: #ffffff;
-      --helwa-surface-info: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
       --helwa-border: #d3e1f1;
       --helwa-text: #1c2430;
       --helwa-muted: #526882;
       --app-vh: 100dvh;
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --helwa-bg: #0b1320;
-        --helwa-surface: #121d30;
-        --helwa-surface-info: linear-gradient(180deg, #132036 0%, #0f192b 100%);
-        --helwa-border: #233754;
-        --helwa-text: #e6eef8;
-        --helwa-muted: #9cb2cc;
-      }
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
     html, body {
       width: 100%;
@@ -52,16 +35,11 @@
       background:
         radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
         radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
-        var(--helwa-bg);
+        #f7faff;
       color: var(--helwa-text);
       padding: clamp(10px, 1.6vw, 20px);
       display: flex;
       flex-direction: column;
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--helwa-gold);
-      outline-offset: 2px;
     }
 
     .page-wrap {
@@ -76,8 +54,8 @@
 
     .portal-hero {
       position: relative;
-      overflow: hidden;
-      height: auto;
+      overflow: visible !important;
+      height: auto !important;
       min-height: fit-content;
       width: 100%;
       background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
@@ -119,10 +97,10 @@
 
     .portal-logo-wrap .oi-logo-lockup,
     .portal-logo-wrap .oi-logo-lockup * {
-      border: none;
-      box-shadow: none;
-      outline: none;
-      background: transparent;
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important;
     }
 
     .portal-logo-wrap .oi-logo-img-full,
@@ -140,6 +118,8 @@
       position: relative;
       z-index: 1;
       min-width: 0;
+      height: auto !important;
+      overflow: visible !important;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -167,27 +147,13 @@
       color: #ffffff;
     }
 
-    .portal-session-pill {
-      display: none;
-      align-items: center;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(242, 196, 0, 0.18);
-      border: 1px solid rgba(242, 196, 0, 0.45);
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #fff3b8;
-    }
-
-    .portal-session-pill.is-active {
-      display: inline-flex;
-    }
-
     .portal-title {
-      margin: 0;
-      padding: 0;
-      font-size: clamp(22px, 2.5vw, 34px);
-      line-height: 1.2;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: clamp(22px, 2.5vw, 34px) !important;
+      line-height: 1.2 !important;
+      max-height: none !important;
+      overflow: visible !important;
       letter-spacing: -0.02em;
       font-weight: 800;
       color: #ffffff;
@@ -195,9 +161,11 @@
     }
 
     .portal-desc {
-      margin: 0;
+      margin: 0 !important;
       font-size: clamp(13px, 1.15vw, 14.5px);
       line-height: 1.5;
+      max-height: none !important;
+      overflow: visible !important;
       color: rgba(255, 255, 255, 0.92);
       max-width: 85ch;
     }
@@ -212,61 +180,49 @@
       flex-shrink: 0;
     }
 
-    .portal-btn {
+    .portal-nav a.primary {
       text-decoration: none;
       font-size: 13px;
       font-weight: 800;
-      padding: 11px 20px;
+      padding: 11px 22px;
       border-radius: 11px;
-      border: 1px solid transparent;
-      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .portal-btn.primary {
       background: var(--helwa-gold);
       color: var(--helwa-blue-dark);
-      border-color: var(--helwa-gold);
+      border: 1px solid var(--helwa-gold);
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
     }
 
-    .portal-btn.primary:hover {
-      background: var(--helwa-gold-hover);
-      border-color: var(--helwa-gold-hover);
-      transform: translateY(-1px);
-    }
-
-    .portal-btn.ghost {
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    .portal-btn.ghost:hover {
-      background: rgba(255, 255, 255, 0.2);
+    .portal-nav a.primary:hover {
+      background: #ffd21a;
+      border-color: #ffd21a;
       transform: translateY(-1px);
     }
 
     .portal-cards {
       width: 100%;
-      display: grid;
+      display: grid !important;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
+      opacity: 1 !important;
+      visibility: visible !important;
     }
 
     .portal-card {
-      background: var(--helwa-surface);
+      background: #ffffff;
       border: 1px solid var(--helwa-border);
       border-radius: 16px;
       padding: 18px 20px;
       box-shadow: 0 8px 24px rgba(6, 47, 99, 0.06);
       text-decoration: none;
       color: var(--helwa-text);
-      display: flex;
+      display: flex !important;
       flex-direction: column;
       justify-content: center;
       gap: 6px;
+      opacity: 1 !important;
+      visibility: visible !important;
       cursor: pointer;
       text-align: left;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
@@ -279,7 +235,7 @@
     }
 
     .portal-card--info {
-      background: var(--helwa-surface-info);
+      background: linear-gradient(180deg, #ffffff 0%, #f4f8ff 100%);
       border-style: dashed;
     }
 
@@ -289,44 +245,10 @@
       color: var(--helwa-blue-dark);
     }
 
-    @media (prefers-color-scheme: dark) {
-      .portal-card-title { color: #7bb4ff; }
-    }
-
     .portal-card-desc {
       font-size: 12.5px;
       color: var(--helwa-muted);
       line-height: 1.5;
-    }
-
-    .portal-footer {
-      margin-top: auto;
-      padding: 4px 2px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--helwa-muted);
-    }
-
-    .portal-status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .portal-status-dot::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #16a34a;
-    }
-
-    .portal-status-dot.is-offline::before {
-      background: #dc2626;
     }
 
     @media (max-width: 900px) {
@@ -340,10 +262,6 @@
         width: 100%;
       }
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      .portal-btn, .portal-card { transition: none; }
-    }
   </style>
 </head>
 <body>
@@ -354,8 +272,8 @@
       ? String(appUrl).trim()
       : DEFAULT_EXEC_URL;
     var execSep = safeAppUrl.indexOf("?") === -1 ? "?" : "&";
-    var safeUserLabel = (typeof currentUserLabel !== "undefined" && currentUserLabel) ? String(currentUserLabel).trim() : "";
-    var isLoggedIn = (typeof hasSession !== "undefined") ? Boolean(hasSession) : Boolean(safeUserLabel);
+    var safeToken = (typeof sessionToken !== "undefined" && sessionToken) ? String(sessionToken).trim() : "";
+    var tokSuffix = safeToken ? "&token=" + encodeURIComponent(safeToken) : "";
   ?>
 
   <div class="page-wrap" id="pageWrap">
@@ -367,9 +285,6 @@
       <div class="portal-hero-copy">
         <div class="portal-meta-row">
           <div class="portal-badge">PORTAL INTERNAL</div>
-          <span class="portal-session-pill <?= isLoggedIn ? 'is-active' : '' ?>" id="sessionPill">
-            <?= isLoggedIn ? ('Aktif: ' + safeUserLabel) : '' ?>
-          </span>
         </div>
         <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
         <p class="portal-desc">
@@ -378,75 +293,58 @@
       </div>
 
       <nav class="portal-nav" id="portalNav" aria-label="Navigasi Akun">
-        <a class="portal-btn primary" id="btnLoginLink"
+        <a class="primary" id="btnLoginLink"
            href="<?= safeAppUrl + execSep + 'page=login' ?>"
-           target="_top"><?= isLoggedIn ? 'Ganti Akun' : 'Login' ?></a>
-        <button type="button" class="portal-btn ghost" id="btnRefreshCards">Sinkronkan Menu</button>
+           target="_top">Login</a>
       </nav>
     </header>
 
-    <main>
-      <section class="portal-cards" id="portalCards" aria-label="Akses Cepat Menu">
-        <a class="portal-card" data-card-id="dashboard" data-page="dashboard"
-           href="<?= safeAppUrl + execSep + 'page=dashboard' ?>" target="_top">
-          <div class="portal-card-title">Dashboard</div>
-          <div class="portal-card-desc">Ringkasan kas masuk, keluar, saldo, dan aktivitas terbaru.</div>
-        </a>
-        <a class="portal-card" data-card-id="mutasi" data-page="mutasihelwamart"
-           href="<?= safeAppUrl + execSep + 'page=mutasihelwamart' ?>" target="_top">
-          <div class="portal-card-title">Mutasi</div>
-          <div class="portal-card-desc">Input mutasi baru, filter data, serta ajukan edit atau hapus.</div>
-        </a>
-        <a class="portal-card" data-card-id="aruskas" data-page="aruskas"
-           href="<?= safeAppUrl + execSep + 'page=aruskas' ?>" target="_top">
-          <div class="portal-card-title">Arus Kas</div>
-          <div class="portal-card-desc">Laporan arus kas masuk &amp; keluar per periode dan PIC.</div>
-        </a>
-        <a class="portal-card" data-card-id="labarugi" data-page="labarugi"
-           href="<?= safeAppUrl + execSep + 'page=labarugi' ?>" target="_top">
-          <div class="portal-card-title">Laba Rugi</div>
-          <div class="portal-card-desc">Rekap pendapatan, HPP, beban operasional, dan laba bersih.</div>
-        </a>
-        <a class="portal-card" data-card-id="neraca" data-page="neraca"
-           href="<?= safeAppUrl + execSep + 'page=neraca' ?>" target="_top">
-          <div class="portal-card-title">Neraca</div>
-          <div class="portal-card-desc">Posisi aset, liabilitas, dan ekuitas perusahaan.</div>
-        </a>
-        <a class="portal-card" data-card-id="useradd" data-page="useradd"
-           href="<?= safeAppUrl + execSep + 'page=useradd' ?>" target="_top">
-          <div class="portal-card-title">UserAdd</div>
-          <div class="portal-card-desc">Kelola akun pengguna, role, dan persetujuan akses.</div>
-        </a>
-        <a class="portal-card portal-card--info" data-card-id="summary" data-page="summary"
-           href="<?= safeAppUrl + execSep + 'page=summary' ?>" target="_top">
-          <div class="portal-card-title">Summary</div>
-          <div class="portal-card-desc">Ringkasan arsitektur aplikasi, modul utama, database sheet, dan hak akses.</div>
-        </a>
-        <a class="portal-card portal-card--info" data-card-id="carapenggunaan" data-page="carapenggunaan"
-           href="<?= safeAppUrl + execSep + 'page=carapenggunaan' ?>" target="_top">
-          <div class="portal-card-title">Cara Penggunaan</div>
-          <div class="portal-card-desc">Panduan langkah demi langkah login, input/edit mutasi, cek laporan, dan manajemen user.</div>
-        </a>
-      </section>
-    </main>
-
-    <footer class="portal-footer">
-      <span class="portal-status-dot" id="netStatus">Online</span>
-      <span id="cacheMeta">Menu siap digunakan</span>
-    </footer>
+    <section class="portal-cards" id="portalCards" aria-label="Akses Cepat Menu">
+      <a class="portal-card" data-card-id="dashboard" data-page="dashboard"
+         href="<?= safeAppUrl + execSep + 'page=dashboard' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Dashboard</div>
+        <div class="portal-card-desc">Ringkasan kas masuk, keluar, saldo, dan aktivitas terbaru.</div>
+      </a>
+      <a class="portal-card" data-card-id="mutasi" data-page="mutasihelwamart"
+         href="<?= safeAppUrl + execSep + 'page=mutasihelwamart' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Mutasi</div>
+        <div class="portal-card-desc">Input mutasi baru, filter data, serta ajukan edit atau hapus.</div>
+      </a>
+      <a class="portal-card" data-card-id="aruskas" data-page="aruskas"
+         href="<?= safeAppUrl + execSep + 'page=aruskas' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Arus Kas</div>
+        <div class="portal-card-desc">Laporan arus kas masuk &amp; keluar per periode dan PIC.</div>
+      </a>
+      <a class="portal-card" data-card-id="labarugi" data-page="labarugi"
+         href="<?= safeAppUrl + execSep + 'page=labarugi' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Laba Rugi</div>
+        <div class="portal-card-desc">Rekap pendapatan, HPP, beban operasional, dan laba bersih.</div>
+      </a>
+      <a class="portal-card" data-card-id="neraca" data-page="neraca"
+         href="<?= safeAppUrl + execSep + 'page=neraca' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Neraca</div>
+        <div class="portal-card-desc">Posisi aset, liabilitas, dan ekuitas perusahaan.</div>
+      </a>
+      <a class="portal-card" data-card-id="useradd" data-page="useradd"
+         href="<?= safeAppUrl + execSep + 'page=useradd' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">UserAdd</div>
+        <div class="portal-card-desc">Kelola akun pengguna, role, dan persetujuan akses.</div>
+      </a>
+      <a class="portal-card portal-card--info" data-card-id="summary" data-page="summary"
+         href="<?= safeAppUrl + execSep + 'page=summary' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Summary</div>
+        <div class="portal-card-desc">Ringkasan arsitektur aplikasi, modul utama, database sheet, dan hak akses.</div>
+      </a>
+      <a class="portal-card portal-card--info" data-card-id="carapenggunaan" data-page="carapenggunaan"
+         href="<?= safeAppUrl + execSep + 'page=carapenggunaan' + tokSuffix ?>" target="_top">
+        <div class="portal-card-title">Cara Penggunaan</div>
+        <div class="portal-card-desc">Panduan langkah demi langkah login, input/edit mutasi, cek laporan, dan manajemen user.</div>
+      </a>
+    </section>
   </div>
 
   <script>
     (function () {
-      const CACHE_KEY = "HELWA_SUMMARY_CARDS_V2";
-      const CACHE_TTL_MS = 1000 * 60 * 30;
-      const BASE = <?= JSON.stringify(safeAppUrl) ?>;
-      const SEP = BASE.indexOf("?") === -1 ? "?" : "&";
-      const ALLOWED_PAGES = new Set([
-        "login", "dashboard", "mutasihelwamart", "aruskas",
-        "labarugi", "neraca", "useradd", "summary", "carapenggunaan"
-      ]);
-
       function getViewportHeight() {
         const vvHeight = window.visualViewport && window.visualViewport.height ? window.visualViewport.height : 0;
         const winHeight = window.innerHeight || document.documentElement.clientHeight || 0;
@@ -454,34 +352,42 @@
       }
 
       function syncFullViewport() {
-        const wrap = document.getElementById("pageWrap");
+        const wrap = document.getElementById('pageWrap');
         const bodyStyle = window.getComputedStyle(document.body);
         const padY = (parseFloat(bodyStyle.paddingTop) || 0) + (parseFloat(bodyStyle.paddingBottom) || 0);
         const vh = getViewportHeight();
         if (wrap && vh > 0) {
-          document.documentElement.style.setProperty("--app-vh", `${vh}px`);
+          document.documentElement.style.setProperty('--app-vh', `${vh}px`);
           wrap.style.minHeight = `${Math.max(0, vh - padY)}px`;
         }
       }
 
-      function syncNetworkStatus() {
-        const el = document.getElementById("netStatus");
-        if (!el) return;
-        const online = navigator.onLine !== false;
-        el.textContent = online ? "Online" : "Offline (Cache)";
-        el.classList.toggle("is-offline", !online);
+      document.addEventListener('DOMContentLoaded', () => {
+        syncFullViewport();
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(syncFullViewport);
+          ro.observe(document.documentElement);
+        }
+      });
+
+      window.addEventListener('resize', syncFullViewport, { passive: true });
+      window.addEventListener('orientationchange', syncFullViewport, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncFullViewport, { passive: true });
       }
+    })();
+  </script>
+
+  <script>
+    (function () {
+      const KEY = "HELWA_SUMMARY_CARDS_V1";
+      const TOK = <?= JSON.stringify(safeToken) ?> || (new URLSearchParams(location.search).get("token") || "").trim();
 
       function norm(s) {
         return String(s || "")
           .toLowerCase()
           .replace(/\.html?$/i, "")
           .replace(/[^a-z0-9]/g, "");
-      }
-
-      function sanitizePage(page) {
-        const clean = String(page || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-        return ALLOWED_PAGES.has(clean) ? clean : "";
       }
 
       function extractCards(res) {
@@ -492,11 +398,20 @@
         return [];
       }
 
+      function syncLinksWithToken() {
+        if (!TOK) return;
+        document.querySelectorAll("#portalCards a.portal-card[href]").forEach(function (a) {
+          const href = a.getAttribute("href") || "";
+          if (!href || /[?&]token=/.test(href)) return;
+          a.setAttribute("href", href + (href.indexOf("?") === -1 ? "?" : "&") + "token=" + encodeURIComponent(TOK));
+        });
+      }
+
       function findCardEl(card) {
         const id = norm(card && card.id);
         const page = norm(card && card.page);
         if (id) {
-          const byId = document.querySelector(`#portalCards [data-card-id="${CSS.escape(id)}"]`);
+          const byId = document.querySelector('#portalCards [data-card-id="' + CSS.escape(id) + '"]');
           if (byId) return byId;
         }
         const keys = [id, page].filter(Boolean);
@@ -528,103 +443,33 @@
           if (titleEl && nextTitle) titleEl.textContent = nextTitle;
           if (descEl && nextDesc) descEl.textContent = nextDesc;
 
-          const safePage = sanitizePage(card.page);
-          if (safePage) {
-            el.setAttribute("data-page", safePage);
-            el.setAttribute("href", `${BASE}${SEP}page=${encodeURIComponent(safePage)}`);
-          }
+          // Link card dipertahankan apa adanya (tidak ditimpa dari card.page)
         });
       }
 
-      function readCache() {
-        try {
-          const raw = localStorage.getItem(CACHE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.cards)) return null;
-          if (Date.now() - (parsed.ts || 0) > CACHE_TTL_MS) return null;
-          return parsed;
-        } catch (_) {
-          return null;
-        }
-      }
+      function init() {
+        syncLinksWithToken();
 
-      function writeCache(cards) {
         try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), cards: cards }));
+          const cached = localStorage.getItem(KEY);
+          if (cached) applyCards(extractCards(JSON.parse(cached)));
         } catch (_) {}
-      }
 
-      function setCacheMeta(text) {
-        const el = document.getElementById("cacheMeta");
-        if (el) el.textContent = text;
-      }
-
-      function fetchSummaryCards(force) {
         const runner = window.google && google.script && google.script.run;
         if (!runner || typeof runner.getSummaryCards !== "function") return;
-
-        const btn = document.getElementById("btnRefreshCards");
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "Menyinkronkan...";
-        }
 
         runner
           .withSuccessHandler(function (res) {
             const cards = extractCards(res);
-            if (cards.length) {
-              writeCache(cards);
-              applyCards(cards);
-              const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-              setCacheMeta(`Tersinkronisasi pukul ${jam}`);
-            }
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = "Sinkronkan Menu";
-            }
+            if (!cards.length) return;
+            try { localStorage.setItem(KEY, JSON.stringify(cards)); } catch (_) {}
+            applyCards(cards);
+            syncLinksWithToken();
           })
           .withFailureHandler(function () {
-            if (force) setCacheMeta("Gagal sinkronisasi, memakai cache lokal");
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = "Sinkronkan Menu";
-            }
+            // Biarkan teks bawaan/cache tetap tampil jika gagal
           })
           .getSummaryCards();
-      }
-
-      function init() {
-        syncFullViewport();
-        syncNetworkStatus();
-
-        const cached = readCache();
-        if (cached) {
-          applyCards(cached.cards);
-          setCacheMeta("Memuat dari cache lokal");
-        }
-
-        fetchSummaryCards(false);
-
-        const btnRefresh = document.getElementById("btnRefreshCards");
-        if (btnRefresh) {
-          btnRefresh.addEventListener("click", function () {
-            fetchSummaryCards(true);
-          });
-        }
-
-        if (typeof ResizeObserver !== "undefined") {
-          const ro = new ResizeObserver(syncFullViewport);
-          ro.observe(document.documentElement);
-        }
-      }
-
-      window.addEventListener("resize", syncFullViewport, { passive: true });
-      window.addEventListener("orientationchange", syncFullViewport, { passive: true });
-      window.addEventListener("online", syncNetworkStatus);
-      window.addEventListener("offline", syncNetworkStatus);
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", syncFullViewport, { passive: true });
       }
 
       if (document.readyState === "loading") {
