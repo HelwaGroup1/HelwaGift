@@ -393,7 +393,7 @@
       <div class="container">
         <div class="banner" id="banner"></div>
 
-        <div class="card">
+        <div class="card" id="reportHeaderCard">
           <div class="print-header">
             <div>
               <strong id="printBrand">HELWA GROUP — LAPORAN LABA RUGI</strong>
@@ -444,7 +444,7 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="reportTableCard">
           <table>
             <thead>
               <tr>
@@ -478,6 +478,14 @@
     const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
     let retryCount_ = 0;
     const MAX_RETRY_ = 3;
+    let activeRoleKey_ = '';
+
+    const MENU_CATALOG_ = [
+      { id: 'dashboard', label: 'Dashboard', href: 'index.html', pageKey: 'dashboard', roles: ['admin', 'spv', 'cashier', 'staff'] },
+      { id: 'mutasi', label: 'Mutasi', href: 'mutasipwa.html', pageKey: 'mutasi', roles: ['admin', 'spv', 'cashier', 'staff'] },
+      { id: 'labarugi', label: 'Laba Rugi', href: 'labarugipwa.html', pageKey: 'labarugi', roles: ['admin'] },
+      { id: 'useradd', label: 'Kelola User', href: 'useraddpwa.html', pageKey: 'useradd', roles: ['admin'] }
+    ];
 
     function getRunner_() {
       return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
@@ -509,10 +517,43 @@
         return window.HelwaNav.normalizeRole(role);
       }
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-      if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
-      if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
+      if (r === 'admin' || r === 'administrator' || r === 'owner' || r === 'superadmin') return 'admin';
+      if (r === 'spv' || r === 'supervisor' || r === 'picfinance' || r === 'finance') return 'spv';
       if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
       return 'staff';
+    }
+
+    function getRoleLabel_(roleKey, rawRole) {
+      const labels = {
+        admin: 'Admin',
+        spv: 'SPV Finance',
+        cashier: 'Kasir',
+        staff: 'Staff'
+      };
+      if (rawRole && String(rawRole).trim() && !String(rawRole).includes('<?=')) {
+        const clean = String(rawRole).trim();
+        if (normalizeRoleKey(clean) === roleKey) return labels[roleKey] || clean;
+        return clean;
+      }
+      return labels[roleKey] || 'Staff';
+    }
+
+    function updateRoleBadge_(roleKey, rawRole) {
+      const el = document.getElementById('roleBadge');
+      if (!el) return;
+      el.textContent = 'Role: ' + getRoleLabel_(roleKey, rawRole);
+      el.dataset.role = roleKey;
+    }
+
+    function readAllowedPages_() {
+      if (Array.isArray(SERVER_ALLOWED) && SERVER_ALLOWED.length) return SERVER_ALLOWED;
+      try {
+        const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
     }
 
     function getToken_() {
@@ -540,8 +581,35 @@
       } catch (e) { return ''; }
     }
 
-    function renderHelwaMenu_(roleKey) {
+    function buildFallbackMenu_(roleKey) {
+      const nav = document.querySelector('[data-helwa-nav]');
+      if (!nav) return;
+      const allowed = readAllowedPages_();
+      const token = getToken_();
+      const isGas = Boolean(APP_URL && getRunner_());
+
+      const items = MENU_CATALOG_.filter(item => {
+        if (allowed.length) return allowed.includes(item.pageKey) || allowed.includes(item.id);
+        return item.roles.includes(roleKey);
+      });
+
+      nav.innerHTML = items.map(item => {
+        let href = item.href;
+        if (isGas) {
+          const sep = APP_URL.includes('?') ? '&' : '?';
+          href = `${APP_URL}${sep}page=${encodeURIComponent(item.pageKey)}${token ? '&token=' + encodeURIComponent(token) : ''}`;
+        }
+        const activeClass = item.id === 'labarugi' ? ' active' : '';
+        return `<a class="menu-item${activeClass}" href="${esc(href)}">${esc(item.label)}</a>`;
+      }).join('');
+    }
+
+    function renderHelwaMenu_(roleKey, rawRole) {
       const rk = normalizeRoleKey(roleKey || SERVER_ROLE || 'admin');
+      activeRoleKey_ = rk;
+      updateRoleBadge_(rk, rawRole);
+
+      let handledByNav = false;
       if (window.HelwaNav && typeof window.HelwaNav.renderMenu === 'function') {
         const preferGas = typeof window.HelwaNav.isGasContext === 'function' ? window.HelwaNav.isGasContext() : false;
         window.HelwaNav.renderMenu({
@@ -550,9 +618,32 @@
           appUrl: APP_URL,
           preferGas
         });
+        const nav = document.querySelector('[data-helwa-nav]');
+        handledByNav = Boolean(nav && nav.children.length > 0);
       }
+      if (!handledByNav) buildFallbackMenu_(rk);
+
       const pb = document.getElementById('printBrand');
       if (pb) pb.textContent = String(STORE_NAME || 'Helwa Group').toUpperCase() + ' — LAPORAN LABA RUGI';
+    }
+
+    function setAccessDeniedState_(denied) {
+      const headerCard = document.getElementById('reportHeaderCard');
+      const tableCard = document.getElementById('reportTableCard');
+      const btnLoad = document.getElementById('btnLoad');
+      const btnPrint = document.getElementById('btnPrint');
+      if (headerCard) headerCard.style.display = denied ? 'none' : '';
+      if (tableCard) tableCard.style.display = denied ? 'none' : '';
+      if (btnLoad) btnLoad.disabled = denied;
+      if (btnPrint) btnPrint.disabled = denied;
+    }
+
+    function isPageAllowed_(roleKey) {
+      const allowed = readAllowedPages_();
+      if (allowed.length) {
+        return allowed.includes('labarugi') || allowed.includes('labarugipwa');
+      }
+      return roleKey === 'admin';
     }
 
     function initDefaultDates_() {
@@ -578,25 +669,44 @@
     function syncSession_(cb) {
       const token = getToken_();
       const runner = getRunner_();
+      let cachedRole = '';
+      try {
+        const rawUser = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+        if (rawUser) {
+          const u = JSON.parse(rawUser);
+          cachedRole = u && (u.roleKey || u.role) ? (u.roleKey || u.role) : '';
+        }
+        if (!cachedRole) {
+          cachedRole = sessionStorage.getItem('helwa_role') || localStorage.getItem('helwa_role') || '';
+        }
+      } catch (e) {}
+
       const fallbackRole = normalizeRoleKey(
         (window.HelwaNav && typeof window.HelwaNav.getRole === 'function' ? window.HelwaNav.getRole(SERVER_ROLE) : '') ||
+        cachedRole ||
         SERVER_ROLE ||
         (Array.isArray(SERVER_ALLOWED) && SERVER_ALLOWED.includes('useradd') ? 'admin' : 'staff')
       );
-      renderHelwaMenu_(fallbackRole);
+      renderHelwaMenu_(fallbackRole, cachedRole || SERVER_ROLE);
 
       if (!token || !runner || typeof runner.getSessionInfo !== 'function') return cb(fallbackRole);
 
       runner
         .withSuccessHandler(res => {
           if (res && res.ok && res.user) {
-            const rk = normalizeRoleKey(res.user.roleKey || res.user.role);
+            const rawRole = res.user.roleKey || res.user.role;
+            const rk = normalizeRoleKey(rawRole);
             try {
               sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
               localStorage.setItem('helwa_user', JSON.stringify(res.user));
               sessionStorage.setItem('helwa_role', rk);
+              localStorage.setItem('helwa_role', rk);
+              if (Array.isArray(res.allowedPages)) {
+                sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+                localStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+              }
             } catch (e) {}
-            renderHelwaMenu_(rk);
+            renderHelwaMenu_(rk, rawRole);
             return cb(rk);
           }
           cb(fallbackRole);
@@ -859,6 +969,7 @@
     }
 
     function loadLabaRugi() {
+      if (!isPageAllowed_(activeRoleKey_)) return;
       hideBanner();
       const runner = getRunner_();
       const btn = document.getElementById('btnLoad');
@@ -949,7 +1060,7 @@
       });
 
       syncSession_(roleKey => {
-        const allowed = (window.HelwaNav && typeof window.HelwaNav.enforcePageAccess === 'function')
+        const navAllowed = (window.HelwaNav && typeof window.HelwaNav.enforcePageAccess === 'function')
           ? window.HelwaNav.enforcePageAccess('labarugi', {
               activeId: 'labarugi',
               serverRole: roleKey,
@@ -957,12 +1068,15 @@
               preferGas: typeof window.HelwaNav.isGasContext === 'function' ? window.HelwaNav.isGasContext() : false,
               onDenied: () => showBanner('Laporan Laba Rugi khusus untuk role Admin. Mengalihkan...')
             })
-          : roleKey === 'admin';
+          : true;
 
+        const allowed = Boolean(navAllowed) && isPageAllowed_(roleKey);
         if (!allowed) {
-          showBanner('Laporan Laba Rugi khusus untuk role Admin. Mengalihkan ke Dashboard...');
+          setAccessDeniedState_(true);
+          showBanner('Laporan Laba Rugi khusus untuk role Admin.');
           return;
         }
+        setAccessDeniedState_(false);
         loadLabaRugi();
       });
     });
