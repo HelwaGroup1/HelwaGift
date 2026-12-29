@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   './neracapwa.html',
   './useraddpwa.html',
   './brandlogo.html',
+  './helwa-nav.js',
   './manifest.webmanifest'
 ];
 
