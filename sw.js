@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 
@@ -9,9 +9,10 @@ const STATIC_ASSETS = [
   './dashboardpwa.html',
   './mutasipwa.html',
   './aruskaspwa.html',
+  './labarugipwa.html',
   './neracapwa.html',
   './useraddpwa.html',
-  './brandlogo.html',
+  './brandlogopwa.html',
   './helwa-nav.js',
   './manifest.webmanifest'
 ];
@@ -105,9 +106,10 @@ self.addEventListener('fetch', (event) => {
           const cachedPage = await matchCachedPage_(request, url);
           if (cachedPage) return cachedPage;
           if (url.pathname.endsWith('loginpwa.html')) {
-            return (await caches.match('./loginpwa.html')) || (await caches.match('./index.html'));
+            return (await caches.match('./loginpwa.html', { ignoreSearch: true })) ||
+              (await caches.match('./index.html', { ignoreSearch: true }));
           }
-          return (await caches.match('./index.html')) || Response.error();
+          return (await caches.match('./index.html', { ignoreSearch: true })) || Response.error();
         })
     );
     return;
