@@ -483,14 +483,6 @@
       return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
     }
 
-    function redirectTop_(url) {
-      if (!url) return;
-      try {
-        if (window.top && window.top !== window.self) { window.top.location.href = url; return; }
-      } catch (e) {}
-      window.location.href = url;
-    }
-
     function showBanner(msg, isInfo) {
       const el = document.getElementById('banner');
       if (!el) return;
@@ -548,15 +540,16 @@
       } catch (e) { return ''; }
     }
 
-    function initNavAndBrand_(roleKey) {
+    function renderHelwaMenu_(roleKey) {
       const rk = normalizeRoleKey(roleKey || SERVER_ROLE || 'admin');
-      const token = getToken_();
-      if (window.HelwaNav) {
-        if (typeof window.HelwaNav.initNav === 'function') {
-          window.HelwaNav.initNav({ activeId: 'labarugi', role: rk, token, appUrl: APP_URL });
-        } else if (typeof window.HelwaNav.renderMenu === 'function') {
-          window.HelwaNav.renderMenu({ activeId: 'labarugi', serverRole: rk, token, appUrl: APP_URL });
-        }
+      if (window.HelwaNav && typeof window.HelwaNav.renderMenu === 'function') {
+        const preferGas = typeof window.HelwaNav.isGasContext === 'function' ? window.HelwaNav.isGasContext() : false;
+        window.HelwaNav.renderMenu({
+          activeId: 'labarugi',
+          serverRole: rk,
+          appUrl: APP_URL,
+          preferGas
+        });
       }
       const pb = document.getElementById('printBrand');
       if (pb) pb.textContent = String(STORE_NAME || 'Helwa Group').toUpperCase() + ' — LAPORAN LABA RUGI';
@@ -582,13 +575,6 @@
       if (prev && unique.includes(prev)) selectEl.value = prev;
     }
 
-    function syncRoleUi_(roleKey, userObj) {
-      const label = (userObj && userObj.role) ? userObj.role : (SERVER_ROLE || roleKey || 'Admin');
-      const badge = document.getElementById('roleBadge');
-      if (badge) badge.textContent = 'Role: ' + label;
-      initNavAndBrand_(roleKey);
-    }
-
     function syncSession_(cb) {
       const token = getToken_();
       const runner = getRunner_();
@@ -597,7 +583,7 @@
         SERVER_ROLE ||
         (Array.isArray(SERVER_ALLOWED) && SERVER_ALLOWED.includes('useradd') ? 'admin' : 'staff')
       );
-      syncRoleUi_(fallbackRole, null);
+      renderHelwaMenu_(fallbackRole);
 
       if (!token || !runner || typeof runner.getSessionInfo !== 'function') return cb(fallbackRole);
 
@@ -610,7 +596,7 @@
               localStorage.setItem('helwa_user', JSON.stringify(res.user));
               sessionStorage.setItem('helwa_role', rk);
             } catch (e) {}
-            syncRoleUi_(rk, res.user);
+            renderHelwaMenu_(rk);
             return cb(rk);
           }
           cb(fallbackRole);
@@ -716,19 +702,20 @@
         if (filter.pic && pic.toLowerCase() !== filter.pic.toLowerCase()) continue;
 
         const jenis = String(r.jenis || r.tipe || r.type || r.arus || '').toLowerCase();
-        const nominal = Number(r.nominal ?? r.jumlah ?? r.amount ?? r.nilai ?? 0) || 0;
+        const rawNominal = Number(r.nominal ?? r.jumlah ?? r.amount ?? r.nilai ?? 0) || 0;
         const kLower = kat.toLowerCase();
 
-        if (kLower.includes('piutang')) kenaikanPiutang += nominal;
-        else if (kLower.includes('persediaan') || kLower.includes('stok')) kenaikanPersediaan += nominal;
-        else if (kLower.includes('hutang') || kLower.includes('utang')) kenaikanHutang += nominal;
-        else if (kLower.includes('penyusutan') || kLower.includes('depresiasi')) penyusutan += Math.abs(nominal);
-        else if (kLower.includes('hpp') || kLower.includes('pembelian') || kLower.includes('modal barang')) hppKas += Math.abs(nominal);
-        else if (kLower.includes('lain')) lainBersih += (jenis.includes('keluar') || jenis.includes('beban') ? -Math.abs(nominal) : nominal);
-        else if (jenis.includes('masuk') || jenis.includes('pendapatan') || jenis.includes('penjualan') || jenis.includes('credit')) {
-          penjualanKas += Math.abs(nominal);
+        if (kLower.includes('piutang')) kenaikanPiutang += rawNominal;
+        else if (kLower.includes('persediaan') || kLower.includes('stok')) kenaikanPersediaan += rawNominal;
+        else if (kLower.includes('hutang') || kLower.includes('utang')) kenaikanHutang += rawNominal;
+        else if (kLower.includes('penyusutan') || kLower.includes('depresiasi')) penyusutan += Math.abs(rawNominal);
+        else if (kLower.includes('hpp') || kLower.includes('pembelian') || kLower.includes('modal barang')) hppKas += Math.abs(rawNominal);
+        else if (kLower.includes('lain')) {
+          lainBersih += (jenis.includes('keluar') || jenis.includes('beban') ? -Math.abs(rawNominal) : rawNominal);
+        } else if (jenis.includes('masuk') || jenis.includes('pendapatan') || jenis.includes('penjualan') || jenis.includes('credit')) {
+          penjualanKas += rawNominal;
         } else if (jenis.includes('keluar') || jenis.includes('beban') || jenis.includes('debit')) {
-          bebanOperasional += Math.abs(nominal);
+          bebanOperasional += Math.abs(rawNominal);
         }
       }
 
@@ -757,6 +744,21 @@
         kategoriOptions: Array.from(categories).sort(),
         picOptions: Array.from(pics).sort()
       };
+    }
+
+    function fetchMutasiGas_(payload) {
+      return new Promise(resolve => {
+        const runner = getRunner_();
+        if (!runner || typeof runner.getMutasiData !== 'function') return resolve(null);
+        runner
+          .withSuccessHandler(res => {
+            const rows = Array.isArray(res) ? res : (res && Array.isArray(res.rows) ? res.rows : (res && Array.isArray(res.data) ? res.data : null));
+            if (rows && rows.length) saveCachedMutasi_(rows);
+            resolve(rows);
+          })
+          .withFailureHandler(() => resolve(null))
+          .getMutasiData(payload);
+      });
     }
 
     async function fetchMutasiRemote_(payload) {
@@ -831,12 +833,18 @@
     }
 
     async function loadFromMutasiFallback_(payload, reasonMsg) {
+      const gasRows = await fetchMutasiGas_(payload);
+      if (gasRows && gasRows.length) {
+        renderLabaRugi_(computeLabaRugiFromMutasi_(gasRows, payload));
+        showBanner((reasonMsg ? reasonMsg + ' — ' : '') + 'Menampilkan kalkulasi dari data mutasi Apps Script.', true);
+        return true;
+      }
+
       try {
         const remoteRows = await fetchMutasiRemote_(payload);
-        const rows = Array.isArray(remoteRows) && remoteRows.length ? remoteRows : readCachedMutasi_();
-        if (rows.length) {
-          renderLabaRugi_(computeLabaRugiFromMutasi_(rows, payload));
-          showBanner((reasonMsg ? reasonMsg + ' — ' : '') + 'Menampilkan kalkulasi dari data mutasi.', true);
+        if (remoteRows && remoteRows.length) {
+          renderLabaRugi_(computeLabaRugiFromMutasi_(remoteRows, payload));
+          showBanner((reasonMsg ? reasonMsg + ' — ' : '') + 'Menampilkan kalkulasi dari API mutasi.', true);
           return true;
         }
       } catch (e) {}
@@ -912,7 +920,7 @@
           sessionStorage.removeItem(k); localStorage.removeItem(k);
         });
       } catch (e) {}
-      const finish = () => redirectTop_(HOME_FALLBACK_URL);
+      const finish = () => { window.top.location.href = HOME_FALLBACK_URL; };
       const runner = getRunner_();
       if (runner && typeof runner.logout === 'function') {
         runner.withSuccessHandler(finish).withFailureHandler(finish).logout(token);
@@ -922,7 +930,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      initNavAndBrand_(SERVER_ROLE);
+      renderHelwaMenu_(SERVER_ROLE);
       initDefaultDates_();
       fitAllKpiNominals_();
 
@@ -946,6 +954,7 @@
               activeId: 'labarugi',
               serverRole: roleKey,
               appUrl: APP_URL,
+              preferGas: typeof window.HelwaNav.isGasContext === 'function' ? window.HelwaNav.isGasContext() : false,
               onDenied: () => showBanner('Laporan Laba Rugi khusus untuk role Admin. Mengalihkan...')
             })
           : roleKey === 'admin';
