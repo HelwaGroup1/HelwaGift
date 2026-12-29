@@ -238,7 +238,7 @@
       margin: 0 0 12px;
     }
 
-    .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .pill-btn {
       border: 1px solid var(--border);
       background: #ffffff;
@@ -251,6 +251,27 @@
       font-family: inherit;
     }
     .pill-btn.active { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
+
+    .date-range-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .date-range-controls label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .date-input {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
 
     .stats-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .stat-card {
@@ -450,11 +471,20 @@
 
         <div class="toolbar-row">
           <div class="filter-pills" role="group" aria-label="Filter rentang hari">
-            <button class="pill-btn active" type="button" data-days="7" onclick="setPeriodDays(7)">7 Hari Terakhir</button>
+            <button class="pill-btn" type="button" data-days="7" onclick="setPeriodDays(7)">7 Hari</button>
             <button class="pill-btn" type="button" data-days="14" onclick="setPeriodDays(14)">14 Hari</button>
-            <button class="pill-btn" type="button" data-days="30" onclick="setPeriodDays(30)">30 Hari</button>
+            <button class="pill-btn active" type="button" data-days="30" onclick="setPeriodDays(30)">30 Hari</button>
+            <button class="btn btn-small" type="button" onclick="shiftPreviousMonth()">← Bulan Sebelumnya</button>
           </div>
-          <div style="color:var(--muted);font-size:12px;" id="lastSyncLabel">Memuat analitik...</div>
+
+          <div class="date-range-controls">
+            <label for="dateFrom">Dari</label>
+            <input class="date-input" type="date" id="dateFrom" onchange="onCustomDateChange()">
+            <label for="dateTo">Sampai</label>
+            <input class="date-input" type="date" id="dateTo" onchange="onCustomDateChange()">
+            <button class="btn btn-small" type="button" onclick="onCustomDateChange()">Terapkan</button>
+            <span style="color:var(--muted);font-size:12px;" id="lastSyncLabel">Memuat analitik...</span>
+          </div>
         </div>
 
         <div class="stats-4">
@@ -487,7 +517,7 @@
                 <div class="eyebrow">Daily Revenue</div>
                 <h3>Grafik Perolehan Harian</h3>
               </div>
-              <span class="badge-pill badge-status" id="dailyChartBadge">7 Hari</span>
+              <span class="badge-pill badge-status" id="dailyChartBadge">30 Hari</span>
             </div>
             <div class="chart-box"><canvas id="dailyRevenueChart"></canvas></div>
           </div>
@@ -653,7 +683,8 @@
     };
 
     const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-    let selectedDays = 7;
+    let selectedDays = 30;
+    let activeDateRange = null;
     let cachedRows = null;
 
     function getExecBaseUrl_() {
@@ -980,18 +1011,95 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
-    function computeAndRender(days, rows) {
-      const keys = [];
+    function getPresetRange_(days) {
+      const n = Number(days) || 30;
       const now = new Date();
-      for (let i = days - 1; i >= 0; i--) {
-        keys.push(dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)));
+      const end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - (n - 1));
+      return { fromKey: dayKey(start), toKey: dayKey(end), label: `${n} Hari` };
+    }
+
+    function syncDateInputs_(fromKey, toKey) {
+      const f = document.getElementById('dateFrom');
+      const t = document.getElementById('dateTo');
+      if (f) f.value = fromKey || '';
+      if (t) t.value = toKey || '';
+    }
+
+    function buildKeysBetween_(fromKey, toKey) {
+      const s = parseDate(fromKey);
+      const e = parseDate(toKey);
+      if (!s || !e) return [];
+      const start = s <= e ? s : e;
+      const end = s <= e ? e : s;
+      const keys = [];
+      const cur = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+      let guard = 0;
+      while (cur <= last && guard < 366) {
+        keys.push(dayKey(cur));
+        cur.setDate(cur.getDate() + 1);
+        guard += 1;
       }
+      return keys;
+    }
+
+    function setPeriodDays(days) {
+      selectedDays = Number(days) || 30;
+      activeDateRange = getPresetRange_(selectedDays);
+      syncDateInputs_(activeDateRange.fromKey, activeDateRange.toKey);
+      document.querySelectorAll('.pill-btn[data-days]').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.days) === selectedDays);
+      });
+      if (Array.isArray(cachedRows)) computeAndRender(selectedDays, cachedRows, activeDateRange);
+      else refreshAllDashboard(false);
+    }
+
+    function shiftPreviousMonth() {
+      const base = activeDateRange?.fromKey ? parseDate(activeDateRange.fromKey) : new Date();
+      const ref = base || new Date();
+      const prevMonthStart = new Date(ref.getFullYear(), ref.getMonth() - 1, 1);
+      const prevMonthEnd = new Date(ref.getFullYear(), ref.getMonth(), 0);
+      const fromKey = dayKey(prevMonthStart);
+      const toKey = dayKey(prevMonthEnd);
+      const label = prevMonthStart.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+
+      selectedDays = 0;
+      activeDateRange = { fromKey, toKey, label };
+      syncDateInputs_(fromKey, toKey);
+      document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.remove('active'));
+
+      if (Array.isArray(cachedRows)) computeAndRender(0, cachedRows, activeDateRange);
+      else refreshAllDashboard(false);
+    }
+
+    function onCustomDateChange() {
+      const fromKey = document.getElementById('dateFrom')?.value || '';
+      const toKey = document.getElementById('dateTo')?.value || '';
+      if (!fromKey || !toKey) return;
+      const keys = buildKeysBetween_(fromKey, toKey);
+      if (!keys.length) return;
+      selectedDays = 0;
+      activeDateRange = {
+        fromKey: keys[0],
+        toKey: keys[keys.length - 1],
+        label: `${keys[0]} s/d ${keys[keys.length - 1]}`
+      };
+      document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.remove('active'));
+      if (Array.isArray(cachedRows)) computeAndRender(0, cachedRows, activeDateRange);
+      else refreshAllDashboard(false);
+    }
+
+    function computeAndRender(days, rows, range) {
+      const activeRange = range || activeDateRange || getPresetRange_(days || 30);
+      const keys = buildKeysBetween_(activeRange.fromKey, activeRange.toKey);
       const allowed = new Set(keys);
       const mapDay = {};
       keys.forEach(k => { mapDay[k] = { total: 0, online: 0, offline: 0 }; });
 
       const catMap = {};
       const partyMap = {};
+      const filteredRows = [];
       let periodTotal = 0, periodOnline = 0, periodOffline = 0, pending = 0;
 
       (rows || []).forEach(rawRow => {
@@ -1005,28 +1113,31 @@
         const ch = String(r.Channel || '').toLowerCase().includes('online') ? 'Online' : 'Offline';
         const amt = isCancel ? 0 : toNum(r.Total);
 
-        if (!isCancel && dk && allowed.has(dk)) {
-          mapDay[dk].total += amt;
-          periodTotal += amt;
-          if (ch === 'Online') { mapDay[dk].online += amt; periodOnline += amt; }
-          else { mapDay[dk].offline += amt; periodOffline += amt; }
+        if (dk && allowed.has(dk)) {
+          filteredRows.push(r);
+          if (!isCancel) {
+            mapDay[dk].total += amt;
+            periodTotal += amt;
+            if (ch === 'Online') { mapDay[dk].online += amt; periodOnline += amt; }
+            else { mapDay[dk].offline += amt; periodOffline += amt; }
 
-          const cat = String(r.Category || 'Umum').trim();
-          if (!catMap[cat]) catMap[cat] = { name: cat, qty: 0, rev: 0 };
-          catMap[cat].qty += 1;
-          catMap[cat].rev += amt;
+            const cat = String(r.Category || 'Umum').trim();
+            if (!catMap[cat]) catMap[cat] = { name: cat, qty: 0, rev: 0 };
+            catMap[cat].qty += 1;
+            catMap[cat].rev += amt;
 
-          const party = String(r.CustomerName || r.PIC || 'Internal').trim();
-          if (!partyMap[party]) partyMap[party] = { name: party, cnt: 0, sum: 0 };
-          partyMap[party].cnt += 1;
-          partyMap[party].sum += amt;
+            const party = String(r.CustomerName || r.PIC || 'Internal').trim();
+            if (!partyMap[party]) partyMap[party] = { name: party, cnt: 0, sum: 0 };
+            partyMap[party].cnt += 1;
+            partyMap[party].sum += amt;
+          }
         }
       });
 
       document.getElementById('pendingOrdersCount').textContent = String(pending);
       document.getElementById('periodTotalSales').textContent = money(periodTotal);
       document.getElementById('periodChannelSplit').textContent = `Online ${money(periodOnline)} • Offline ${money(periodOffline)}`;
-      document.getElementById('dailyChartBadge').textContent = `${days} Hari`;
+      document.getElementById('dailyChartBadge').textContent = activeRange.label || `${keys.length} Hari`;
 
       if (typeof Chart !== 'undefined') {
         const labels = keys.map(k => {
@@ -1070,14 +1181,14 @@
             <td class="num-col">${x.qty}</td>
             <td class="num-col">${money(x.rev)}</td>
           </tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data kategori.</td></tr>';
+        : '<tr><td colspan="4" class="loading">Tidak ada data kategori pada rentang ini.</td></tr>';
 
       const parties = Object.values(partyMap).sort((a, b) => b.sum - a.sum).slice(0, 8);
       document.getElementById('topCustomersBody').innerHTML = parties.length
         ? parties.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td class="num-col">${p.cnt}</td><td class="num-col">${money(p.sum)}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data pihak.</td></tr>';
+        : '<tr><td colspan="4" class="loading">Tidak ada data pihak pada rentang ini.</td></tr>';
 
-      const latest = (rows || []).slice(0, 15).map(normalizeRow_);
+      const latest = (filteredRows.length ? filteredRows : (rows || []).map(normalizeRow_)).slice(0, 15);
       document.getElementById('detailTxBody').innerHTML = latest.length
         ? latest.map(r => {
             const st = String(r.Status || 'Selesai').trim();
@@ -1104,13 +1215,6 @@
       document.getElementById('latestBody').innerHTML = (Array.isArray(res.latestItems) && res.latestItems.length)
         ? res.latestItems.map(it => `<tr><td>${esc(it.name || it.nama || '-')}</td><td>${esc(it.code || it.kode || '-')}</td><td>${esc(it.category || it.kategori || '-')}</td><td class="num-col">${money(it.price ?? it.nominal ?? 0)}</td></tr>`).join('')
         : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan pos.</td></tr>';
-    }
-
-    function setPeriodDays(days) {
-      selectedDays = Number(days) || 7;
-      document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === selectedDays));
-      if (Array.isArray(cachedRows)) computeAndRender(selectedDays, cachedRows);
-      else refreshAllDashboard(false);
     }
 
     async function fetchMutasiWithFallback_(token) {
@@ -1159,7 +1263,7 @@
         const { sheetName, rows } = await fetchMutasiWithFallback_(token);
         cachedRows = rows;
         try { localStorage.setItem(`${MUTASI_CACHE_PREFIX}${OUTLET_ID}_${sheetName}`, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
-        computeAndRender(selectedDays, rows);
+        computeAndRender(selectedDays, rows, activeDateRange);
         document.getElementById('lastSyncLabel').textContent = `Sinkron (${sheetName}): ` + new Date().toLocaleTimeString('id-ID');
         if (notify) showToast('Dashboard diperbarui.');
       } catch (err) {
@@ -1169,7 +1273,7 @@
             const cached = JSON.parse(localStorage.getItem(`${MUTASI_CACHE_PREFIX}${OUTLET_ID}_${sheetName}`) || 'null');
             if (cached && Array.isArray(cached.rows)) {
               cachedRows = cached.rows;
-              computeAndRender(selectedDays, cached.rows);
+              computeAndRender(selectedDays, cached.rows, activeDateRange);
               usedCache = true;
               break;
             }
@@ -1199,6 +1303,8 @@
         sessionStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
         localStorage.setItem('helwa_api_url', DEFAULT_EXEC_URL);
       } catch (_) {}
+      activeDateRange = getPresetRange_(selectedDays);
+      syncDateInputs_(activeDateRange.fromKey, activeDateRange.toKey);
       initLogos();
       buildNav();
       refreshAllDashboard(false);
