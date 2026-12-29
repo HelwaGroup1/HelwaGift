@@ -177,8 +177,7 @@
       flex-wrap: wrap;
     }
 
-    .portal-nav a.primary,
-    .portal-nav button.secondary {
+    .portal-nav a.primary {
       text-decoration: none;
       font-size: 13px;
       font-weight: 800;
@@ -188,9 +187,6 @@
       white-space: nowrap;
       cursor: pointer;
       font-family: inherit;
-    }
-
-    .portal-nav a.primary {
       background: var(--helwa-gold);
       color: var(--helwa-blue-dark);
       border: 1px solid var(--helwa-gold);
@@ -203,19 +199,7 @@
       transform: translateY(-1px);
     }
 
-    .portal-nav button.secondary {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-    }
-
-    .portal-nav button.secondary:hover {
-      background: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
-    }
-
-    .portal-nav a.primary:focus-visible,
-    .portal-nav button.secondary:focus-visible {
+    .portal-nav a.primary:focus-visible {
       outline: 3px solid rgba(242, 196, 0, 0.75);
       outline-offset: 2px;
     }
@@ -291,7 +275,7 @@
       </div>
 
       <nav class="portal-nav" id="portalNav" aria-label="Aksi Akun">
-        <a class="primary" id="btnLoginLink" href="./loginpwa.html">Login</a>
+        <a class="primary" id="btnLoginLink" href="./loginpwa.html">Signin</a>
       </nav>
     </header>
 
@@ -312,13 +296,6 @@
         labarugi: './labarugipwa.html',
         neraca: './neracapwa.html',
         useradd: './useraddpwa.html'
-      };
-
-      const DEFAULT_PAGES_BY_ROLE = {
-        admin: ['home', 'dashboard', 'mutasi', 'aruskas', 'labarugi', 'neraca', 'useradd'],
-        spv: ['home', 'dashboard', 'mutasi', 'aruskas'],
-        staff: ['home', 'dashboard', 'mutasi'],
-        cashier: ['dashboard', 'mutasi']
       };
 
       const MENU_META = [
@@ -357,14 +334,6 @@
         });
       }
 
-      function normalizeRoleKey(role) {
-        const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-        if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
-        if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
-        if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
-        return 'staff';
-      }
-
       function getToken() {
         try {
           const q = new URLSearchParams(window.location.search || '');
@@ -391,30 +360,6 @@
         }
       }
 
-      function readAllowedPages(roleKey) {
-        const fallback = DEFAULT_PAGES_BY_ROLE[roleKey] || DEFAULT_PAGES_BY_ROLE.staff;
-        try {
-          const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
-          const parsed = raw ? JSON.parse(raw) : null;
-          if (Array.isArray(parsed) && parsed.length) {
-            const normalized = parsed.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase());
-            const filtered = fallback.filter(p => normalized.includes(p));
-            return filtered.length ? filtered : fallback;
-          }
-        } catch (_) {}
-        return fallback;
-      }
-
-      function clearSessionAndReload() {
-        try {
-          ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
-            sessionStorage.removeItem(k);
-            localStorage.removeItem(k);
-          });
-        } catch (_) {}
-        window.location.href = LOGIN_PWA_PATH;
-      }
-
       function buildPageUrl(key, token) {
         const route = PAGE_ROUTES[key] || LOGIN_PWA_PATH;
         if (!token) return route;
@@ -429,55 +374,28 @@
         const nav = document.getElementById('portalNav');
         const cards = document.getElementById('portalCards');
 
-        if (token && user) {
-          const roleKey = normalizeRoleKey(user.roleKey || user.role || 'staff');
-          const allowed = readAllowedPages(roleKey);
-          const displayName = user.name || user.username || roleKey.toUpperCase();
-          const displayRole = user.role || roleKey.toUpperCase();
+        if (nav) {
+          nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${LOGIN_PWA_PATH}">Signin</a>`;
+        }
 
-          try {
-            localStorage.setItem('helwa_last_role', displayRole);
-          } catch (_) {}
-
-          if (nav) {
-            nav.innerHTML = `
-              <a class="primary" id="btnLoginLink" href="${LOGIN_PWA_PATH}">Ganti Akun</a>
-              <button class="secondary" id="btnLogout" type="button">Logout</button>
-            `;
-            document.getElementById('btnLogout')?.addEventListener('click', clearSessionAndReload);
-          }
-
-          if (pill) {
-            pill.textContent = `${displayName} • ${displayRole}`;
+        if (pill) {
+          if (token && user) {
+            const displayName = user.name || user.username || 'User';
+            const displayRole = user.role || user.roleKey || '';
+            pill.textContent = displayRole ? `${displayName} • ${displayRole}` : displayName;
             pill.style.display = 'inline-flex';
+          } else {
+            pill.style.display = 'none';
           }
+        }
 
-          const roleItems = MENU_META.filter(m => allowed.includes(m.key));
-          cards.innerHTML = roleItems.map(m =>
+        if (cards) {
+          cards.innerHTML = MENU_META.map(m =>
             `<a class="portal-card" href="${esc(buildPageUrl(m.key, token))}">
               <div class="portal-card-title">${esc(m.label)}</div>
               <div class="portal-card-desc">${esc(m.desc)}</div>
             </a>`
           ).join('');
-        } else {
-          let lastRole = '';
-          try {
-            lastRole = localStorage.getItem('helwa_last_role') || '';
-          } catch (_) {}
-
-          if (nav) {
-            nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${LOGIN_PWA_PATH}">Login</a>`;
-          }
-
-          if (pill) pill.style.display = 'none';
-          cards.innerHTML = `
-            <a class="portal-card" href="${LOGIN_PWA_PATH}">
-              <div class="portal-card-title">Masuk ke Portal</div>
-              <div class="portal-card-desc">
-                ${lastRole ? `Sesi sebelumnya: <b>${esc(lastRole)}</b>. ` : ''}Silakan login ulang melalui loginpwa.html untuk menampilkan menu sesuai role.
-              </div>
-            </a>
-          `;
         }
       }
 
