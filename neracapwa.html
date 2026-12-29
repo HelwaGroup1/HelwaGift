@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <base target="_top">
-  <title>Laporan Neraca — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <title>Laporan Neraca — Helwa Group</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -76,6 +76,13 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+
+    .brand-logo-fallback {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--helwa-gold);
+      letter-spacing: 0.04em;
     }
 
     .brand-title,
@@ -165,7 +172,7 @@
       background: rgba(255, 255, 255, 0.24);
     }
 
-    /* Header khusus HP (disamakan dengan Dashboard) */
+    /* Header khusus HP */
     .mobile-header {
       display: none;
     }
@@ -292,7 +299,6 @@
       font-style: italic;
     }
 
-    /* 3 Kartu KPI — selalu sejajar 1 baris, ukuran & nominal menyesuaikan layar */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -583,21 +589,12 @@
   </style>
 </head>
 <body>
-  <?
-    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : "";
-    var safeToken = (typeof sessionToken !== "undefined" && sessionToken) ? String(sessionToken).trim() : "";
-    var safeLoginUrl = (typeof logoutUrl !== "undefined" && logoutUrl)
-      ? String(logoutUrl).trim()
-      : ((typeof loginUrl !== "undefined" && loginUrl) ? String(loginUrl).trim() : "https://monoarfadam-bmi.github.io/Helwa_Group/");
-    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
-  ?>
-
   <div class="app-shell">
     <aside class="sidebar" aria-label="Menu Utama">
       <div>
         <div class="brand-box">
           <div class="brand-logo-wrap" data-brand-logo>
-            <?!= include("BrandLogo"); ?>
+            <span class="brand-logo-fallback">HG</span>
           </div>
           <div>
             <div class="brand-title">HELWA GROUP</div>
@@ -618,7 +615,7 @@
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
           <div class="brand-logo-wrap" data-brand-logo>
-            <?!= include("BrandLogo"); ?>
+            <span class="brand-logo-fallback">HG</span>
           </div>
           <span class="mobile-brand-name">HELWA GROUP</span>
         </div>
@@ -628,7 +625,7 @@
       <div class="card">
         <div class="print-header">
           <div>
-            <div class="brand"><?= safeStoreName ?> — LAPORAN POSISI KEUANGAN (NERACA)</div>
+            <div class="brand" id="printBrandTitle">Helwa Group — LAPORAN POSISI KEUANGAN (NERACA)</div>
             <div class="sub" id="printMetaSub">Posisi per: - | PIC: Semua</div>
           </div>
           <div class="sub" id="printTimestamp">Dicetak: -</div>
@@ -693,7 +690,7 @@
           </div>
           <div>
             <div>Disetujui oleh,</div>
-            <div class="sign-line">Pimpinan <?= safeStoreName ?></div>
+            <div class="sign-line" id="signOwner">Pimpinan Helwa Group</div>
           </div>
         </div>
       </div>
@@ -702,15 +699,10 @@
 
   <script src="./helwa-nav.js"></script>
   <script>
-    const RAW_APP_URL = <?= JSON.stringify(safeBaseUrl) ?>;
-    const APP_URL = RAW_APP_URL.includes("<?=") ? "" : RAW_APP_URL;
-    const RAW_LOGOUT_URL = <?= JSON.stringify(safeLoginUrl) ?>;
-    const LOGOUT_URL = RAW_LOGOUT_URL.includes("<?=") ? "https://monoarfadam-bmi.github.io/Helwa_Group/" : RAW_LOGOUT_URL;
+    const APP_URL = "";
+    const LOGOUT_URL = "https://monoarfadam-bmi.github.io/Helwa_Group/";
     const SAFE_MUTASI_URL = "./mutasipwa.html";
-    const RAW_TOKEN = <?= JSON.stringify(safeToken) ?>;
-    const SERVER_TOKEN = RAW_TOKEN.includes("<?=") ? "" : RAW_TOKEN;
-    const RAW_ROLE = <?= JSON.stringify(typeof sessionRole !== "undefined" ? String(sessionRole) : "") ?>;
-    const SERVER_ROLE = RAW_ROLE.includes("<?=") ? "" : RAW_ROLE;
+    const STORE_NAME = (window.HELWA_STORE_NAME || localStorage.getItem("helwa_store_name") || "Helwa Group").trim();
 
     let retryCount_ = 0;
     const MAX_RETRY_ = 5;
@@ -750,23 +742,52 @@
       return "staff";
     }
 
-    function getSessionRoleKey_() {
-      if (window.HelwaNav && typeof window.HelwaNav.getRole === "function") {
-        return window.HelwaNav.getRole(SERVER_ROLE);
-      }
+    function readStoredRoleRaw_() {
       try {
-        const raw = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
-        if (raw) {
-          const u = JSON.parse(raw);
-          if (u && (u.roleKey || u.role)) return normalizeRoleKey_(u.roleKey || u.role);
+        const q = new URLSearchParams(window.location.search || "");
+        const qRole = (q.get("role") || "").trim();
+        if (qRole) {
+          sessionStorage.setItem("helwa_role", qRole);
+          localStorage.setItem("helwa_role", qRole);
+          return qRole;
         }
       } catch (e) {}
-      try {
-        const r = sessionStorage.getItem("helwa_role") || localStorage.getItem("helwa_role");
-        if (r) return normalizeRoleKey_(r);
-      } catch (e) {}
-      if (SERVER_ROLE) return normalizeRoleKey_(SERVER_ROLE);
-      return "admin";
+
+      const userKeys = ["helwa_user", "helwa_session", "user", "currentUser"];
+      for (const k of userKeys) {
+        try {
+          const raw = sessionStorage.getItem(k) || localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const cand =
+            parsed?.roleKey ||
+            parsed?.role ||
+            parsed?.user?.roleKey ||
+            parsed?.user?.role ||
+            parsed?.data?.roleKey ||
+            parsed?.data?.role;
+          if (cand) return String(cand);
+        } catch (e) {}
+      }
+
+      const roleKeys = ["helwa_role", "user_role", "role"];
+      for (const k of roleKeys) {
+        try {
+          const val = sessionStorage.getItem(k) || localStorage.getItem(k);
+          if (val && String(val).trim()) return String(val).trim();
+        } catch (e) {}
+      }
+
+      return "";
+    }
+
+    function getSessionRoleKey_() {
+      const rawRole = readStoredRoleRaw_();
+      if (rawRole) return normalizeRoleKey_(rawRole);
+      if (window.HelwaNav && typeof window.HelwaNav.getRole === "function") {
+        return normalizeRoleKey_(window.HelwaNav.getRole(""));
+      }
+      return "staff";
     }
 
     function getSessionToken_() {
@@ -783,13 +804,6 @@
           return urlTok;
         }
       } catch (e) {}
-      if (SERVER_TOKEN && SERVER_TOKEN.trim()) {
-        try {
-          sessionStorage.setItem("helwa_token", SERVER_TOKEN.trim());
-          localStorage.setItem("helwa_token", SERVER_TOKEN.trim());
-        } catch (e) {}
-        return SERVER_TOKEN.trim();
-      }
       try {
         return String(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
       } catch (e) {
@@ -798,13 +812,40 @@
     }
 
     function applyRoleBadge_(roleKey) {
+      const normalized = normalizeRoleKey_(roleKey);
       const label =
-        roleKey === "admin" ? "Admin" :
-        roleKey === "spv" ? "Spv" :
-        roleKey === "cashier" ? "Cashier" : "Staff";
+        normalized === "admin" ? "ADMIN" :
+        normalized === "spv" ? "SPV" :
+        normalized === "cashier" ? "CASHIER" : "STAFF";
 
       const badge = document.getElementById("roleBadge");
       if (badge) badge.textContent = "Role: " + label;
+    }
+
+    function renderFallbackMenu_(roleKey) {
+      const navs = document.querySelectorAll("[data-helwa-nav]");
+      if (!navs.length) return;
+      const items = [
+        { id: "home", label: "⌂ Home", href: "./index.html", roles: ["admin", "spv", "cashier", "staff"] },
+        { id: "dashboard", label: "◔ Dashboard", href: "./dashboardpwa.html", roles: ["admin", "spv", "cashier", "staff"] },
+        { id: "aruskas", label: "▥ Arus Kas", href: "./aruskaspwa.html", roles: ["admin", "spv"] },
+        { id: "labarugi", label: "⚖ Laba Rugi", href: "./labarugipwa.html", roles: ["admin"] },
+        { id: "neraca", label: "◫ Neraca", href: "./neracapwa.html", roles: ["admin"] },
+        { id: "mutasi", label: "▤ Mutasi", href: "./mutasipwa.html", roles: ["admin", "spv", "cashier", "staff"] },
+        { id: "useradd", label: "👤 UserAdd", href: "./useraddpwa.html", roles: ["admin"] }
+      ];
+      const token = getSessionToken_();
+      navs.forEach(function (nav) {
+        nav.innerHTML = "";
+        items.forEach(function (it) {
+          if (!it.roles.includes(roleKey)) return;
+          const a = document.createElement("a");
+          a.className = "menu-item" + (it.id === "neraca" ? " active" : "");
+          a.href = token ? (it.href + "?token=" + encodeURIComponent(token)) : it.href;
+          a.textContent = it.label;
+          nav.appendChild(a);
+        });
+      });
     }
 
     function enforceAdminAccess_() {
@@ -826,6 +867,7 @@
         });
       }
 
+      renderFallbackMenu_(roleKey);
       if (roleKey !== "admin") {
         const banner = document.getElementById("balanceBanner");
         if (banner) {
@@ -952,6 +994,8 @@
         " | Tahun berjalan sejak: " + isoToDmy(payload.tglAwalTahun) +
         " | PIC: " + picText;
 
+      document.getElementById("printBrandTitle").textContent = STORE_NAME + " — LAPORAN POSISI KEUANGAN (NERACA)";
+      document.getElementById("signOwner").textContent = "Pimpinan " + STORE_NAME;
       document.getElementById("metaInfo").textContent = metaText;
       document.getElementById("printMetaSub").textContent = metaText + " | Mata uang: IDR";
       document.getElementById("signPic").textContent = picText === "Semua" ? "Finance / PIC" : picText;
@@ -1052,7 +1096,7 @@
           setTimeout(loadNeraca, 300);
           return;
         }
-        renderNeraca({ ok: false, message: "Koneksi google.script.run tidak tersedia." }, payload);
+        renderNeraca({ ok: false, message: "Mode statis GitHub Pages: google.script.run tidak tersedia." }, payload);
         return;
       }
 
@@ -1109,13 +1153,23 @@
     document.getElementById("filterPic").addEventListener("change", loadNeraca);
 
     window.addEventListener("DOMContentLoaded", function () {
+      document.title = "Laporan Neraca — " + STORE_NAME;
+      document.getElementById("printBrandTitle").textContent = STORE_NAME + " — LAPORAN POSISI KEUANGAN (NERACA)";
+      document.getElementById("signOwner").textContent = "Pimpinan " + STORE_NAME;
+
+      const initialRole = getSessionRoleKey_();
+      applyRoleBadge_(initialRole);
+
       if (window.HelwaNav && typeof window.HelwaNav.renderMenu === "function") {
         window.HelwaNav.renderMenu({
           activeId: "neraca",
-          serverRole: SERVER_ROLE,
+          serverRole: initialRole,
           appUrl: APP_URL
         });
+      } else {
+        renderFallbackMenu_(initialRole);
       }
+
       initDefaultDates_();
       fitAllKpiNominals_();
 
@@ -1137,6 +1191,7 @@
                 sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
                 localStorage.setItem("helwa_user", JSON.stringify(res.user));
                 sessionStorage.setItem("helwa_role", rk);
+                localStorage.setItem("helwa_role", rk);
               } catch (e) {}
               applyRoleBadge_(rk);
               if (window.HelwaNav && typeof window.HelwaNav.renderMenu === "function") {
