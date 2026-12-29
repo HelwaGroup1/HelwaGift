@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Laba Rugi — Helwa Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <?!= include('Styles'); ?>
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --helwa-bg: #eef4fb;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #0f2238;
+      --helwa-muted: #526882;
+      --sidebar-width: 240px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--helwa-bg);
+      color: var(--helwa-text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar desktop persis Dashboard */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+      color: #ffffff;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-logo-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap img,
+    .brand-logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title,
+    .mobile-brand-name {
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--helwa-gold);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .menu-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 10px 10px 6px;
+      text-transform: uppercase;
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .menu-item.active {
+      background: #ffffff;
+      color: var(--helwa-blue-dark);
+      font-weight: 800;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Header khusus HP (disamakan dengan Dashboard) */
+    .mobile-header {
+      display: none;
+    }
+
+    /* Konten utama */
+    .main-area {
+      flex: 1;
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--helwa-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 24px rgba(6, 47, 99, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .top-bar h2 { margin: 0; font-size: 20px; color: var(--helwa-blue-dark); font-weight: 800; }
+    .sub { font-size: 12.5px; color: var(--helwa-muted); margin-top: 2px; }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .role-badge {
+      background: #e4eefb;
+      color: var(--helwa-blue-dark);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    button {
+      border: 1px solid var(--helwa-border);
+      background: #ffffff;
+      color: var(--helwa-blue-dark);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    button:hover { background: #e4eefb; }
+    button.primary { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
+    button.primary:hover { background: var(--helwa-blue-dark); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--helwa-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--helwa-border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--helwa-text);
+      background: #ffffff;
+      font-family: inherit;
+    }
+
+    /* 4 Kartu KPI — selalu sejajar 1 baris, ukuran & nominal menyesuaikan layar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 1.1vw, 12px);
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .kpi {
+      border: 1px solid var(--helwa-border);
+      background: #f8fbff;
+      border-radius: clamp(8px, 1vw, 12px);
+      padding: clamp(8px, 1.2vw, 14px);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(2px, 0.4vw, 5px);
+    }
+
+    .kpi .k-label {
+      font-size: clamp(8.5px, 1.05vw, 11.5px);
+      color: var(--helwa-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi .k-val {
+      font-size: clamp(10px, 1.65vw, 18px);
+      font-weight: 800;
+      color: var(--helwa-blue-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+      max-width: 100%;
+    }
+
+    .kpi .k-val.pos { color: #059669; }
+    .kpi .k-val.neg { color: #dc2626; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--helwa-border); font-size: 13px; }
+    th { text-align: left; background: #f3f7fc; color: var(--helwa-blue-dark); }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sec-row td { background: #eef4fb; font-weight: 800; color: var(--helwa-blue-dark); }
+    .tot-row td { font-weight: 800; background: #f8fbff; }
+    .grand-row td { font-weight: 900; background: #062f63; color: #ffffff; }
+
+    .banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .print-header { display: none; margin-bottom: 12px; border-bottom: 2px solid var(--helwa-blue-dark); padding-bottom: 8px; }
+
+    /* Di HP: header logo + nama + keluar di atas, menu pindah ke bawah */
+    @media (max-width: 860px) {
+      .app-shell {
+        flex-direction: column-reverse;
+        min-height: 100dvh;
+      }
+
+      .main-area {
+        padding: 12px 12px 84px;
+      }
+
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+        color: #ffffff;
+        padding: 10px 14px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 6px 18px rgba(6, 47, 99, 0.16);
+      }
+
+      .mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .mobile-brand .brand-logo-wrap {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+      }
+
+      .mobile-logout-btn {
+        padding: 6px 11px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .sidebar {
+        position: sticky;
+        bottom: 0;
+        z-index: 30;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 8px 10px;
+        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .sidebar > div:first-child {
+        display: flex;
+        align-items: center;
+        flex: 1 0 auto;
+      }
+
+      .brand-box,
+      .menu-label {
+        display: none;
+      }
+
+      .menu-list {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .menu-item {
+        padding: 7px 10px;
+        font-size: 11.5px;
+        border-radius: 8px;
+      }
+
+      .sidebar-footer {
+        border-top: none;
+        padding-top: 0;
+        flex-shrink: 0;
+      }
+
+      .logout-btn {
+        width: auto;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        border-radius: 8px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 13px 12px; }
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .kpi {
+        padding: 7px 6px;
+        border-radius: 8px;
+      }
+      .kpi .k-label {
+        font-size: 8px;
+        letter-spacing: 0;
+      }
+      .kpi .k-val {
+        font-size: 10.5px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .filter-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .sidebar, .mobile-header, .nav-actions, .filter-card, #banner { display: none !important; }
+      .main-area { padding: 0; }
+      .print-header { display: flex; justify-content: space-between; align-items: flex-end; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menu Utama">
+      <div>
+        <div class="brand-box">
+          <div class="brand-logo-wrap">
+            <?!= include('BrandLogo'); ?>
+          </div>
+          <div>
+            <div class="brand-title">HELWA GROUP</div>
+            <div class="brand-sub">Finance &amp; Cash Flow</div>
+          </div>
+        </div>
+
+        <div class="menu-label">Menu Utama</div>
+        <nav class="menu-list">
+          <a class="menu-item" id="linkHome" href="#" target="_top">⌂ Home</a>
+          <a class="menu-item" id="linkDashboard" href="#" target="_top">◔ Dashboard</a>
+          <a class="menu-item" id="linkArusKas" href="#" target="_top">▥ Arus Kas</a>
+          <a class="menu-item active" id="linkLabaRugi" href="#" target="_top">⚖ Laba Rugi</a>
+          <a class="menu-item" id="linkNeraca" href="#" target="_top">◫ Neraca</a>
+          <a class="menu-item" id="linkMutasi" href="#" target="_top">▤ Mutasi</a>
+          <a class="menu-item" id="linkUserAdd" href="#" target="_top" style="display:none;">👤 UserAdd</a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="logout-btn" id="btnLogoutSide">↪ Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="mobile-header" aria-label="Header Helwa Group">
+        <div class="mobile-brand">
+          <div class="brand-logo-wrap">
+            <?!= include('BrandLogo'); ?>
+          </div>
+          <span class="mobile-brand-name">HELWA GROUP</span>
+        </div>
+        <button type="button" class="mobile-logout-btn" id="btnLogoutMobile">Keluar</button>
+      </header>
+
+      <div class="container">
+        <div class="banner" id="banner"></div>
+
+        <div class="card">
+          <div class="print-header">
+            <div>
+              <strong id="printBrand">HELWA GROUP — LAPORAN LABA RUGI</strong>
+              <div class="sub" id="printPeriode">Periode: -</div>
+            </div>
+            <div class="sub" id="printTime">Dicetak: -</div>
+          </div>
+
+          <div class="top-bar">
+            <div>
+              <h2>LAPORAN LABA RUGI</h2>
+              <div class="sub" id="metaSub">Periode: - | Kategori: Semua | PIC: Semua</div>
+            </div>
+
+            <div class="nav-actions">
+              <span class="role-badge" id="roleBadge">Role: -</span>
+              <button type="button" id="btnPrint">Cetak</button>
+              <button type="button" class="primary" id="btnLoad">Muat Ulang</button>
+            </div>
+          </div>
+
+          <div class="filter-card">
+            <div class="filter-grid">
+              <div class="field">
+                <label for="tglAwal">Tanggal Awal</label>
+                <input type="date" id="tglAwal">
+              </div>
+              <div class="field">
+                <label for="tglAkhir">Tanggal Akhir</label>
+                <input type="date" id="tglAkhir">
+              </div>
+              <div class="field">
+                <label for="filterKategori">Kategori</label>
+                <select id="filterKategori">
+                  <option value="">Semua Kategori</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="filterPic">PIC Finance</label>
+                <select id="filterPic">
+                  <option value="">Semua PIC</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi">
+              <div class="k-label">Pendapatan</div>
+              <div class="k-val" id="kpiPendapatan" title="Rp 0">Rp 0</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">HPP</div>
+              <div class="k-val" id="kpiHpp" title="Rp 0">Rp 0</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Laba Operasional</div>
+              <div class="k-val" id="kpiOps" title="Rp 0">Rp 0</div>
+            </div>
+            <div class="kpi">
+              <div class="k-label">Laba Bersih</div>
+              <div class="k-val" id="kpiBersih" title="Rp 0">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos Laporan</th>
+                <th class="num">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="lrBody">
+              <tr><td colspan="2" style="text-align:center;padding:18px;">Memuat laporan laba rugi...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
+    const STORE_NAME = '<?= typeof storeName !== "undefined" && storeName ? storeName : "Helwa Group" ?>';
+    const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
+    const SERVER_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
+    const SERVER_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
+    const SERVER_ALLOWED = <?!= JSON.stringify(typeof allowedPages !== "undefined" && Array.isArray(allowedPages) ? allowedPages : []) ?>;
+
+    const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    let retryCount_ = 0;
+    const MAX_RETRY_ = 5;
+
+    function getRunner_() {
+      return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+    }
+
+    function redirectTop_(url) {
+      if (!url) return;
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = url;
+          return;
+        }
+      } catch (e) {}
+      window.location.href = url;
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById('banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function hideBanner() {
+      const el = document.getElementById('banner');
+      if (!el) return;
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeRoleKey(role) {
+      const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+      if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
+      if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
+      if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
+      return 'staff';
+    }
+
+    function getToken_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const urlTok = (q.get('token') || '').trim();
+        if (urlTok) {
+          sessionStorage.setItem('helwa_token', urlTok);
+          localStorage.setItem('helwa_token', urlTok);
+          return urlTok;
+        }
+      } catch (e) {}
+
+      if (SERVER_TOKEN && SERVER_TOKEN.trim()) {
+        const tok = SERVER_TOKEN.trim();
+        try {
+          sessionStorage.setItem('helwa_token', tok);
+          localStorage.setItem('helwa_token', tok);
+        } catch (e) {}
+        return tok;
+      }
+
+      try {
+        return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildPageUrl_(page, token) {
+      const re = /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i;
+      const m = String(APP_URL || window.location.href || document.referrer || '').match(re);
+      const base = m && m[1] ? m[1] : (APP_URL || '');
+      if (!base) {
+        return page === 'home' ? HOME_FALLBACK_URL : '#';
+      }
+      const sep = base.indexOf('?') === -1 ? '?' : '&';
+      let url = base + sep + 'page=' + encodeURIComponent(page);
+      if (token) url += '&token=' + encodeURIComponent(token);
+      return url;
+    }
+
+    function initNavAndBrand_() {
+      const token = getToken_();
+      const map = {
+        linkHome: buildPageUrl_('home', token),
+        linkDashboard: buildPageUrl_('dashboard', token),
+        linkArusKas: buildPageUrl_('aruskas', token),
+        linkLabaRugi: buildPageUrl_('labarugi', token),
+        linkNeraca: buildPageUrl_('neraca', token),
+        linkMutasi: buildPageUrl_('mutasihelwamart', token),
+        linkUserAdd: buildPageUrl_('useradd', token)
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = map[id];
+      });
+
+      const pb = document.getElementById('printBrand');
+      if (pb) pb.textContent = String(STORE_NAME || 'Helwa Group').toUpperCase() + ' — LAPORAN LABA RUGI';
+    }
+
+    function initDefaultDates_() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const awalEl = document.getElementById('tglAwal');
+      const akhirEl = document.getElementById('tglAkhir');
+      if (awalEl && !awalEl.value) awalEl.value = `${y}-${m}-01`;
+      if (akhirEl && !akhirEl.value) akhirEl.value = `${y}-${m}-${d}`;
+    }
+
+    function fillSelectOptions_(selectEl, options, currentVal) {
+      if (!selectEl || !Array.isArray(options)) return;
+      const prev = currentVal !== undefined ? currentVal : selectEl.value;
+      const firstLabel = selectEl.id === 'filterKategori' ? 'Semua Kategori' : 'Semua PIC';
+      selectEl.innerHTML = `<option value="">${firstLabel}</option>` + options.map(opt => {
+        const s = String(opt || '').trim();
+        return `<option value="${esc(s)}">${esc(s)}</option>`;
+      }).join('');
+      if (prev) selectEl.value = prev;
+    }
+
+    function syncRoleUi_(roleKey, userObj) {
+      const label = (userObj && userObj.role) ? userObj.role : (SERVER_ROLE || roleKey || 'Admin');
+      const badge = document.getElementById('roleBadge');
+      if (badge) badge.textContent = 'Role: ' + label;
+
+      const userAddLink = document.getElementById('linkUserAdd');
+      if (userAddLink) userAddLink.style.display = normalizeRoleKey(roleKey) === 'admin' ? '' : 'none';
+    }
+
+    function syncSession_(cb) {
+      const token = getToken_();
+      const runner = getRunner_();
+      const fallbackRole = normalizeRoleKey(
+        SERVER_ROLE || (Array.isArray(SERVER_ALLOWED) && SERVER_ALLOWED.includes('useradd') ? 'admin' : 'staff')
+      );
+      syncRoleUi_(fallbackRole, null);
+
+      if (!token || !runner || typeof runner.getSessionInfo !== 'function') return cb(fallbackRole);
+
+      runner
+        .withSuccessHandler(res => {
+          if (res && res.ok && res.user) {
+            const rk = normalizeRoleKey(res.user.roleKey || res.user.role);
+            try {
+              sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
+              localStorage.setItem('helwa_user', JSON.stringify(res.user));
+            } catch (e) {}
+            syncRoleUi_(rk, res.user);
+            return cb(rk);
+          }
+          cb(fallbackRole);
+        })
+        .withFailureHandler(() => cb(fallbackRole))
+        .getSessionInfo(token);
+    }
+
+    /* Mengecilkan font-size nominal agar pas dengan lebar card tanpa memotong angka */
+    function fitKpiNominal_(el) {
+      if (!el) return;
+      const parent = el.parentElement;
+      if (!parent) return;
+
+      el.style.fontSize = '';
+      const avail = parent.clientWidth - 2;
+      if (avail <= 0) return;
+
+      let size = parseFloat(window.getComputedStyle(el).fontSize) || 18;
+      const minSize = 8.5;
+      let guard = 0;
+
+      while (el.scrollWidth > avail && size > minSize && guard < 28) {
+        size = Math.max(minSize, size - 0.6);
+        el.style.fontSize = size.toFixed(1) + 'px';
+        guard += 1;
+      }
+    }
+
+    function fitAllKpiNominals_() {
+      document.querySelectorAll('#kpiGrid .k-val').forEach(fitKpiNominal_);
+    }
+
+    function setKpiVal_(id, value, mode) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const num = Number(value || 0);
+      const text = money(num);
+      el.textContent = text;
+      el.title = text;
+      el.className = 'k-val';
+      if (mode === 'revenue') {
+        if (num > 0) el.classList.add('pos');
+        else if (num < 0) el.classList.add('neg');
+      } else if (mode === 'profit') {
+        if (num > 0) el.classList.add('pos');
+        else if (num < 0) el.classList.add('neg');
+      } else if (mode === 'cost' && num < 0) {
+        el.classList.add('neg');
+      }
+      requestAnimationFrame(() => fitKpiNominal_(el));
+    }
+
+    function renderLabaRugi_(res) {
+      const pendapatan = Number(res.pendapatan || 0);
+      const hpp = Number(res.hpp || 0);
+      const labaKotor = Number(res.labaKotor ?? (pendapatan - hpp));
+      const bebanOps = Number(res.bebanOperasional || 0);
+      const penyusutan = Number(res.penyusutan || 0);
+      const labaOps = Number(res.labaOperasional ?? (labaKotor - bebanOps - penyusutan));
+      const lainBersih = Number(res.lainBersih || 0);
+      const labaBersih = Number(res.labaBersih ?? (labaOps + lainBersih));
+
+      setKpiVal_('kpiPendapatan', pendapatan, 'revenue');
+      setKpiVal_('kpiHpp', hpp, 'cost');
+      setKpiVal_('kpiOps', labaOps, 'profit');
+      setKpiVal_('kpiBersih', labaBersih, 'profit');
+
+      const rows = [
+        ['sec', 'PENDAPATAN', ''],
+        ['item', 'Penjualan / Kas Masuk Pos Pendapatan', money(res.penjualanKas)],
+        ['item', 'Kenaikan Piutang Usaha', money(res.kenaikanPiutang)],
+        ['tot', 'Total Pendapatan', money(pendapatan)],
+
+        ['sec', 'HARGA POKOK PENJUALAN (HPP)', ''],
+        ['item', 'HPP Kas / Pembelian', money(res.hppKas)],
+        ['item', 'Kenaikan Persediaan', money(res.kenaikanPersediaan)],
+        ['item', 'Kenaikan Utang Usaha', money(res.kenaikanHutang)],
+        ['tot', 'Total HPP', money(hpp)],
+
+        ['tot', 'LABA KOTOR', money(labaKotor)],
+
+        ['sec', 'BEBAN OPERASIONAL & PENYUSUTAN', ''],
+        ['item', 'Beban Operasional', money(bebanOps)],
+        ['item', 'Penyusutan', money(penyusutan)],
+        ['tot', 'LABA OPERASIONAL', money(labaOps)],
+
+        ['item', 'Pendapatan / Beban Lain-lain (Bersih)', money(lainBersih)],
+        ['grand', 'LABA BERSIH', money(labaBersih)]
+      ];
+
+      document.getElementById('lrBody').innerHTML = rows.map(([type, label, val]) => {
+        if (type === 'sec') return `<tr class="sec-row"><td colspan="2">${esc(label)}</td></tr>`;
+        if (type === 'tot') return `<tr class="tot-row"><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`;
+        if (type === 'grand') return `<tr class="grand-row"><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`;
+        return `<tr><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`;
+      }).join('');
+
+      const tglAwal = document.getElementById('tglAwal').value || '-';
+      const tglAkhir = document.getElementById('tglAkhir').value || '-';
+      const kat = document.getElementById('filterKategori').value || 'Semua';
+      const pic = document.getElementById('filterPic').value || 'Semua';
+      const meta = `Periode: ${tglAwal} s/d ${tglAkhir} | Kategori: ${kat} | PIC: ${pic}`;
+      document.getElementById('metaSub').textContent = meta;
+      document.getElementById('printPeriode').textContent = meta;
+      document.getElementById('printTime').textContent = 'Dicetak: ' + new Date().toLocaleString('id-ID');
+
+      fillSelectOptions_(document.getElementById('filterKategori'), res.kategoriOptions || res.categories, kat);
+      fillSelectOptions_(document.getElementById('filterPic'), res.picOptions || res.pics, pic);
+    }
+
+    function loadLabaRugi() {
+      hideBanner();
+      const runner = getRunner_();
+      const btn = document.getElementById('btnLoad');
+
+      if (!runner || typeof runner.getLabaRugiData !== 'function') {
+        if (retryCount_ < MAX_RETRY_) {
+          retryCount_ += 1;
+          setTimeout(loadLabaRugi, 300);
+          return;
+        }
+        showBanner('Koneksi google.script.run atau getLabaRugiData() tidak tersedia. Pastikan Code.gs sudah di-deploy ulang.');
+        return;
+      }
+      retryCount_ = 0;
+
+      const tglAwal = document.getElementById('tglAwal').value || '';
+      const tglAkhir = document.getElementById('tglAkhir').value || '';
+      const kategori = document.getElementById('filterKategori').value || '';
+      const pic = document.getElementById('filterPic').value || '';
+
+      const payload = {
+        tglAwal,
+        tglAkhir,
+        startDate: tglAwal,
+        endDate: tglAkhir,
+        kategori,
+        pic,
+        token: getToken_()
+      };
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Memuat...';
+      }
+
+      runner
+        .withSuccessHandler(res => {
+          if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; }
+          if (!res || res.ok === false) {
+            showBanner((res && res.message) || 'Gagal memuat laporan Laba Rugi.');
+            return;
+          }
+          renderLabaRugi_(res);
+        })
+        .withFailureHandler(err => {
+          if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; }
+          showBanner('Error getLabaRugiData(): ' + (err && err.message ? err.message : String(err)));
+        })
+        .getLabaRugiData(payload);
+    }
+
+    function doLogout() {
+      const token = getToken_();
+      try {
+        ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
+          sessionStorage.removeItem(k);
+          localStorage.removeItem(k);
+        });
+      } catch (e) {}
+      const target = buildPageUrl_('home', '') || HOME_FALLBACK_URL;
+      const finish = () => redirectTop_(target);
+      const runner = getRunner_();
+      if (runner && typeof runner.logout === 'function') {
+        runner.withSuccessHandler(finish).withFailureHandler(finish).logout(token);
+      } else {
+        finish();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initNavAndBrand_();
+      initDefaultDates_();
+      fitAllKpiNominals_();
+
+      const grid = document.getElementById('kpiGrid');
+      if (grid && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => fitAllKpiNominals_());
+        ro.observe(grid);
+      }
+      window.addEventListener('resize', fitAllKpiNominals_);
+
+      document.getElementById('btnLoad').addEventListener('click', loadLabaRugi);
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
+      document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
+      document.getElementById('tglAwal').addEventListener('change', loadLabaRugi);
+      document.getElementById('tglAkhir').addEventListener('change', loadLabaRugi);
+      document.getElementById('filterKategori').addEventListener('change', loadLabaRugi);
+      document.getElementById('filterPic').addEventListener('change', loadLabaRugi);
+
+      syncSession_(roleKey => {
+        if (roleKey !== 'admin') {
+          showBanner('Laporan Laba Rugi khusus untuk role Admin. Mengalihkan ke Dashboard...');
+          setTimeout(() => {
+            redirectTop_(buildPageUrl_('dashboard', getToken_()));
+          }, 900);
+          return;
+        }
+        loadLabaRugi();
+      });
+    });
+  </script>
+</body>
+</html>
