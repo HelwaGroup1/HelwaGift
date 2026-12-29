@@ -5,7 +5,6 @@
   const DEFAULT_LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
   const DEFAULT_GITHUB_BASE = ''; // opsional, misal: 'https://helwagroup1.github.io/HelwaGift/'
 
-  // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
     { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'home',            roles: ['admin', 'spv', 'cashier', 'staff'] },
     { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboard',       roles: ['admin', 'spv', 'cashier', 'staff'] },
@@ -22,6 +21,14 @@
     if (s === 'spv' || s === 'supervisor' || s === 'picfinance') return 'spv';
     if (s === 'cashier' || s === 'cahsier' || s === 'kasir') return 'cashier';
     return 'staff';
+  }
+
+  function isGasContext() {
+    try {
+      if (/script\.google\.com|googleusercontent\.com/i.test(global.location.hostname || '')) return true;
+      if (global.google && global.google.script && global.google.script.run) return true;
+    } catch (_) {}
+    return false;
   }
 
   function getToken() {
@@ -65,12 +72,15 @@
   }
 
   function getGasExecUrl(appUrl) {
-    const raw = String(global.HELWA_API_URL || localStorage.getItem('helwa_api_url') || appUrl || DEFAULT_API_URL || '').trim();
-    const m = String(global.location.href || document.referrer || raw).match(
+    const raw = String(appUrl || global.HELWA_API_URL || localStorage.getItem('helwa_api_url') || DEFAULT_API_URL || '').trim();
+    const m = String(raw || global.location.href || '').match(
       /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
     );
-    if (m && m[1]) return m[1];
-    return /^https:\/\/script\.google\.com\//i.test(raw) ? raw : '';
+    const execUrl = m && m[1] ? m[1] : (/^https:\/\/script\.google\.com\//i.test(raw) ? raw : '');
+    if (execUrl) {
+      try { localStorage.setItem('helwa_api_url', execUrl); } catch (_) {}
+    }
+    return execUrl;
   }
 
   function resolveGithubPwaUrl(item, opts) {
@@ -100,11 +110,13 @@
   }
 
   function buildItemHref(item, opts) {
-    // Prioritas 1: Link PWA / GitHub
-    const githubUrl = resolveGithubPwaUrl(item, opts);
-    if (githubUrl) return githubUrl;
-    // Prioritas 2: Fallback Apps Script
-    return buildGasFallbackUrl(item, opts) || item.pwa;
+    const cfg = opts || {};
+    const gasUrl = buildGasFallbackUrl(item, cfg);
+    const githubUrl = resolveGithubPwaUrl(item, cfg);
+    if (cfg.preferGas === true || (cfg.preferGas !== false && isGasContext() && gasUrl)) {
+      return gasUrl || githubUrl || item.pwa;
+    }
+    return githubUrl || gasUrl || item.pwa;
   }
 
   function navigateTop(url) {
@@ -119,12 +131,18 @@
   }
 
   async function navigateWithFallback(item, opts) {
-    const githubUrl = resolveGithubPwaUrl(item, opts);
-    const gasUrl = buildGasFallbackUrl(item, opts);
+    const cfg = opts || {};
+    const githubUrl = resolveGithubPwaUrl(item, cfg);
+    const gasUrl = buildGasFallbackUrl(item, cfg);
+    const primaryUrl = buildItemHref(item, cfg);
 
-    // Jika sedang berada di dalam iframe Apps Script dan tidak ada base GitHub eksplisit, cek dulu ketersediaan relatif
     if (global.navigator && global.navigator.onLine === false) {
-      navigateTop(githubUrl || gasUrl);
+      navigateTop(primaryUrl);
+      return;
+    }
+
+    if (primaryUrl === gasUrl) {
+      navigateTop(gasUrl);
       return;
     }
 
@@ -134,18 +152,9 @@
         navigateTop(githubUrl);
         return;
       }
-      if (gasUrl) {
-        navigateTop(gasUrl);
-        return;
-      }
-    } catch (_) {
-      if (gasUrl) {
-        navigateTop(gasUrl);
-        return;
-      }
-    }
+    } catch (_) {}
 
-    navigateTop(githubUrl);
+    navigateTop(gasUrl || githubUrl);
   }
 
   function isAllowed(itemId, roleKey) {
@@ -158,6 +167,8 @@
     const cfg = opts || {};
     const activeId = cfg.activeId || '';
     const roleKey = getRole(cfg.serverRole);
+
+    if (cfg.appUrl) getGasExecUrl(cfg.appUrl);
 
     const badge = document.getElementById('roleBadge');
     if (badge) badge.textContent = 'Role: ' + roleKey.toUpperCase();
@@ -172,11 +183,12 @@
         a.id = 'link' + item.id.charAt(0).toUpperCase() + item.id.slice(1);
         a.href = buildItemHref(item, cfg);
         a.target = '_top';
+        a.dataset.navSource = isGasContext() ? 'apps-script' : 'helwa-nav';
         a.textContent = item.label;
 
         a.addEventListener('click', function (ev) {
           const gasUrl = buildGasFallbackUrl(item, cfg);
-          if (!gasUrl) return; // biarkan navigasi normal ke GitHub/PWA
+          if (!gasUrl || isGasContext()) return;
           ev.preventDefault();
           navigateWithFallback(item, cfg);
         });
@@ -221,6 +233,7 @@
   global.HelwaNav = {
     items: HELWA_NAV_ITEMS,
     normalizeRole,
+    isGasContext,
     getToken,
     getRole,
     isAllowed,
