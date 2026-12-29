@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Selamat Datang — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
-  <?!= include('Styles'); ?>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helwa Group">
+  <title>Selamat Datang — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -20,17 +27,22 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background:
         radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
         radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
         #f7faff;
       color: var(--helwa-text);
-      padding: 28px 20px;
+      padding:
+        calc(28px + env(safe-area-inset-top))
+        calc(20px + env(safe-area-inset-right))
+        calc(28px + env(safe-area-inset-bottom))
+        calc(20px + env(safe-area-inset-left));
       display: flex;
       align-items: flex-start;
       justify-content: center;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .page-wrap {
@@ -80,7 +92,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px;
+      gap: 10px;
+      padding: 8px 14px;
       margin-bottom: 12px;
       border-radius: 14px;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
@@ -89,23 +102,20 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    .portal-logo-wrap .oi-logo-lockup,
-    .portal-logo-wrap .oi-logo-lockup * {
-      border: none !important;
-      box-shadow: none !important;
-      outline: none !important;
-      background: transparent !important;
+    .portal-logo-wrap img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: contain;
+      display: block;
     }
 
-    .portal-logo-wrap .oi-logo-img-full,
-    .portal-logo-wrap img,
-    .portal-logo-wrap svg {
-      max-width: 248px;
-      width: 100%;
-      height: auto;
-      display: block;
-      opacity: 1 !important;
-      mix-blend-mode: normal !important;
+    .portal-logo-text {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
     }
 
     .portal-meta-row {
@@ -240,33 +250,16 @@
   </style>
 </head>
 <body>
-  <?
-    var DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbwsilOGWo89Tml1CUqUfxKZnDzXTdcK-z2Htjqo5SPZw9RnabWML4N9cTO8-0u3ok5O/exec";
-
-    function sanitizeLoginHref_(raw, fallbackExec) {
-      var s = String(raw || "").trim();
-      if (!s || /userCodeAppPanel|createOAuthDialog/i.test(s)) {
-        return (fallbackExec || DEFAULT_EXEC_URL) + "?page=login";
-      }
-      if (/^https:\/\/script\.google\.com\/macros\/s\//i.test(s)) return s;
-      if (/^\?page=/i.test(s)) return (fallbackExec || DEFAULT_EXEC_URL) + s;
-      return (fallbackExec || DEFAULT_EXEC_URL) + "?page=login";
-    }
-
-    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
-    var safeAppUrl = (typeof appUrl !== "undefined" && appUrl && String(appUrl).trim())
-      ? String(appUrl).trim()
-      : DEFAULT_EXEC_URL;
-    var safeLoginUrl = sanitizeLoginHref_((typeof loginUrl !== "undefined" && loginUrl) ? loginUrl : "", safeAppUrl);
-    var safeToken = (typeof sessionToken !== "undefined" && sessionToken) ? String(sessionToken).trim() : "";
-    var safeRole = (typeof sessionRole !== "undefined" && sessionRole) ? String(sessionRole).trim() : "";
-  ?>
-
   <div class="page-wrap">
     <header class="portal-hero">
       <div class="portal-hero-copy">
-        <div class="portal-logo-wrap" aria-label="Brand Logo <?= safeStoreName ?>">
-          <?!= include('BrandLogo'); ?>
+        <div class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
+          <img
+            src="./icons/icon-192.png"
+            alt="Logo Helwa Group"
+            onerror="this.style.display='none';"
+          >
+          <span class="portal-logo-text">Helwa Group</span>
         </div>
         <div class="portal-meta-row">
           <div class="portal-badge">PORTAL INTERNAL</div>
@@ -274,16 +267,13 @@
         </div>
         <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
         <p class="portal-desc">
-          Web internal <?= safeStoreName ?> untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+          Web internal Helwa Group untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
         </p>
       </div>
 
-     
-        <a class="primary" id="btnLoginLink"
-   href="https://script.google.com/macros/s/AKfycbwsilOGWo89Tml1CUqUfxKZnDzXTdcK-z2Htjqo5SPZw9RnabWML4N9cTO8-0u3ok5O/exec?page=login"
-   target="_top">Login</a>
-
-
+      <nav class="portal-nav" id="portalNav" aria-label="Aksi Akun">
+        <a class="primary" id="btnLoginLink" href="./loginpwa.html">Login</a>
+      </nav>
     </header>
 
     <section class="portal-cards" id="portalCards" aria-label="Akses Cepat Menu"></section>
@@ -291,21 +281,17 @@
 
   <script>
     (function () {
-      const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwsilOGWo89Tml1CUqUfxKZnDzXTdcK-z2Htjqo5SPZw9RnabWML4N9cTO8-0u3ok5O/exec';
-      const APP_URL = <?= JSON.stringify(safeAppUrl) ?> || DEFAULT_EXEC_URL;
-      const LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
-      const SERVER_TOKEN = <?= JSON.stringify(safeToken) ?>;
-      const SERVER_ROLE = <?= JSON.stringify(safeRole) ?>;
+      const LOGIN_PWA_PATH = './loginpwa.html';
 
-      const PAGE_PARAM_MAP = {
-        home: 'home',
-        dashboard: 'dashboard',
-        mutasi: 'mutasihelwamart',
-        mutasihelwamart: 'mutasihelwamart',
-        aruskas: 'aruskas',
-        labarugi: 'labarugi',
-        neraca: 'neraca',
-        useradd: 'useradd'
+      const PAGE_ROUTES = {
+        home: './index.html',
+        dashboard: './dashboardpwa.html',
+        mutasi: './mutasi.html',
+        mutasihelwamart: './mutasi.html',
+        aruskas: './aruskas.html',
+        labarugi: './labarugi.html',
+        neraca: './neraca.html',
+        useradd: './useradd.html'
       };
 
       const DEFAULT_PAGES_BY_ROLE = {
@@ -323,6 +309,14 @@
         { key: 'neraca', label: 'Neraca', desc: 'Posisi aset, liabilitas, dan ekuitas perusahaan.' },
         { key: 'useradd', label: 'UserAdd', desc: 'Kelola akun pengguna, role, dan persetujuan akses.' }
       ];
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
 
       function normalizeRoleKey(role) {
         const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
@@ -342,7 +336,6 @@
             return uTok;
           }
         } catch (_) {}
-        if (SERVER_TOKEN) return SERVER_TOKEN;
         try {
           return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
         } catch (_) {
@@ -359,30 +352,11 @@
         }
       }
 
-      function getExecBase() {
-        const m = String(window.location.href || '').match(
-          /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
-        );
-        if (m && m[1]) return m[1];
-        if (APP_URL && /script\.google\.com\/macros\/s\//i.test(APP_URL)) return APP_URL;
-        return DEFAULT_EXEC_URL;
-      }
-
       function buildPageUrl(key, token) {
-        const pageParam = PAGE_PARAM_MAP[key] || key;
-        const base = getExecBase();
-        const sep = base.indexOf('?') === -1 ? '?' : '&';
-        return `${base}${sep}page=${encodeURIComponent(pageParam)}${token ? '&token=' + encodeURIComponent(token) : ''}`;
-      }
-
-      function resolveLoginUrl() {
-        const base = getExecBase();
-        const sep = base.indexOf('?') === -1 ? '?' : '&';
-        const candidate = `${base}${sep}page=login`;
-        if (!/userCodeAppPanel|createOAuthDialog/i.test(candidate)) return candidate;
-        return LOGIN_URL && !/userCodeAppPanel|createOAuthDialog/i.test(LOGIN_URL)
-          ? LOGIN_URL
-          : `${DEFAULT_EXEC_URL}?page=login`;
+        const route = PAGE_ROUTES[key] || LOGIN_PWA_PATH;
+        if (!token) return route;
+        const sep = route.indexOf('?') === -1 ? '?' : '&';
+        return `${route}${sep}token=${encodeURIComponent(token)}`;
       }
 
       function renderPortal() {
@@ -391,17 +365,17 @@
         const pill = document.getElementById('sessionPill');
         const nav = document.getElementById('portalNav');
         const cards = document.getElementById('portalCards');
-        const loginHref = resolveLoginUrl();
+        const loginHref = LOGIN_PWA_PATH;
 
         if (nav) {
-          nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${loginHref}" target="_top">Login</a>`;
+          nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${loginHref}">Login</a>`;
         }
 
-        if (token && (user || SERVER_ROLE)) {
-          const roleKey = normalizeRoleKey((user && (user.roleKey || user.role)) || SERVER_ROLE || 'staff');
+        if (token && user) {
+          const roleKey = normalizeRoleKey(user.roleKey || user.role || 'staff');
           const allowed = DEFAULT_PAGES_BY_ROLE[roleKey] || DEFAULT_PAGES_BY_ROLE.staff;
-          const displayName = (user && (user.name || user.username)) || roleKey.toUpperCase();
-          const displayRole = (user && user.role) || roleKey.toUpperCase();
+          const displayName = user.name || user.username || roleKey.toUpperCase();
+          const displayRole = user.role || roleKey.toUpperCase();
 
           try {
             localStorage.setItem('helwa_last_role', displayRole);
@@ -414,7 +388,7 @@
 
           const roleItems = MENU_META.filter(m => allowed.includes(m.key));
           cards.innerHTML = roleItems.map(m =>
-            `<a class="portal-card" href="${buildPageUrl(m.key, token)}" target="_top">
+            `<a class="portal-card" href="${buildPageUrl(m.key, token)}">
               <div class="portal-card-title">${m.label}</div>
               <div class="portal-card-desc">${m.desc}</div>
             </a>`
@@ -427,16 +401,17 @@
 
           if (pill) pill.style.display = 'none';
           cards.innerHTML = `
-            <a class="portal-card" href="${loginHref}" target="_top">
+            <a class="portal-card" href="${loginHref}">
               <div class="portal-card-title">Masuk ke Portal</div>
               <div class="portal-card-desc">
-                ${lastRole ? `Sesi sebelumnya: <b>${lastRole}</b>. ` : ''}Silakan login ulang untuk menampilkan menu sesuai role.
+                ${lastRole ? `Sesi sebelumnya: <b>${lastRole}</b>. ` : ''}Silakan login ulang melalui loginpwa.html untuk menampilkan menu sesuai role.
               </div>
             </a>
           `;
         }
       }
 
+      registerServiceWorker();
       document.addEventListener('DOMContentLoaded', renderPortal);
     })();
   </script>
