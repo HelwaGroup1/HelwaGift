@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b5ed7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helwa Group">
   <title>Login — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,9 +25,10 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px 16px;
+      padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       position: relative;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
     body::after {
       content: "";
@@ -33,6 +41,24 @@
       bottom: -150px;
       pointer-events: none;
     }
+    .offline-banner {
+      display: none;
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(4, 24, 62, 0.25);
+      white-space: nowrap;
+    }
+    body.is-offline .offline-banner { display: inline-flex; align-items: center; gap: 6px; }
     .brand-stack {
       width: 100%;
       max-width: 420px;
@@ -43,23 +69,41 @@
       z-index: 1;
     }
     .brand-lockup {
-      --logo-size: 135px;
-      --logo-max-w: 525px;
+      --logo-size: 110px;
+      --logo-max-w: 320px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       width: 100%;
     }
-    .brand-lockup .brand-mark,
-    .brand-lockup .oi-logo-img-full,
-    .brand-lockup img,
-    .brand-lockup svg {
-      width: auto !important;
-      max-width: var(--logo-max-w) !important;
-      height: var(--logo-size) !important;
-      max-height: var(--logo-size) !important;
+    .brand-logo-slot {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: var(--logo-max-w);
+      min-height: var(--logo-size);
+    }
+    .brand-logo-slot img,
+    .brand-logo-slot svg {
+      width: auto;
+      max-width: var(--logo-max-w);
+      height: var(--logo-size);
+      max-height: var(--logo-size);
       object-fit: contain;
+    }
+    .brand-fallback-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
     }
     .login-card {
       width: 100%;
@@ -94,18 +138,18 @@
     .form-group label { display: block; font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
     .form-group input,
     .form-group select {
-      width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1;
-      border-radius: 8px; font-size: 0.85rem; font-family: inherit;
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 16px; font-family: inherit;
       color: #0f172a; background: #ffffff;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .field-hint { font-size: 0.69rem; color: #64748b; margin-top: 2px; }
     .password-wrap { position: relative; display: flex; align-items: center; }
-    .password-wrap input { padding-right: 72px; }
+    .password-wrap input { padding-right: 76px; }
     .btn-toggle-pw {
       position: absolute; right: 6px; border: none; background: transparent;
-      color: #0b5ed7; font-size: 0.72rem; font-weight: 700;
-      cursor: pointer; padding: 4px 6px; border-radius: 6px;
+      color: #0b5ed7; font-size: 0.75rem; font-weight: 700;
+      cursor: pointer; padding: 6px 8px; border-radius: 6px;
     }
     .btn-toggle-pw:hover { background: #eff6ff; }
     .form-group input:focus-visible,
@@ -118,8 +162,8 @@
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.2);
     }
     .btn-login {
-      width: 100%; padding: 8px 12px; border: none; border-radius: 8px;
-      background: #0b5ed7; color: #ffffff; font-size: 0.86rem; font-weight: 600;
+      width: 100%; padding: 9px 12px; border: none; border-radius: 8px;
+      background: #0b5ed7; color: #ffffff; font-size: 0.88rem; font-weight: 600;
       cursor: pointer; transition: background 0.15s;
     }
     .btn-login:hover { background: #0945a8; }
@@ -161,7 +205,8 @@
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(4, 24, 62, 0.6);
       display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 2000;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+      z-index: 2000;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
@@ -183,7 +228,7 @@
     }
     @media (max-height: 760px) {
       .brand-stack { gap: 10px; }
-      .brand-lockup { --logo-size: 117px; }
+      .brand-lockup { --logo-size: 96px; }
       .login-card { padding: 13px 14px 11px; }
       .brand-copy h1 { font-size: 1.2rem; }
       .brand-copy p {
@@ -194,9 +239,14 @@
   </style>
 </head>
 <body>
+  <div class="offline-banner" id="offlineBanner" role="status" aria-live="polite">
+    Koneksi offline — login membutuhkan jaringan
+  </div>
+
   <main class="brand-stack">
-    <div class="brand-lockup">
-      <?!= include('BrandLogo'); ?>
+    <div class="brand-lockup" data-brand-logo-src="./brandlogo.html" data-brand-fallback-img="./icons/icon-192.png">
+      <div class="brand-logo-slot" id="brandLogoSlot" aria-label="Logo Helwa Group"></div>
+      <div class="brand-fallback-badge" id="brandFallback" style="display:none;">Helwa Group</div>
     </div>
 
     <section class="login-card" aria-label="Form Login">
@@ -205,13 +255,13 @@
           <h2 class="login-title">Masuk ke Sistem</h2>
           <p class="login-subtitle">Gunakan akun resmi yang terdaftar.</p>
         </div>
-        <a class="card-home-link" id="linkHomeAppsScript" href="#" onclick="goHomeAppsScript(event)">⌂ Home</a>
+        <a class="card-home-link" id="linkHomeAppsScript" href="./index.html" onclick="goHomeAppsScript(event)">⌂ Home</a>
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
         <div class="form-group">
           <label for="username">Username / Email</label>
-          <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+          <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
@@ -245,11 +295,11 @@
     </section>
   </main>
 
+  <!-- Modal Daftar, Lupa Password, Reset Admin tetap sama seperti sebelumnya -->
   <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="regModalTitle" aria-hidden="true">
     <div class="modal-card">
       <h3 class="modal-title" id="regModalTitle">Daftar User Baru</h3>
       <p class="modal-sub">Pengajuan masuk ke antrean pending dan aktif setelah diverifikasi Admin.</p>
-
       <form id="registerForm" onsubmit="handleRegisterSubmit(event)" novalidate>
         <div class="form-group">
           <label for="regNama">Nama Lengkap (PIC)</label>
@@ -316,7 +366,6 @@
     <div class="modal-card">
       <h3 class="modal-title" id="resetModalTitle">Reset User &amp; Password</h3>
       <p class="modal-sub">Verifikasi akun Admin terlebih dahulu, lalu reset password user target.</p>
-
       <form id="resetForm" onsubmit="handleResetSubmit(event)" novalidate>
         <div class="form-group">
           <label for="adminUser">Username / Email Admin</label>
@@ -345,9 +394,11 @@
   </div>
 
   <script>
-    const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    const API_EXEC_FALLBACK = ''; // Opsional: isi URL /exec Apps Script jika dibuka di luar iframe
-    const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
+    const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
+    const HOME_FALLBACK_URL = './index.html';
+    const DASHBOARD_PWA_URL = './dashboardpwa.html';
+    const BRAND_LOGO_URL = './brandlogo.html';
+    const BRAND_LOGO_FALLBACK_IMG = './icons/icon-192.png';
     const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
     const CONFIG_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -357,6 +408,89 @@
     let syncedExecUrl = '';
     let lastModalTrigger = null;
     const modalTimers = {};
+
+    function renderBrandLogoFallback_(fallbackSrc) {
+      const slot = document.getElementById('brandLogoSlot');
+      const badge = document.getElementById('brandFallback');
+      if (!slot) return;
+
+      const img = document.createElement('img');
+      img.src = fallbackSrc || BRAND_LOGO_FALLBACK_IMG;
+      img.alt = 'Logo Helwa Group';
+      img.onerror = function () {
+        img.remove();
+        if (badge) badge.style.display = 'inline-flex';
+      };
+      slot.replaceChildren(img);
+    }
+
+    function extractBrandLogoFragment_(htmlText) {
+      const doc = new DOMParser().parseFromString(String(htmlText || ''), 'text/html');
+      doc.querySelectorAll('script').forEach(function (el) { el.remove(); });
+
+      const target =
+        doc.querySelector('[data-brand-logo]') ||
+        doc.querySelector('svg') ||
+        doc.querySelector('img') ||
+        doc.body;
+
+      if (!target) return null;
+
+      const fragment = document.createDocumentFragment();
+      doc.querySelectorAll('style').forEach(function (styleEl) {
+        if (styleEl.textContent && styleEl.textContent.trim()) {
+          const cloneStyle = document.createElement('style');
+          cloneStyle.textContent = styleEl.textContent;
+          fragment.appendChild(cloneStyle);
+        }
+      });
+
+      if (target === doc.body) {
+        Array.from(doc.body.childNodes).forEach(function (node) {
+          fragment.appendChild(node.cloneNode(true));
+        });
+      } else {
+        fragment.appendChild(target.cloneNode(true));
+      }
+      return fragment;
+    }
+
+    async function injectBrandLogo_() {
+      const lockup = document.querySelector('.brand-lockup');
+      const slot = document.getElementById('brandLogoSlot');
+      const badge = document.getElementById('brandFallback');
+      if (!lockup || !slot) return;
+
+      const logoUrl = (lockup.getAttribute('data-brand-logo-src') || BRAND_LOGO_URL).trim();
+      const fallbackSrc = (lockup.getAttribute('data-brand-fallback-img') || BRAND_LOGO_FALLBACK_IMG).trim();
+      if (badge) badge.style.display = 'none';
+
+      try {
+        const resp = await fetch(logoUrl, { cache: 'no-cache' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const html = await resp.text();
+        const fragment = extractBrandLogoFragment_(html);
+        if (!fragment || !fragment.childNodes.length) {
+          throw new Error('Konten brandlogo.html kosong');
+        }
+        slot.replaceChildren(fragment);
+      } catch (_) {
+        renderBrandLogoFallback_(fallbackSrc);
+      }
+    }
+
+    function updateOnlineState_() {
+      const online = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+      document.body.classList.toggle('is-offline', !online);
+    }
+
+    function registerServiceWorker_() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
 
     function normalizeWaNumber_(raw) {
       let digits = String(raw || '').replace(/\D/g, '');
@@ -420,11 +554,9 @@
     function resolveExecUrl_() {
       const candidates = [
         syncedExecUrl,
-        APP_URL,
         getCachedExecUrl_(false),
         API_EXEC_FALLBACK,
         getCachedExecUrl_(true),
-        window.location.href,
         document.referrer
       ];
       for (let i = 0; i < candidates.length; i++) {
@@ -435,14 +567,13 @@
     }
 
     function getHomeUrl_() {
-      const base = resolveExecUrl_();
-      if (!base) return HOME_FALLBACK_URL;
-      const tok = getToken_();
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
+      return HOME_FALLBACK_URL;
     }
 
     async function fetchRequest_(baseUrl, params, timeoutMs) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        throw new Error('Tidak ada koneksi internet. Hubungkan perangkat untuk masuk.');
+      }
       timeoutMs = timeoutMs || 12000;
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = setTimeout(function () {
@@ -511,21 +642,14 @@
     async function callServer_(fetchAction, fetchParams) {
       const execUrl = await syncConfigUrl_(false);
       if (!execUrl) {
-        throw new Error('URL endpoint fetch belum tersedia. Periksa konfigurasi APP_URL.');
+        throw new Error('URL endpoint /exec belum dikonfigurasi. Isi API_EXEC_FALLBACK pada loginpwa.html.');
       }
       return await fetchRequest_(execUrl, Object.assign({ action: fetchAction }, fetchParams || {}), 12000);
     }
 
     function goHomeAppsScript(e) {
       if (e) e.preventDefault();
-      const target = getHomeUrl_();
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.href = target;
-          return;
-        }
-      } catch (err) {}
-      window.location.href = target;
+      window.location.href = getHomeUrl_();
     }
 
     function normalizeRoleKey_(role) {
@@ -600,17 +724,14 @@
     }
 
     function redirectAfterLogin_(redirectUrl, token) {
-      let target = redirectUrl || window.location.href;
+      let target = DASHBOARD_PWA_URL;
+      if (redirectUrl && !/script\.google\.com/i.test(redirectUrl) && !/^https?:\/\//i.test(redirectUrl)) {
+        target = redirectUrl;
+      }
       if (token && !/[?&]token=/.test(target)) {
         const sep = target.indexOf('?') === -1 ? '?' : '&';
         target = `${target}${sep}token=${encodeURIComponent(token)}`;
       }
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.href = target;
-          return;
-        }
-      } catch (e) {}
       window.location.href = target;
     }
 
@@ -722,8 +843,14 @@
       }
     });
 
+    window.addEventListener('online', updateOnlineState_);
+    window.addEventListener('offline', updateOnlineState_);
+    registerServiceWorker_();
+
     window.addEventListener('DOMContentLoaded', function () {
+      updateOnlineState_();
       updateRolePreview();
+      injectBrandLogo_();
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
       syncConfigUrl_(true).then(function () {
@@ -752,7 +879,7 @@
         return;
       }
       if (!isValidWaNumber_(whatsapp)) {
-        setModalMsg('regErrorBox', 'regOkBox', 'Format No. WA tidak valid. Gunakan awalan 08 atau 628 (8–13 digit).', true);
+        setModalMsg('regErrorBox', 'regOkBox', 'Format No. WA tidak valid. Gunakan awalan 08 atau 628 (8-13 digit).', true);
         return;
       }
       if (password.length < 6) {
@@ -767,7 +894,7 @@
       setModalMsg('regErrorBox', 'regOkBox', '', false);
 
       try {
-        const payload = {
+        const res = await callServer_('register', {
           nama: nama,
           email: email,
           whatsapp: whatsapp,
@@ -776,8 +903,7 @@
           notifyChannel: notifyChannel,
           password: password,
           outlet_id: outletId
-        };
-        const res = await callServer_('register', payload);
+        });
         if (!res || !res.ok) {
           setModalMsg('regErrorBox', 'regOkBox', (res && res.message) || 'Pengajuan gagal dikirim.', true);
           return;
@@ -839,10 +965,7 @@
         const resetRes = await callServer_('updateuserbyadmin', {
           token: loginRes.token,
           outlet_id: outletId,
-          user: {
-            username: targetUser,
-            password: newPass
-          }
+          user: { username: targetUser, password: newPass }
         });
         if (!resetRes || !resetRes.ok) {
           throw new Error((resetRes && resetRes.message) || 'Gagal mereset password.');
