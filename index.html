@@ -1,165 +1,418 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b4fa2">
-  <title>Home — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
-  <?
-    var DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
-    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
-    var safeAppUrl = (typeof appUrl !== "undefined" && appUrl && String(appUrl).trim())
-      ? String(appUrl).trim()
-      : DEFAULT_EXEC_URL;
-    var targetPage = (typeof homePage !== "undefined" && homePage)
-      ? String(homePage).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "")
-      : "home";
-    if (!targetPage) targetPage = "home";
-    var execSep = safeAppUrl.indexOf("?") === -1 ? "?" : "&";
-    var homeUrl = safeAppUrl + execSep + "page=" + encodeURIComponent(targetPage);
-  ?>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helwa Group">
+  <title>Selamat Datang — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <style>
     :root {
       --helwa-blue: #0b4fa2;
       --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
       --helwa-gold: #f2c400;
-      --helwa-bg: #f7faff;
       --helwa-border: #d3e1f1;
+      --helwa-text: #1c2430;
+      --helwa-muted: #526882;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      background: var(--helwa-bg);
+      min-height: 100dvh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
+        radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
+        #f7faff;
+      color: var(--helwa-text);
+      padding:
+        calc(28px + env(safe-area-inset-top))
+        calc(20px + env(safe-area-inset-right))
+        calc(28px + env(safe-area-inset-bottom))
+        calc(20px + env(safe-area-inset-left));
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .home-frame {
+    .page-wrap {
       width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-      background: #ffffff;
+      max-width: 2020px;
+      margin: 0 auto;
     }
 
-    .fallback-wrap {
-      display: none;
-      height: 100%;
-      padding: 20px;
+    .portal-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 30px 34px;
+      box-shadow: 0 20px 44px rgba(6, 47, 99, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .portal-hero::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(242, 196, 0, 0.22) 0%, rgba(242, 196, 0, 0) 70%);
+      pointer-events: none;
+    }
+
+    .portal-hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .portal-logo-wrap {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .fallback-wrap.is-visible {
-      display: flex;
-    }
-
-    .fallback-card {
-      max-width: 520px;
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid var(--helwa-border);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 16px 36px rgba(6, 47, 99, 0.12);
-    }
-
-    .fallback-card h1 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      color: var(--helwa-blue-dark);
-    }
-
-    .fallback-card p {
-      margin: 0 0 16px;
-      font-size: 14px;
-      color: #526882;
-      line-height: 1.5;
-    }
-
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    .menu-link {
-      text-decoration: none;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--helwa-border);
-      color: var(--helwa-blue-dark);
+    .portal-logo-wrap img {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .portal-logo-text {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .portal-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(242, 196, 0, 0.2);
+      border: 1px solid rgba(242, 196, 0, 0.45);
+      font-size: 11.5px;
       font-weight: 700;
-      font-size: 13px;
-      background: #f7faff;
+      color: #fff6c2;
     }
 
-    .btn-open {
-      display: inline-block;
+    .portal-title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .portal-desc {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .portal-nav {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .portal-nav a.primary {
       text-decoration: none;
-      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 11px 22px;
       border-radius: 11px;
       background: var(--helwa-gold);
       color: var(--helwa-blue-dark);
+      border: 1px solid var(--helwa-gold);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .portal-nav a.primary:hover {
+      background: #ffd21a;
+      border-color: #ffd21a;
+      transform: translateY(-1px);
+    }
+
+    .portal-nav a.primary:focus-visible {
+      outline: 3px solid rgba(242, 196, 0, 0.75);
+      outline-offset: 2px;
+    }
+
+    .portal-cards {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .portal-card {
+      background: #ffffff;
+      border: 1px solid var(--helwa-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(6, 47, 99, 0.06);
+      text-decoration: none;
+      color: var(--helwa-text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--helwa-blue);
+      box-shadow: 0 14px 30px rgba(6, 47, 99, 0.12);
+    }
+
+    .portal-card-title {
+      font-size: 15px;
       font-weight: 800;
-      font-size: 13.5px;
+      color: var(--helwa-blue-dark);
+    }
+
+    .portal-card-desc {
+      font-size: 12.5px;
+      color: var(--helwa-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .portal-hero {
+        padding: 24px 22px;
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
 <body>
-  <iframe
-    id="homeFrame"
-    class="home-frame"
-    src="<?= homeUrl ?>"
-    title="Home <?= safeStoreName ?>"
-    allow="clipboard-read; clipboard-write"
-    referrerpolicy="strict-origin-when-cross-origin"></iframe>
-
-  <div class="fallback-wrap" id="fallbackWrap" aria-live="polite">
-    <div class="fallback-card">
-      <h1>Home <?= safeStoreName ?></h1>
-      <p>Tampilan Apps Script belum dapat dimuat di frame (atau sedang offline). Pilih modul di bawah atau buka langsung.</p>
-      <div class="menu-grid">
-        <a class="menu-link" href="./dashboardpwa.html">Dashboard</a>
-        <a class="menu-link" href="./mutasipwa.html">Mutasi</a>
-        <a class="menu-link" href="./aruskaspwa.html">Arus Kas</a>
-        <a class="menu-link" href="./labarugipwa.html">Laba Rugi</a>
-        <a class="menu-link" href="./neracapwa.html">Neraca</a>
-        <a class="menu-link" href="./useraddpwa.html">UserAdd</a>
+  <div class="page-wrap">
+    <header class="portal-hero">
+      <div class="portal-hero-copy">
+        <div class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
+          <img
+            src="./icons/icon-192.png"
+            alt="Logo Helwa Group"
+            onerror="this.style.display='none';"
+          >
+          <span class="portal-logo-text">Helwa Group</span>
+        </div>
+        <div class="portal-meta-row">
+          <div class="portal-badge">PORTAL INTERNAL</div>
+          <span class="session-pill" id="sessionPill" style="display:none;"></span>
+        </div>
+        <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
+        <p class="portal-desc">
+          Web internal Helwa Group untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+        </p>
       </div>
-      <a class="btn-open" href="<?= homeUrl ?>" target="_top">Buka Home Apps Script</a>
-    </div>
+
+      <nav class="portal-nav" id="portalNav" aria-label="Aksi Akun">
+        <a class="primary" id="btnLoginLink" href="./loginpwa.html">Login</a>
+      </nav>
+    </header>
+
+    <section class="portal-cards" id="portalCards" aria-label="Akses Cepat Menu"></section>
   </div>
 
   <script>
     (function () {
-      const frame = document.getElementById("homeFrame");
-      const fallback = document.getElementById("fallbackWrap");
-      let loaded = false;
+      const LOGIN_PWA_PATH = './loginpwa.html';
 
-      if (!navigator.onLine) {
-        frame.style.display = "none";
-        fallback.classList.add("is-visible");
-        return;
+      const PAGE_ROUTES = {
+        home: './index.html',
+        dashboard: './dashboardpwa.html',
+        mutasi: './mutasi.html',
+        mutasihelwamart: './mutasi.html',
+        aruskas: './aruskas.html',
+        labarugi: './labarugi.html',
+        neraca: './neraca.html',
+        useradd: './useradd.html'
+      };
+
+      const DEFAULT_PAGES_BY_ROLE = {
+        admin: ['home', 'dashboard', 'mutasi', 'aruskas', 'labarugi', 'neraca', 'useradd'],
+        spv: ['home', 'dashboard', 'mutasi', 'aruskas'],
+        staff: ['home', 'dashboard', 'mutasi'],
+        cashier: ['dashboard', 'mutasi']
+      };
+
+      const MENU_META = [
+        { key: 'dashboard', label: 'Dashboard', desc: 'Ringkasan kas masuk, keluar, saldo, dan aktivitas terbaru.' },
+        { key: 'mutasi', label: 'Mutasi', desc: 'Input mutasi baru, filter data, serta ajukan edit atau hapus.' },
+        { key: 'aruskas', label: 'Arus Kas', desc: 'Laporan arus kas masuk & keluar per periode dan PIC.' },
+        { key: 'labarugi', label: 'Laba Rugi', desc: 'Rekap pendapatan, HPP, beban operasional, dan laba bersih.' },
+        { key: 'neraca', label: 'Neraca', desc: 'Posisi aset, liabilitas, dan ekuitas perusahaan.' },
+        { key: 'useradd', label: 'UserAdd', desc: 'Kelola akun pengguna, role, dan persetujuan akses.' }
+      ];
+
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
       }
 
-      frame.addEventListener("load", function () {
-        loaded = true;
-      });
+      function normalizeRoleKey(role) {
+        const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+        if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
+        if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
+        if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
+        return 'staff';
+      }
 
-      setTimeout(function () {
-        if (!loaded) {
-          frame.style.display = "none";
-          fallback.classList.add("is-visible");
+      function getToken() {
+        try {
+          const q = new URLSearchParams(window.location.search || '');
+          const uTok = (q.get('token') || '').trim();
+          if (uTok) {
+            sessionStorage.setItem('helwa_token', uTok);
+            localStorage.setItem('helwa_token', uTok);
+            return uTok;
+          }
+        } catch (_) {}
+        try {
+          return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
+        } catch (_) {
+          return '';
         }
-      }, 4500);
+      }
+
+      function readUser() {
+        try {
+          const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function buildPageUrl(key, token) {
+        const route = PAGE_ROUTES[key] || LOGIN_PWA_PATH;
+        if (!token) return route;
+        const sep = route.indexOf('?') === -1 ? '?' : '&';
+        return `${route}${sep}token=${encodeURIComponent(token)}`;
+      }
+
+      function renderPortal() {
+        const token = getToken();
+        const user = readUser();
+        const pill = document.getElementById('sessionPill');
+        const nav = document.getElementById('portalNav');
+        const cards = document.getElementById('portalCards');
+        const loginHref = LOGIN_PWA_PATH;
+
+        if (nav) {
+          nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${loginHref}">Login</a>`;
+        }
+
+        if (token && user) {
+          const roleKey = normalizeRoleKey(user.roleKey || user.role || 'staff');
+          const allowed = DEFAULT_PAGES_BY_ROLE[roleKey] || DEFAULT_PAGES_BY_ROLE.staff;
+          const displayName = user.name || user.username || roleKey.toUpperCase();
+          const displayRole = user.role || roleKey.toUpperCase();
+
+          try {
+            localStorage.setItem('helwa_last_role', displayRole);
+          } catch (_) {}
+
+          if (pill) {
+            pill.textContent = `${displayName} • ${displayRole}`;
+            pill.style.display = 'inline-flex';
+          }
+
+          const roleItems = MENU_META.filter(m => allowed.includes(m.key));
+          cards.innerHTML = roleItems.map(m =>
+            `<a class="portal-card" href="${buildPageUrl(m.key, token)}">
+              <div class="portal-card-title">${m.label}</div>
+              <div class="portal-card-desc">${m.desc}</div>
+            </a>`
+          ).join('');
+        } else {
+          let lastRole = '';
+          try {
+            lastRole = localStorage.getItem('helwa_last_role') || '';
+          } catch (_) {}
+
+          if (pill) pill.style.display = 'none';
+          cards.innerHTML = `
+            <a class="portal-card" href="${loginHref}">
+              <div class="portal-card-title">Masuk ke Portal</div>
+              <div class="portal-card-desc">
+                ${lastRole ? `Sesi sebelumnya: <b>${lastRole}</b>. ` : ''}Silakan login ulang melalui loginpwa.html untuk menampilkan menu sesuai role.
+              </div>
+            </a>
+          `;
+        }
+      }
+
+      registerServiceWorker();
+      document.addEventListener('DOMContentLoaded', renderPortal);
     })();
   </script>
 </body>
