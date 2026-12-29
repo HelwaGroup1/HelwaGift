@@ -177,18 +177,23 @@
       flex-wrap: wrap;
     }
 
-    .portal-nav a.primary {
+    .portal-nav a.primary,
+    .portal-nav button.secondary {
       text-decoration: none;
       font-size: 13px;
       font-weight: 800;
-      padding: 11px 22px;
+      padding: 11px 20px;
       border-radius: 11px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .portal-nav a.primary {
       background: var(--helwa-gold);
       color: var(--helwa-blue-dark);
       border: 1px solid var(--helwa-gold);
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
-      transition: transform 0.15s ease, background 0.15s ease;
-      white-space: nowrap;
     }
 
     .portal-nav a.primary:hover {
@@ -197,7 +202,19 @@
       transform: translateY(-1px);
     }
 
-    .portal-nav a.primary:focus-visible {
+    .portal-nav button.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .portal-nav button.secondary:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .portal-nav a.primary:focus-visible,
+    .portal-nav button.secondary:focus-visible {
       outline: 3px solid rgba(242, 196, 0, 0.75);
       outline-offset: 2px;
     }
@@ -283,15 +300,16 @@
     (function () {
       const LOGIN_PWA_PATH = './loginpwa.html';
 
+      // Selaras dengan nama file PWA yang ada di repositori HelwaGift
       const PAGE_ROUTES = {
         home: './index.html',
         dashboard: './dashboardpwa.html',
-        mutasi: './mutasi.html',
-        mutasihelwamart: './mutasi.html',
-        aruskas: './aruskas.html',
-        labarugi: './labarugi.html',
-        neraca: './neraca.html',
-        useradd: './useradd.html'
+        mutasi: './mutasipwa.html',
+        mutasihelwamart: './mutasipwa.html',
+        aruskas: './aruskaspwa.html',
+        labarugi: './labarugipwa.html',
+        neraca: './neracapwa.html',
+        useradd: './useraddpwa.html'
       };
 
       const DEFAULT_PAGES_BY_ROLE = {
@@ -309,6 +327,15 @@
         { key: 'neraca', label: 'Neraca', desc: 'Posisi aset, liabilitas, dan ekuitas perusahaan.' },
         { key: 'useradd', label: 'UserAdd', desc: 'Kelola akun pengguna, role, dan persetujuan akses.' }
       ];
+
+      function escapeHtml(val) {
+        return String(val || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
 
       function registerServiceWorker() {
         if (!('serviceWorker' in navigator)) return;
@@ -328,11 +355,13 @@
 
       function getToken() {
         try {
-          const q = new URLSearchParams(window.location.search || '');
-          const uTok = (q.get('token') || '').trim();
+          const url = new URL(window.location.href);
+          const uTok = (url.searchParams.get('token') || '').trim();
           if (uTok) {
             sessionStorage.setItem('helwa_token', uTok);
             localStorage.setItem('helwa_token', uTok);
+            url.searchParams.delete('token');
+            window.history.replaceState({}, '', url.toString());
             return uTok;
           }
         } catch (_) {}
@@ -352,6 +381,16 @@
         }
       }
 
+      function clearSession() {
+        try {
+          sessionStorage.removeItem('helwa_token');
+          sessionStorage.removeItem('helwa_user');
+          localStorage.removeItem('helwa_token');
+          localStorage.removeItem('helwa_user');
+        } catch (_) {}
+        renderPortal();
+      }
+
       function buildPageUrl(key, token) {
         const route = PAGE_ROUTES[key] || LOGIN_PWA_PATH;
         if (!token) return route;
@@ -365,11 +404,6 @@
         const pill = document.getElementById('sessionPill');
         const nav = document.getElementById('portalNav');
         const cards = document.getElementById('portalCards');
-        const loginHref = LOGIN_PWA_PATH;
-
-        if (nav) {
-          nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${loginHref}">Login</a>`;
-        }
 
         if (token && user) {
           const roleKey = normalizeRoleKey(user.roleKey || user.role || 'staff');
@@ -381,6 +415,15 @@
             localStorage.setItem('helwa_last_role', displayRole);
           } catch (_) {}
 
+          if (nav) {
+            nav.innerHTML = `
+              <a class="primary" id="btnLoginLink" href="${LOGIN_PWA_PATH}">Ganti Akun</a>
+              <button type="button" class="secondary" id="btnLogout">Logout</button>
+            `;
+            const btnLogout = document.getElementById('btnLogout');
+            if (btnLogout) btnLogout.addEventListener('click', clearSession);
+          }
+
           if (pill) {
             pill.textContent = `${displayName} • ${displayRole}`;
             pill.style.display = 'inline-flex';
@@ -389,8 +432,8 @@
           const roleItems = MENU_META.filter(m => allowed.includes(m.key));
           cards.innerHTML = roleItems.map(m =>
             `<a class="portal-card" href="${buildPageUrl(m.key, token)}">
-              <div class="portal-card-title">${m.label}</div>
-              <div class="portal-card-desc">${m.desc}</div>
+              <div class="portal-card-title">${escapeHtml(m.label)}</div>
+              <div class="portal-card-desc">${escapeHtml(m.desc)}</div>
             </a>`
           ).join('');
         } else {
@@ -399,12 +442,16 @@
             lastRole = localStorage.getItem('helwa_last_role') || '';
           } catch (_) {}
 
+          if (nav) {
+            nav.innerHTML = `<a class="primary" id="btnLoginLink" href="${LOGIN_PWA_PATH}">Login</a>`;
+          }
+
           if (pill) pill.style.display = 'none';
           cards.innerHTML = `
-            <a class="portal-card" href="${loginHref}">
+            <a class="portal-card" href="${LOGIN_PWA_PATH}">
               <div class="portal-card-title">Masuk ke Portal</div>
               <div class="portal-card-desc">
-                ${lastRole ? `Sesi sebelumnya: <b>${lastRole}</b>. ` : ''}Silakan login ulang melalui loginpwa.html untuk menampilkan menu sesuai role.
+                ${lastRole ? `Sesi sebelumnya: <b>${escapeHtml(lastRole)}</b>. ` : ''}Silakan login ulang melalui loginpwa.html untuk menampilkan menu sesuai role.
               </div>
             </a>
           `;
