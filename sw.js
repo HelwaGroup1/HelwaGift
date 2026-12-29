@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 
@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   './dashboardpwa.html',
   './mutasipwa.html',
   './aruskaspwa.html',
+  './neracapwa.html',
   './useraddpwa.html',
   './brandlogo.html',
   './manifest.webmanifest'
@@ -22,7 +23,7 @@ self.addEventListener('install', (event) => {
         STATIC_ASSETS.map(async (asset) => {
           try {
             const response = await fetch(asset, { cache: 'no-cache' });
-            if (response.ok) {
+            if (response && response.ok) {
               await cache.put(asset, response);
             }
           } catch (err) {
@@ -68,20 +69,21 @@ function matchCachedPage_(request, url) {
     });
 }
 
+function isDynamicRequest_(url) {
+  return (
+    url.hostname.includes('script.google.com') ||
+    url.hostname.includes('googleusercontent.com') ||
+    url.searchParams.has('action') ||
+    url.searchParams.has('token')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
-  // Jangan cache API Apps Script, query action dinamis, atau asset Googleusercontent
-  if (
-    url.hostname.includes('script.google.com') ||
-    url.hostname.includes('googleusercontent.com') ||
-    url.searchParams.has('action')
-  ) {
-    return;
-  }
+  if (isDynamicRequest_(url)) return;
 
   // Navigasi halaman (HTML): Network First -> fallback ke halaman cache / loginpwa / index
   if (request.mode === 'navigate') {
@@ -90,7 +92,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response && response.ok && url.origin === self.location.origin) {
             const copy = response.clone();
-            caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+            event.waitUntil(
+              caches.open(RUNTIME_CACHE)
+                .then((cache) => cache.put(request, copy))
+                .catch(() => {})
+            );
           }
           return response;
         })
@@ -98,9 +104,9 @@ self.addEventListener('fetch', (event) => {
           const cachedPage = await matchCachedPage_(request, url);
           if (cachedPage) return cachedPage;
           if (url.pathname.endsWith('loginpwa.html')) {
-            return caches.match('./loginpwa.html') || caches.match('./index.html');
+            return (await caches.match('./loginpwa.html')) || (await caches.match('./index.html'));
           }
-          return caches.match('./index.html');
+          return (await caches.match('./index.html')) || Response.error();
         })
     );
     return;
@@ -114,11 +120,15 @@ self.addEventListener('fetch', (event) => {
           .then((response) => {
             if (response && response.status === 200 && response.type === 'basic') {
               const copy = response.clone();
-              caches.open(RUNTIME_CACHE).then((cache) => cache.put(request, copy));
+              event.waitUntil(
+                caches.open(RUNTIME_CACHE)
+                  .then((cache) => cache.put(request, copy))
+                  .catch(() => {})
+              );
             }
             return response;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
 
         return cached || networkFetch;
       })
