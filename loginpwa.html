@@ -389,9 +389,9 @@
   </div>
 
   <script>
-    // Isi URL /exec Apps Script di sini jika dijalankan di luar Apps Script HTML Service
-    const API_EXEC_FALLBACK = '';
+    const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
     const HOME_FALLBACK_URL = './index.html';
+    const DASHBOARD_PWA_URL = './dashboardpwa.html';
     const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
     const CONFIG_CACHE_TTL_MS = 15 * 60 * 1000;
 
@@ -490,11 +490,7 @@
     }
 
     function getHomeUrl_() {
-      const base = resolveExecUrl_();
-      if (!base) return HOME_FALLBACK_URL;
-      const tok = getToken_();
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
+      return HOME_FALLBACK_URL;
     }
 
     async function fetchRequest_(baseUrl, params, timeoutMs) {
@@ -569,7 +565,7 @@
     async function callServer_(fetchAction, fetchParams) {
       const execUrl = await syncConfigUrl_(false);
       if (!execUrl) {
-        throw new Error('URL endpoint /exec belum dikonfigurasi. Isi API_EXEC_FALLBACK pada Loginpwa.html.');
+        throw new Error('URL endpoint /exec belum dikonfigurasi. Isi API_EXEC_FALLBACK pada loginpwa.html.');
       }
       return await fetchRequest_(execUrl, Object.assign({ action: fetchAction }, fetchParams || {}), 12000);
     }
@@ -651,7 +647,10 @@
     }
 
     function redirectAfterLogin_(redirectUrl, token) {
-      let target = redirectUrl || getHomeUrl_();
+      let target = DASHBOARD_PWA_URL;
+      if (redirectUrl && !/script\.google\.com/i.test(redirectUrl) && !/^https?:\/\//i.test(redirectUrl)) {
+        target = redirectUrl;
+      }
       if (token && !/[?&]token=/.test(target)) {
         const sep = target.indexOf('?') === -1 ? '?' : '&';
         target = `${target}${sep}token=${encodeURIComponent(token)}`;
