@@ -4,14 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0b4fa2">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Helwa Group">
-  <title>Manajemen User — Helwa Group</title>
+  <title>Mutasi HelwaMart — Helwa Group</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,8 +19,9 @@
       --helwa-border: #d3e1f1;
       --helwa-text: #0f2238;
       --helwa-muted: #526882;
-      --helwa-danger: #b42318;
-      --helwa-ok: #15803d;
+      --masuk: #059669;
+      --keluar: #dc2626;
+      --pending: #b45309;
       --sidebar-width: 240px;
     }
 
@@ -38,18 +33,13 @@
       max-width: 100%;
       overflow-x: hidden;
       font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 10% 8%, rgba(11, 79, 162, 0.10), transparent 40%),
-        radial-gradient(circle at 92% 90%, rgba(242, 196, 0, 0.12), transparent 38%),
-        var(--helwa-bg);
+      background: var(--helwa-bg);
       color: var(--helwa-text);
-      min-height: 100dvh;
-      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
     }
 
-    .app-shell { display: flex; min-height: 100dvh; max-width: 100%; }
+    .app-shell { display: flex; min-height: 100vh; max-width: 100%; }
 
-    /* Sidebar (samakan dengan Mutasi) */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
@@ -127,18 +117,6 @@
     .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
     .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
-    .sidebar-user-card {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .sidebar-user-name { font-size: 12px; font-weight: 800; color: #ffffff; }
-    .sidebar-user-role { font-size: 10.5px; color: var(--helwa-gold); font-weight: 700; }
-
     .sidebar-footer {
       display: flex;
       flex-direction: column;
@@ -155,322 +133,242 @@
       width: 100%;
       padding: 9px 12px;
       border-radius: 9px;
-      background: var(--helwa-gold);
-      color: var(--helwa-blue-dark);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
       font-size: 12.5px;
-      font-weight: 800;
-      border: 1px solid var(--helwa-gold);
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
       white-space: nowrap;
       font-family: inherit;
     }
-    .logout-btn:hover { background: #ffd21e; }
+
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
     .mobile-header { display: none; }
     .main-area { flex: 1; padding: 18px; min-width: 0; max-width: 100%; }
-    .container { max-width: 1120px; margin: 0 auto; }
+    .container { max-width: 1280px; margin: 0 auto; }
 
     .card {
       background: #ffffff;
-      padding: 22px;
-      border-radius: 14px;
       border: 1px solid var(--helwa-border);
+      border-radius: 14px;
+      padding: 18px 20px;
       box-shadow: 0 6px 24px rgba(6, 47, 99, 0.06);
-    }
-
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
-    h3 { margin: 0; color: var(--helwa-blue-dark); font-size: 19px; font-weight: 800; }
-    h4.section-title { margin: 22px 0 4px; color: var(--helwa-blue-dark); font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
-    .hint { font-size: 12px; color: var(--helwa-muted); font-weight: 600; margin-top: 2px; }
-
-    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .top-bar h2 { margin: 0; font-size: 20px; color: var(--helwa-blue-dark); font-weight: 800; }
+    .sub { font-size: 12.5px; color: var(--helwa-muted); margin-top: 2px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .badge-pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .badge-online { background: #e6f4ea; color: #137333; }
     .badge-offline { background: #fef3c7; color: #92400e; }
 
-    .verify-pill {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid #86efac;
-      background: #dcfce7;
-      color: var(--helwa-ok);
-    }
-    .verify-pill.warn {
-      border-color: #fde68a;
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .pending-count-pill {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-    }
-
-    .rejected-count-pill {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #fee2e2;
-      color: var(--helwa-danger);
-      border: 1px solid #fecaca;
-    }
-
-    .access-notice {
-      display: none;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid #fde68a;
-      background: #fffbeb;
-      color: #78350f;
-      margin-bottom: 14px;
-    }
-    .access-notice.open { display: block; }
-    .access-notice strong { display: block; font-size: 14px; margin-bottom: 4px; }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    label { display: block; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--helwa-blue-dark); }
-
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      margin-top: 5px;
-      border: 1px solid var(--helwa-border);
-      border-radius: 8px;
-      font-size: 14px;
-      color: var(--helwa-text);
-      background: #fbfdff;
-      font-family: inherit;
-    }
-
-    input[readonly] { background: #f1f5f9; color: #475569; }
-
-    .search-input { width: 260px; margin-top: 0; padding: 6px 10px; font-size: 12.5px; }
-
-    .table-select {
-      width: auto;
-      min-width: 104px;
-      margin-top: 0;
-      padding: 4px 8px;
-      font-size: 12px;
-      border-radius: 6px;
-    }
-
-    .password-wrap { position: relative; display: flex; align-items: center; }
-    .password-wrap input { padding-right: 68px; }
-    .btn-toggle-pw {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(calc(-50% + 2px));
-      border: none;
-      background: transparent;
-      color: var(--helwa-blue);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
-      outline: 2px solid var(--helwa-blue);
-      outline-offset: 2px;
-    }
-
-    .form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-
-    .btn-primary {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .btn-secondary {
-      padding: 7px 12px;
-      border: 1px solid var(--helwa-border);
-      border-radius: 8px;
-      background: #f0f6fd;
-      color: var(--helwa-blue-dark);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .btn-secondary:hover { background: #e3effc; }
-
-    .btn-approve {
-      padding: 5px 10px;
-      border: 1px solid #86efac;
-      border-radius: 6px;
-      background: #dcfce7;
-      color: var(--helwa-ok);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-approve:hover { background: #bbf7d0; }
-    .btn-approve:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-reject {
-      padding: 5px 10px;
-      border: 1px solid #f5bcbc;
-      border-radius: 6px;
-      background: #fee2e2;
-      color: var(--helwa-danger);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-left: 6px;
-    }
-    .btn-reject:hover { background: #fecaca; }
-    .btn-reject:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    .btn-wa {
-      padding: 5px 9px;
-      border: 1px solid #86efac;
-      border-radius: 6px;
-      background: #f0fdf4;
-      color: #166534;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-right: 6px;
-      text-decoration: none;
-      display: inline-block;
-    }
-    .btn-wa:hover { background: #dcfce7; }
-
-    .btn-edit {
-      padding: 5px 10px;
-      border: 1px solid #bfdbfe;
-      border-radius: 6px;
-      background: #eff6ff;
-      color: var(--helwa-blue-dark);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-right: 6px;
-    }
-    .btn-edit:hover { background: #dbeafe; }
-
-    .btn-del {
-      padding: 5px 10px;
-      border: 1px solid #f5bcbc;
-      border-radius: 6px;
-      background: #fee2e2;
-      color: var(--helwa-danger);
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-del:hover { background: #fecaca; }
-    .btn-del:disabled { opacity: 0.55; cursor: not-allowed; }
-
     .role-badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #e8f1fc;
+      background: #e4eefb;
       color: var(--helwa-blue-dark);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .role-badge.admin { background: #fef3c7; color: #92400e; }
 
-    .ver-badge {
+    button {
+      border: 1px solid var(--helwa-border);
+      background: #ffffff;
+      color: var(--helwa-blue-dark);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .ver-badge.yes { background: #dcfce7; color: var(--helwa-ok); border: 1px solid #86efac; }
-    .ver-badge.no { background: #fef2f2; color: var(--helwa-danger); border: 1px solid #fecaca; }
-
-    #statusBox { margin-top: 10px; font-size: 13px; font-weight: 700; min-height: 18px; }
-    .ok { color: var(--helwa-ok); }
-    .err { color: var(--helwa-danger); }
-
-    .section-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 18px;
+      gap: 6px;
+      font-family: inherit;
     }
 
-    .table-wrap {
-      margin-top: 8px;
-      overflow-x: auto;
+    button:hover { background: #e4eefb; }
+    button.primary { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
+    button.primary:hover { background: var(--helwa-blue-dark); }
+    button.danger { background: #fef2f2; color: var(--keluar); border-color: #fecaca; }
+    button.danger:hover { background: #fee2e2; }
+    button.sm { padding: 5px 9px; font-size: 11.5px; }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .action-group { display: inline-flex; align-items: center; gap: 6px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 1.4vw, 10px);
+      margin-top: 10px;
+      align-items: stretch;
+    }
+
+    .kpi {
       border: 1px solid var(--helwa-border);
+      background: #f8fbff;
       border-radius: 10px;
+      padding: clamp(6px, 1.5vw, 12px);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th {
-      padding: 9px 10px;
-      text-align: left;
-      background: #f3f7fd;
-      color: var(--helwa-blue-dark);
-      border-bottom: 1px solid var(--helwa-border);
+    .kpi .k-label {
+      font-size: clamp(8.5px, 2.2vw, 11.5px);
+      color: var(--helwa-muted);
+      font-weight: 600;
+      line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    td { padding: 9px 10px; border-bottom: 1px solid #edf2f8; white-space: nowrap; }
-    tbody tr:hover { background: #f8fbff; }
-    .muted { padding: 14px; text-align: center; color: var(--helwa-muted); }
+
+    .kpi .k-val {
+      font-size: clamp(8px, 2.7vw, 16px);
+      font-weight: 800;
+      color: var(--helwa-blue-dark);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi .k-val.masuk { color: var(--masuk); }
+    .kpi .k-val.keluar { color: var(--keluar); }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--helwa-muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--helwa-border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--helwa-text);
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .field input[readonly], .field select:disabled {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .combo-row { display: flex; gap: 6px; align-items: center; }
+    .combo-row select { flex: 1; min-width: 0; }
+    .hint-meta { font-size: 11px; color: var(--helwa-muted); margin-top: 4px; }
+
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .filter-bar { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+    .status-line { font-size: 12px; color: var(--helwa-muted); margin-bottom: 10px; }
+    .status-line.err { color: var(--keluar); font-weight: 600; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--helwa-border); font-size: 12.5px; vertical-align: middle; white-space: nowrap; }
+    th { text-align: left; background: #f3f7fc; color: var(--helwa-blue-dark); }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .saldo-col { font-weight: 700; color: var(--helwa-blue-dark); }
+
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.MASUK { background: #d1fae5; color: #065f46; }
+    .badge.KELUAR { background: #fee2e2; color: #991b1b; }
+    .badge.PENDING { background: #fef3c7; color: var(--pending); }
+    .badge.DELETE_REQ { background: #fee2e2; color: #991b1b; }
+    .badge.APPROVED { background: #dbeafe; color: #1d4ed8; }
+    .badge.REJECTED { background: #fee2e2; color: #991b1b; }
+
+    .banner {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      border: 1px solid #fdba74;
+      background: #fff7ed;
+      color: #9a3412;
+    }
 
     .modal-backdrop {
+      display: none;
       position: fixed;
       inset: 0;
       background: rgba(6, 47, 99, 0.45);
-      display: none;
+      z-index: 1200;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 1200;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: #ffffff;
-      border-radius: 14px;
       border: 1px solid var(--helwa-border);
-      padding: 20px;
-      box-shadow: 0 14px 36px rgba(6, 47, 99, 0.25);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 18px 48px rgba(6, 47, 99, 0.28);
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 16px; color: var(--helwa-blue-dark); }
+    .modal-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .modal-list { border: 1px solid var(--helwa-border); border-radius: 10px; overflow: hidden; }
+    .modal-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--helwa-border);
+      font-size: 12.5px;
+      flex-wrap: wrap;
+    }
+    .modal-item:last-child { border-bottom: none; }
+    .modal-item-meta { color: var(--helwa-muted); font-size: 11.5px; margin-top: 2px; }
+    .modal-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .delete-preview {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #7f1d1d;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--helwa-blue-dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 1400;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
       .main-area { padding: 12px 12px 84px; }
-      .card { padding: 16px; }
+      .card { padding: 14px; }
       .mobile-header {
         display: flex;
         align-items: center;
@@ -488,11 +386,11 @@
       .mobile-logout-btn {
         padding: 6px 11px;
         border-radius: 8px;
-        background: var(--helwa-gold);
-        color: var(--helwa-blue-dark);
-        border: 1px solid var(--helwa-gold);
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
         font-size: 12px;
-        font-weight: 800;
+        font-weight: 700;
         white-space: nowrap;
         cursor: pointer;
       }
@@ -515,17 +413,17 @@
         -webkit-overflow-scrolling: touch;
       }
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
-      .brand-box, .menu-label, .sidebar-user-card { display: none; }
+      .brand-box, .menu-label { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
       .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
       .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
       .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
 
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
-      .search-input { width: 100%; }
+    @media (max-width: 980px) {
+      .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    @media (max-width: 600px) { .form-grid, .filter-bar, .modal-form { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -534,7 +432,7 @@
       <div>
         <div class="brand-box">
           <div class="brand-logo-wrap">
-            <img class="brand-img" src="./icons/icon-192.png" alt="Logo Helwa Group" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
             <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <div>
@@ -548,11 +446,7 @@
       </div>
 
       <div class="sidebar-footer">
-        <div class="sidebar-user-card">
-          <span class="sidebar-user-name" id="userNameBadge">Memeriksa sesi...</span>
-          <span class="sidebar-user-role" id="roleBadge">-</span>
-        </div>
-        <button type="button" class="logout-btn" id="btnLogoutSide">↪ Keluar</button>
+        <button type="button" class="logout-btn" id="btnLogoutSide">↪ Logout</button>
       </div>
     </aside>
 
@@ -560,7 +454,7 @@
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
           <div class="brand-logo-wrap">
-            <img class="brand-img" src="./icons/icon-192.png" alt="Logo Helwa Group" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
             <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <span class="mobile-brand-name brand-title-text">HELWA GROUP</span>
@@ -569,330 +463,251 @@
       </header>
 
       <div class="container">
+        <div class="banner" id="banner"></div>
+
         <div class="card">
-          <div class="header-row">
+          <div class="top-bar">
             <div>
-              <h3>Manajemen User</h3>
-              <div class="hint">Verifikasi atau tolak pengajuan pending, edit &amp; verifikasi ulang, tambah, hapus akun, dan kelola daftar user tolak beserta No. WA.</div>
+              <h2>Input Mutasi</h2>
+              <div class="sub" id="metaSub">Sinkronisasi Data Mutasi • Menunggu data...</div>
+              <div class="sub" id="scopeSummary">Scope: -</div>
             </div>
-            <div class="toolbar-actions">
+            <div class="nav-actions">
               <span class="badge-pill badge-online" id="netBadge">● Online</span>
-              <span class="verify-pill" id="verifyPill">Sesi Aktif</span>
-              <button type="button" class="btn-secondary" id="btnRefreshUsers">↻ Refresh</button>
+              <span class="role-badge" id="roleBadge">Role: -</span>
+              <button type="button" class="primary" id="btnRefresh">Refresh</button>
             </div>
           </div>
 
-          <div id="accessNotice" class="access-notice" role="alert">
-            <strong>Akses Terbatas</strong>
-            <span id="accessNoticeText">Halaman ini khusus untuk sesi Admin. Silakan masuk kembali melalui halaman Login.</span>
-            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-primary" id="btnGoLogin">Buka Halaman Login</button>
-              <button type="button" class="btn-secondary" id="btnRetryAccess">Coba Muat Ulang</button>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="k-label" title="Pendapatan">Pendapatan</div><div class="k-val masuk" id="kpiPendapatan" title="Rp 0">Rp 0</div></div>
+            <div class="kpi"><div class="k-label" title="HPP">HPP</div><div class="k-val keluar" id="kpiHpp" title="Rp 0">Rp 0</div></div>
+            <div class="kpi"><div class="k-label" title="Laba Operasional">Laba Operasional</div><div class="k-val" id="kpiLabaOps" title="Rp 0">Rp 0</div></div>
+            <div class="kpi"><div class="k-label" title="Laba Bersih">Laba Bersih</div><div class="k-val" id="kpiLabaBersih" title="Rp 0">Rp 0</div></div>
+          </div>
+        </div>
+
+        <div class="card" id="editApprovalCard" style="display:none;">
+          <div class="top-bar" style="margin-bottom:8px;">
+            <div>
+              <h3 style="margin:0;font-size:15px;color:var(--helwa-blue-dark);">Konfirmasi Edit &amp; Hapus Transaksi (Menunggu Approve Admin/SPV)</h3>
+              <div class="sub">Approve EDIT menerapkan perubahan; Approve HAPUS menghapus data; Reject menjaga data tetap seperti semula.</div>
+            </div>
+            <button type="button" class="sm" id="btnRefreshEdits">Muat Antrean</button>
+          </div>
+
+          <div id="waDecisionBar" class="modal-item" style="display:none;margin-bottom:10px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;">
+            <div>
+              <strong id="waDecisionTitle">Link WhatsApp Pemohon Siap</strong>
+              <div class="modal-item-meta" id="waDecisionMeta">-</div>
+            </div>
+            <div class="modal-item-actions">
+              <a id="btnOpenWaLink" href="#" target="_blank" rel="noopener noreferrer" class="badge-pill badge-online" style="text-decoration:none;">Buka WhatsApp</a>
+              <button type="button" class="sm" id="btnDismissWaBar">Tutup</button>
             </div>
           </div>
 
-          <div id="adminPanel">
-            <form id="addUserForm" novalidate>
-              <div class="grid-2">
-                <div>
-                  <label for="username">Username / Email</label>
-                  <input type="text" id="username" placeholder="contoh: budi@helwa" autocomplete="off" required>
-                </div>
-                <div>
-                  <label for="password">Password</label>
-                  <div class="password-wrap">
-                    <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
-                    <button type="button" class="btn-toggle-pw" data-target="password">Lihat</button>
-                  </div>
-                </div>
+          <div id="pendingEditsList" class="modal-list">
+            <div class="modal-item"><span class="modal-item-meta">Belum ada pengajuan edit/hapus.</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 12px;font-size:15px;color:var(--helwa-blue-dark);">Input Mutasi Baru</h3>
+          <form id="mutasiForm">
+            <div class="form-grid">
+              <div class="field"><label for="inpTanggal">Tanggal</label><input type="date" id="inpTanggal" required></div>
+              <div class="field">
+                <label for="inpJenis">Jenis Mutasi</label>
+                <select id="inpJenis">
+                  <option value="MASUK">Kas Masuk</option>
+                  <option value="KELUAR">Kas Keluar</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="inpNominal">Nominal (Desimal tanpa .00)</label>
+                <input type="text" id="inpNominal" inputmode="decimal" placeholder="contoh: 150.000 atau 150.000,5" required>
               </div>
 
-              <div class="grid-2">
-                <div>
-                  <label for="role">Role</label>
-                  <select id="role" required>
-                    <option value="Staff">Staff</option>
-                    <option value="Cashier">Cashier</option>
-                    <option value="Spv">Spv</option>
-                    <option value="Admin">Admin</option>
-                  </select>
+              <div class="field">
+                <label for="selKategori">Kategori / Pos</label>
+                <div class="combo-row">
+                  <select id="selKategori" required></select>
+                  <button type="button" class="sm" id="btnOpenKatModal">Kelola</button>
                 </div>
-                <div>
-                  <label for="nama">Nama Lengkap</label>
-                  <input type="text" id="nama" placeholder="Contoh: Budi Santoso">
-                </div>
+                <div class="hint-meta" id="katMetaText">PosKategori: - • PosRemark: -</div>
               </div>
 
-              <div class="grid-2">
-                <div>
-                  <label for="whatsapp">No. WhatsApp (Pendaftaran)</label>
-                  <input type="tel" id="whatsapp" inputmode="tel" placeholder="Contoh: 081234567890 atau 6281234567890">
-                </div>
-                <div>
-                  <label for="pic">PIC Finance (untuk Staff/Kasir)</label>
-                  <input type="text" id="pic" placeholder="Contoh: Budi">
-                </div>
+              <div class="field">
+                <label for="inpPic">PIC</label>
+                <input type="text" id="inpPic" placeholder="contoh: Finance / Kasir">
+                <div class="hint-meta" id="picLockHint" style="display:none;">Terkunci otomatis sesuai nama Staff.</div>
               </div>
-
-              <div class="grid-2">
-                <div>
-                  <label for="redirect">Halaman Awal (opsional)</label>
-                  <select id="redirect">
-                    <option value="">Otomatis sesuai role</option>
-                    <option value="mutasihelwamart">Mutasi Helwa Mart</option>
-                    <option value="dashboard">Dashboard</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="notifyChannel">Saluran Info Keputusan</label>
-                  <select id="notifyChannel">
-                    <option value="both">WhatsApp &amp; Email</option>
-                    <option value="whatsapp">Hanya WhatsApp</option>
-                    <option value="email">Hanya Email</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" id="btnAddUser" class="btn-primary">+ Tambah User</button>
-                <button type="button" id="btnResetForm" class="btn-secondary">Reset Form</button>
-              </div>
-              <div id="statusBox" role="status" aria-live="polite"></div>
-            </form>
-
-            <!-- Antrean Verifikasi User Pending -->
-            <div class="section-bar">
-              <div>
-                <h4 class="section-title">
-                  Antrean Verifikasi User Pending
-                  <span class="pending-count-pill" id="pendingCountPill">0</span>
-                </h4>
-                <div class="hint">Pengajuan dari halaman Login yang menunggu persetujuan atau penolakan.</div>
-              </div>
-              <button type="button" class="btn-secondary" id="btnRefreshPending">↻ Refresh Pending</button>
+              <div class="field"><label for="inpCustomer">Customer</label><input type="text" id="inpCustomer" placeholder="contoh: Nama Customer"></div>
+              <div class="field"><label for="inpPenerima">Penerima</label><input type="text" id="inpPenerima" placeholder="contoh: Nama Penerima / Vendor"></div>
+              <div class="field"><label for="inpNoWa">No WA</label><input type="tel" id="inpNoWa" placeholder="contoh: 081234567890"></div>
+              <div class="field" style="grid-column:1 / -1;"><label for="inpKeterangan">Keterangan</label><input type="text" id="inpKeterangan" placeholder="Catatan transaksi" required></div>
             </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Waktu</th>
-                    <th>Email</th>
-                    <th>Nama</th>
-                    <th>No. WA</th>
-                    <th>Usulan Role</th>
-                    <th>Role Final</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="pendingTbody">
-                  <tr><td colspan="8" class="muted">Memuat antrean pending...</td></tr>
-                </tbody>
-              </table>
+            <div class="form-actions">
+              <button type="reset" id="btnReset">Reset</button>
+              <button type="submit" class="primary" id="btnSave">Simpan Mutasi</button>
             </div>
+          </form>
+        </div>
 
-            <!-- Daftar User Aktif -->
-            <div class="section-bar">
-              <div>
-                <h4 class="section-title">Daftar User Aktif</h4>
-                <div class="hint">Menampilkan No. WA, status verifikasi &amp; jumlah kali terverifikasi. Gunakan Edit untuk verifikasi ulang.</div>
-              </div>
-              <input type="search" id="userSearchInput" class="search-input" placeholder="Cari username, nama, No. WA, role, PIC...">
-            </div>
+        <div class="card">
+          <div class="filter-bar">
+            <div class="field"><label for="fltSearch">Cari ID / PosKategori / PosRemark / Customer / Penerima / No WA / Keterangan</label><input type="text" id="fltSearch" placeholder="Ketik kata kunci..."></div>
+            <div class="field"><label for="fltPic">PIC</label><select id="fltPic"><option value="">Semua PIC</option></select></div>
+            <div class="field"><label for="fltKategori">Kategori</label><select id="fltKategori"><option value="">Semua Kategori</option></select></div>
+            <div class="field"><label for="fltTipe">Tipe</label><select id="fltTipe"><option value="ALL">Semua Tipe</option><option value="MASUK">Masuk</option><option value="KELUAR">Keluar</option></select></div>
+            <div class="field"><label for="fltStart">Dari Tanggal</label><input type="date" id="fltStart"></div>
+          </div>
 
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Username</th>
-                    <th>No. WA</th>
-                    <th>Role</th>
-                    <th>Nama</th>
-                    <th>PIC Finance</th>
-                    <th>Redirect</th>
-                    <th>Verifikasi</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="userTbody">
-                  <tr><td colspan="9" class="muted">Memuat daftar user...</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="status-line" id="mutasiStatus">Menyiapkan koneksi...</div>
 
-            <!-- Daftar User Tolak -->
-            <div class="section-bar">
-              <div>
-                <h4 class="section-title">
-                  Daftar User Tolak
-                  <span class="rejected-count-pill" id="rejectedCountPill">0</span>
-                </h4>
-                <div class="hint">Riwayat pengajuan user yang ditolak beserta No. WA. Dapat kirim WA, edit, atau hapus.</div>
-              </div>
-              <button type="button" class="btn-secondary" id="btnRefreshRejected">↻ Refresh Tolak</button>
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Waktu Tolak</th>
-                    <th>Email</th>
-                    <th>Nama</th>
-                    <th>No. WA</th>
-                    <th>Role</th>
-                    <th>Catatan</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="rejectedTbody">
-                  <tr><td colspan="8" class="muted">Memuat daftar user tolak...</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tanggal</th>
+                  <th>Kategori</th>
+                  <th>PosKategori</th>
+                  <th>PosRemark</th>
+                  <th>PIC</th>
+                  <th>Customer</th>
+                  <th>Penerima</th>
+                  <th>No WA</th>
+                  <th>Keterangan</th>
+                  <th>Tipe</th>
+                  <th>Status Edit</th>
+                  <th class="num">Nominal</th>
+                  <th class="num">Saldo</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="mutasiBody">
+                <tr><td colspan="15" style="text-align:center;padding:18px;">Memuat data mutasi...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
     </main>
   </div>
 
-  <!-- Modal Edit User Tolak -->
-  <div id="editRejectedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editRejectedTitle" aria-hidden="true">
+  <div class="modal-backdrop" id="editMutasiModal" role="dialog" aria-modal="true" aria-labelledby="editMutasiTitle">
     <div class="modal-card">
-      <h4 id="editRejectedTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Edit Data User Tolak</h4>
-      <div class="hint">Perbarui nama, No. WA, role, atau catatan penolakan user.</div>
-      <form id="editRejectedForm" novalidate>
-        <label for="rejEditEmail">Email</label>
-        <input type="text" id="rejEditEmail" readonly>
-
-        <div class="grid-2">
-          <div>
-            <label for="rejEditNama">Nama Lengkap</label>
-            <input type="text" id="rejEditNama">
-          </div>
-          <div>
-            <label for="rejEditWhatsapp">No. WhatsApp</label>
-            <input type="tel" id="rejEditWhatsapp" inputmode="tel" placeholder="6281234567890">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="rejEditRole">Role</label>
-            <select id="rejEditRole">
-              <option value="Staff">Staff</option>
-              <option value="Cashier">Cashier</option>
-              <option value="Spv">Spv</option>
-              <option value="Admin">Admin</option>
+      <div class="modal-head">
+        <h3 id="editMutasiTitle">Edit Transaksi Mutasi</h3>
+        <button type="button" class="sm" id="btnCloseEditModal">✕ Tutup</button>
+      </div>
+      <form id="editMutasiForm">
+        <input type="hidden" id="editRowNumber">
+        <input type="hidden" id="editTxId">
+        <input type="hidden" id="editFingerprint">
+        <div class="form-grid">
+          <div class="field"><label for="editTanggal">Tanggal</label><input type="date" id="editTanggal" required></div>
+          <div class="field">
+            <label for="editJenis">Jenis Mutasi</label>
+            <select id="editJenis">
+              <option value="MASUK">Kas Masuk</option>
+              <option value="KELUAR">Kas Keluar</option>
             </select>
           </div>
-          <div>
-            <label for="rejEditCatatan">Catatan Penolakan</label>
-            <input type="text" id="rejEditCatatan" placeholder="Contoh: Data belum sesuai">
-          </div>
+          <div class="field"><label for="editNominal">Nominal</label><input type="text" id="editNominal" inputmode="decimal" required></div>
+          <div class="field"><label for="editKategori">Kategori</label><input type="text" id="editKategori" required></div>
+          <div class="field"><label for="editPic">PIC</label><input type="text" id="editPic" required></div>
+          <div class="field"><label for="editCustomer">Customer</label><input type="text" id="editCustomer"></div>
+          <div class="field"><label for="editPenerima">Penerima</label><input type="text" id="editPenerima"></div>
+          <div class="field"><label for="editNoWa">No WA</label><input type="text" id="editNoWa"></div>
+          <div class="field" style="grid-column:1 / -1;"><label for="editKeterangan">Keterangan</label><input type="text" id="editKeterangan" required></div>
+          <div class="field" style="grid-column:1 / -1;"><label for="editReason">Alasan Edit (wajib untuk konfirmasi Admin/SPV)</label><input type="text" id="editReason" placeholder="contoh: Koreksi nominal atau kategori" required></div>
         </div>
-
-        <div id="rejEditStatus" role="alert" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="btnCancelRejEdit">Batal</button>
-          <button type="submit" class="btn-primary" id="btnSaveRejEdit">Simpan</button>
+        <div class="form-actions">
+          <button type="button" id="btnCancelEditModal">Batal</button>
+          <button type="submit" class="primary" id="btnSubmitEditMutasi">Kirim Konfirmasi Edit</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Edit & Verifikasi Ulang User -->
-  <div id="editUserModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" aria-hidden="true">
+  <div class="modal-backdrop" id="deleteMutasiModal" role="dialog" aria-modal="true" aria-labelledby="deleteMutasiTitle">
     <div class="modal-card">
-      <h4 id="editModalTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Edit &amp; Verifikasi Ulang User</h4>
-      <div class="hint" id="editVerifySummary">Perbarui role, nama, No. WA, PIC, redirect, atau reset password user aktif.</div>
-      <form id="editUserForm" novalidate>
-        <label for="editUsername">Username / Email</label>
-        <input type="text" id="editUsername" readonly>
-
-        <div class="grid-2">
-          <div>
-            <label for="editNama">Nama Lengkap</label>
-            <input type="text" id="editNama">
-          </div>
-          <div>
-            <label for="editWhatsapp">No. WhatsApp</label>
-            <input type="tel" id="editWhatsapp" inputmode="tel" placeholder="6281234567890">
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="editRole">Role</label>
-            <select id="editRole">
-              <option value="Staff">Staff</option>
-              <option value="Cashier">Cashier</option>
-              <option value="Spv">Spv</option>
-              <option value="Admin">Admin</option>
-            </select>
-          </div>
-          <div>
-            <label for="editPic">PIC Finance</label>
-            <input type="text" id="editPic">
+      <div class="modal-head">
+        <h3 id="deleteMutasiTitle">Pengajuan Hapus Transaksi</h3>
+        <button type="button" class="sm" id="btnCloseDeleteModal">✕ Tutup</button>
+      </div>
+      <form id="deleteMutasiForm">
+        <input type="hidden" id="delRowNumber">
+        <input type="hidden" id="delTxId">
+        <input type="hidden" id="delFingerprint">
+        <div class="delete-preview" id="delPreviewBox">-</div>
+        <div class="form-grid">
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="delReason">Alasan Hapus (wajib untuk konfirmasi Admin/SPV)</label>
+            <input type="text" id="delReason" placeholder="contoh: Input ganda / salah catatan" required>
           </div>
         </div>
-
-        <label for="editRedirect">Halaman Awal</label>
-        <select id="editRedirect">
-          <option value="">Otomatis sesuai role</option>
-          <option value="mutasihelwamart">Mutasi Helwa Mart</option>
-          <option value="dashboard">Dashboard</option>
-        </select>
-
-        <label for="editPassword">Password Baru (opsional, min. 6 karakter)</label>
-        <div class="password-wrap">
-          <input type="password" id="editPassword" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
-          <button type="button" class="btn-toggle-pw" data-target="editPassword">Lihat</button>
-        </div>
-
-        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;">
-          <input type="checkbox" id="editReverify" checked style="width:auto;margin:0;">
-          <span>Tambah hitungan verifikasi ulang (+1x)</span>
-        </label>
-
-        <div id="editStatus" role="alert" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="btnCancelEdit">Batal</button>
-          <button type="submit" class="btn-primary" id="btnSaveEdit">Simpan &amp; Verifikasi</button>
+        <div class="hint-meta">Jika di-approve Admin/SPV, data akan dihapus. Jika di-reject, data tetap ada.</div>
+        <div class="form-actions">
+          <button type="button" id="btnCancelDeleteModal">Batal</button>
+          <button type="submit" class="danger" id="btnSubmitDeleteMutasi">Kirim Pengajuan Hapus</button>
         </div>
       </form>
     </div>
   </div>
+
+  <div class="modal-backdrop" id="katModal" role="dialog" aria-modal="true" aria-labelledby="katModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="katModalTitle">Kelola Kategori / Pos</h3>
+        <button type="button" class="sm" id="btnCloseKatModal">✕ Tutup</button>
+      </div>
+
+      <div class="modal-form">
+        <div class="field"><label for="mKatName">Kategori / Pos</label><input type="text" id="mKatName" placeholder="contoh: Penjualan Kasir"></div>
+        <div class="field"><label for="mPosKat">PosKategori</label><input type="text" id="mPosKat" placeholder="contoh: Pendapatan"></div>
+        <div class="field"><label for="mPosRem">PosRemark</label><input type="text" id="mPosRem" placeholder="contoh: Kasir Utama"></div>
+      </div>
+
+      <div class="form-actions" style="margin-top:0;margin-bottom:12px;">
+        <button type="button" class="sm" id="btnModalCancelEdit" style="display:none;">Batal Edit</button>
+        <button type="button" class="primary sm" id="btnModalSaveKat">+ Simpan / Tambah</button>
+      </div>
+
+      <div class="modal-list" id="katModalList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec';
+    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
     const EXEC_URL_STORAGE_KEY = 'helwa_exec_url';
-    const LOGIN_PWA_URL = './loginpwa.html';
     const OUTLET_ID = 'helwa';
     const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
-    const MIN_PASSWORD_LEN = 6;
-    const VERIFY_LOG_KEY = 'helwa_user_verify_log_v1';
+    const BRAND_LOGO_PATH = './BrandLogopwa.html';
+    const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
+    const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
+    const LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
 
-    const HELWA_STORAGE_KEYS = {
-      token: 'helwa_token',
-      user: 'helwa_user',
-      role: 'helwa_role',
-      allowedPages: 'helwa_allowed_pages',
-      verifyLog: VERIFY_LOG_KEY
-    };
+    const MUTASI_CACHE_PREFIX = 'helwa_mutasi_cache_v3_';
+    const PENDING_EDITS_CACHE_KEY = 'helwa_pending_mutasi_edits_v1';
+    const KAT_STORAGE_KEY = 'helwa_mutasi_kategori_master_v1';
+    const SHEET_CANDIDATES = ['Data Mutasi', 'mutasi', 'mutasihelwamart'];
 
-    const PWA_ROUTES = {
-      home: './index.html',
-      dashboard: './dashboardpwa.html',
-      aruskas: './aruskaspwa.html',
-      labarugi: './labarugipwa.html',
-      neraca: './neracapwa.html',
-      mutasi: './mutasipwa.html',
-      useradd: './useraddpwa.html',
-      login: './loginpwa.html'
+    const PAGE_PARAM_MAP = {
+      home: 'home',
+      dashboard: 'dashboard',
+      aruskas: 'aruskas',
+      labarugi: 'labarugi',
+      neraca: 'neraca',
+      useradd: 'useradd',
+      mutasi: 'mutasihelwamart',
+      mutasihelwamart: 'mutasihelwamart',
+      login: 'login'
     };
 
     const ALLOWED_PAGES_BY_ROLE = {
@@ -902,15 +717,20 @@
       cashier: ['dashboard', 'mutasi']
     };
 
-    let isSubmittingUser = false;
-    let isDeletingUser = false;
-    let isApprovingUser = false;
-    let isRejectingUser = false;
-    let isSavingEdit = false;
-    let isSavingRejEdit = false;
-    let isDeletingRejected = false;
-    let cachedUsers = [];
-    let lastModalTrigger = null;
+    let allRows = [];
+    let pendingEdits = [];
+    let lastWaDecision_ = null;
+    let katMaster = [];
+    let editingKatIndex = -1;
+    let sheetMeta = { sheetDataMutasi: 'Data Mutasi', startRow: 4 };
+    let currentRoleKey_ = 'staff';
+    let lockedStaffPic_ = '';
+
+    function todayLocalIso_() {
+      const now = new Date();
+      const tzOffsetMs = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - tzOffsetMs).toISOString().slice(0, 10);
+    }
 
     function esc(v) {
       return String(v ?? '')
@@ -918,87 +738,192 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    function cleanToken_(raw) {
-      return String(raw || '')
-        .trim()
-        .replace(/^["']+|["']+$/g, '')
-        .replace(/^(?:%22|%27)+|(?:%22|%27)+$/gi, '')
-        .trim();
+    function sanitizeExternalUrl_(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '#';
     }
 
-    function saveSessionStorage_(data) {
-      const d = data && typeof data === 'object' ? data : {};
-      const tok = cleanToken_(d.token || '');
-      try {
-        if (tok) {
-          sessionStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
-          localStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
-        }
-        if (d.user && typeof d.user === 'object') {
-          const uStr = JSON.stringify(d.user);
-          sessionStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
-          localStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
-          if (d.user.role) {
-            const rStr = String(d.user.role);
-            sessionStorage.setItem(HELWA_STORAGE_KEYS.role, rStr);
-            localStorage.setItem(HELWA_STORAGE_KEYS.role, rStr);
-          }
-        }
-        if (Array.isArray(d.allowedPages)) {
-          const pStr = JSON.stringify(d.allowedPages);
-          sessionStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
-          localStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
-        }
-      } catch (_) {}
+    function normPic_(v) {
+      return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
 
-    function stripTokenFromUrl_() {
-      try {
-        const url = new URL(window.location.href);
-        if (url.searchParams.has('token')) {
-          url.searchParams.delete('token');
-          window.history.replaceState({}, document.title, url.toString());
-        }
-      } catch (_) {}
+    function resolveStaffPic_(userObj) {
+      if (!userObj) return '';
+      return String(userObj.pic || userObj.PIC || userObj.name || userObj.nama || userObj.username || '').trim();
     }
 
-    function getAuthToken_() {
-      try {
-        const qTok = cleanToken_(new URLSearchParams(window.location.search || '').get('token') || '');
-        if (qTok) {
-          saveSessionStorage_({ token: qTok });
-          stripTokenFromUrl_();
-          return qTok;
-        }
-      } catch (_) {}
-      try {
-        const t = cleanToken_(sessionStorage.getItem(HELWA_STORAGE_KEYS.token) || localStorage.getItem(HELWA_STORAGE_KEYS.token) || '');
-        if (t) {
-          sessionStorage.setItem(HELWA_STORAGE_KEYS.token, t);
-          localStorage.setItem(HELWA_STORAGE_KEYS.token, t);
-        }
-        return t;
-      } catch (_) { return ''; }
+    function canApproveEdit_() {
+      return currentRoleKey_ === 'admin' || currentRoleKey_ === 'spv';
     }
 
-    function getSessionObj_() {
-      try {
-        const raw = sessionStorage.getItem(HELWA_STORAGE_KEYS.user) || localStorage.getItem(HELWA_STORAGE_KEYS.user) || '';
-        const parsed = raw ? JSON.parse(raw) : {};
-        if (raw && !sessionStorage.getItem(HELWA_STORAGE_KEYS.user)) sessionStorage.setItem(HELWA_STORAGE_KEYS.user, raw);
-        return parsed && typeof parsed === 'object' ? parsed : {};
-      } catch (_) { return {}; }
+    function getRequestType_(ed) {
+      const rt = String((ed && (ed.requestType || ed.type || ed.actionType)) || '').toUpperCase();
+      return (rt === 'DELETE' || rt === 'HAPUS') ? 'DELETE' : 'EDIT';
     }
 
-    function clearSessionStorage_() {
-      Object.values(HELWA_STORAGE_KEYS).forEach(k => {
-        if (k === HELWA_STORAGE_KEYS.verifyLog) return;
-        try { sessionStorage.removeItem(k); } catch (_) {}
-        try { localStorage.removeItem(k); } catch (_) {}
+    function parseDecimalInput(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      let s = String(v ?? '').trim();
+      if (!s) return 0;
+      s = s.replace(/[^0-9.,-]/g, '');
+      if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+      else if (s.includes(',')) s = s.replace(',', '.');
+      else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatDecimalNoZero(n) {
+      const num = Number(n || 0);
+      if (!Number.isFinite(num)) return '0';
+      const rounded = Math.round(num * 1000000) / 1000000;
+      const parts = String(rounded).split('.');
+      const intFmt = Number(parts[0] || 0).toLocaleString('id-ID');
+      if (parts[1]) {
+        const decTrim = parts[1].replace(/0+$/, '');
+        if (decTrim) return `${intFmt},${decTrim}`;
+      }
+      return intFmt;
+    }
+
+    function moneyNoZero(n) { return 'Rp ' + formatDecimalNoZero(n); }
+
+    function buildFingerprint_(row) {
+      const r = row || {};
+      const tgl = String(r.date || r.tanggal || '').slice(0, 10);
+      const jenis = String(r.tipe || r.jenis || 'MASUK').toUpperCase();
+      const nom = Math.round(Math.abs(parseDecimalInput(r.nominal)) * 100);
+      const pic = normPic_(r.pic);
+      const note = String(r.note || r.keterangan || '').trim().toLowerCase();
+      return [tgl, jenis, nom, pic, note].join('|');
+    }
+
+    function fitKpiFonts_() {
+      document.querySelectorAll('.kpi .k-val').forEach(el => {
+        const parent = el.parentElement;
+        if (!parent) return;
+        el.style.fontSize = '';
+        const computed = parseFloat(getComputedStyle(el).fontSize) || 16;
+        const minSize = 6.5;
+        let size = computed;
+        const maxWidth = parent.clientWidth - 2;
+        if (maxWidth <= 0) return;
+        while (el.scrollWidth > maxWidth && size > minSize) {
+          size -= 0.5;
+          el.style.fontSize = size + 'px';
+        }
       });
     }
 
-    function normalizeRoleKey_(role) {
+    function setKpiText_(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.title = text;
+      requestAnimationFrame(fitKpiFonts_);
+    }
+
+    function computeSummary_(rows) {
+      let pendapatan = 0, hpp = 0, bebanOps = 0, bebanLain = 0, pendapatanLain = 0;
+      rows.forEach(r => {
+        const pos = `${r.posKategori || ''} ${r.category || ''} ${r.posRemark || ''}`.toLowerCase();
+        const isHpp = /\bhpp\b|harga pokok|belanja stok|kulakan|pembelian barang/.test(pos);
+        const isNonOpsBeban = /pajak|bunga|admin bank|non.?operasional|lain.?lain.*beban|rugi/.test(pos);
+        const isNonOpsRev = /bunga bank|hibah|non.?operasional|pendapatan lain/.test(pos);
+
+        if (r.tipe === 'MASUK' || r.masuk > 0) {
+          const amt = r.masuk > 0 ? r.masuk : r.nominal;
+          if (isNonOpsRev) pendapatanLain += amt;
+          else pendapatan += amt;
+        }
+        if (r.tipe === 'KELUAR' || r.keluar > 0) {
+          const amt = r.keluar > 0 ? r.keluar : r.nominal;
+          if (isHpp) hpp += amt;
+          else if (isNonOpsBeban) bebanLain += amt;
+          else bebanOps += amt;
+        }
+      });
+      const labaOps = pendapatan - hpp - bebanOps;
+      const labaBersih = labaOps + pendapatanLain - bebanLain;
+      return { pendapatan, hpp, labaOps, labaBersih };
+    }
+
+    function getExecBaseUrl_() {
+      try {
+        const fromQuery = new URLSearchParams(window.location.search || '').get('exec_url');
+        if (fromQuery && /^https:\/\//i.test(fromQuery)) {
+          localStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery.trim());
+          sessionStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery.trim());
+          return fromQuery.trim();
+        }
+      } catch (_) {}
+      try {
+        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(saved)) return saved;
+      } catch (_) {}
+      return DEFAULT_EXEC_URL;
+    }
+
+    function callApiJsonp_(action, payload, token) {
+      return new Promise((resolve, reject) => {
+        const cb = '__helwaMtCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke sheet mutasi.')); }, 25000);
+        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
+        const url = new URL(getExecBaseUrl_());
+        url.searchParams.set('action', action);
+        url.searchParams.set('outlet_id', OUTLET_ID);
+        if (token) url.searchParams.set('token', token);
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+        });
+        url.searchParams.set('callback', cb);
+        url.searchParams.set('_ts', String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung ke sheet mutasi.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function apiCall_(action, payload, token) {
+      const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
+      const baseUrl = getExecBaseUrl_();
+      try {
+        const resp = await fetch(baseUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const text = await resp.text();
+        const trimmed = text.trim();
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) return JSON.parse(trimmed);
+        throw new Error('Respons bukan JSON');
+      } catch (postErr) {
+        try { return await callApiJsonp_(action, payload, token); }
+        catch (jsonpErr) { throw new Error(jsonpErr.message || postErr.message || 'Gagal terhubung ke sheet mutasi.'); }
+      }
+    }
+
+    function getToken_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const urlTok = (q.get('token') || '').trim();
+        if (urlTok) { sessionStorage.setItem('helwa_token', urlTok); localStorage.setItem('helwa_token', urlTok); return urlTok; }
+      } catch (_) {}
+      try { return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim(); } catch (_) { return ''; }
+    }
+
+    function normalizeRoleKey(role) {
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
       if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
       if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
@@ -1006,16 +931,16 @@
       return 'staff';
     }
 
-    function roleLabelFromKey_(roleKey) {
-      if (roleKey === 'admin') return 'Admin';
-      if (roleKey === 'spv') return 'Spv';
-      if (roleKey === 'cashier') return 'Cashier';
-      return 'Staff';
+    function readCachedUser_() {
+      try {
+        const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
     }
 
     function readStoredAllowedPages_() {
       try {
-        const raw = sessionStorage.getItem(HELWA_STORAGE_KEYS.allowedPages) || localStorage.getItem(HELWA_STORAGE_KEYS.allowedPages);
+        const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
         const arr = raw ? JSON.parse(raw) : null;
         if (Array.isArray(arr) && arr.length) {
           return arr.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase());
@@ -1024,32 +949,185 @@
       return null;
     }
 
-    function buildPageUrl_(page) {
-      const key = String(page || 'useradd').toLowerCase();
-      if (key === 'login') return LOGIN_PWA_URL;
-      const route = PWA_ROUTES[key] || './useraddpwa.html';
-      const tok = getAuthToken_();
-      return tok ? `${route}?token=${encodeURIComponent(tok)}` : route;
+   function buildPageUrl(page) {
+      const key = String(page || 'mutasi').toLowerCase();
+      const tok = getToken_();
+      const pwaRoutes = {
+        home: './index.html',
+        aruskas: './aruskaspwa.html',
+        dashboard: './dashboardpwa.html',
+        neraca: './neracapwa.html',
+        labarugi: './labarugipwa.html',
+        useradd: './useraddpwa.html',
+      };
+      if (Object.prototype.hasOwnProperty.call(pwaRoutes, key)) {
+        const base = pwaRoutes[key];
+        return tok ? `${base}?token=${encodeURIComponent(tok)}` : base;
+      }
+      const baseUrl = getExecBaseUrl_();
+      const pageParam = PAGE_PARAM_MAP[key] || 'mutasihelwamart';
+      try {
+        const url = new URL(baseUrl);
+        url.searchParams.set('page', pageParam);
+        url.searchParams.set('outlet_id', OUTLET_ID);
+        if (tok) url.searchParams.set('token', tok);
+        return url.toString();
+      } catch (_) {
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        return `${baseUrl}${sep}page=${encodeURIComponent(pageParam)}&outlet_id=${encodeURIComponent(OUTLET_ID)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
+      }
     }
+    
 
-    function redirectTop_(url) {
-      if (!url) return;
+    function goPage(page) {
+      const url = buildPageUrl(page);
       try { if (window.top && window.top !== window.self) { window.top.location.href = url; return; } } catch (_) {}
       window.location.href = url;
     }
 
-    function goPage(page) {
-      redirectTop_(buildPageUrl_(page));
+    function showBanner(msg) {
+      const el = document.getElementById('banner');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
     }
 
-    function buildSideNav_() {
-      const u = getSessionObj_();
-      const storedRole = sessionStorage.getItem(HELWA_STORAGE_KEYS.role) || localStorage.getItem(HELWA_STORAGE_KEYS.role) || '';
-      const rk = normalizeRoleKey_(u.role || storedRole || 'staff');
+    function hideBanner() {
+      const el = document.getElementById('banner');
+      if (!el) return;
+      el.style.display = 'none';
+      el.textContent = '';
+    }
+
+    function setStatus(msg, isErr) {
+      const el = document.getElementById('mutasiStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'status-line' + (isErr ? ' err' : '');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function syncNetBadge() {
+      const badge = document.getElementById('netBadge');
+      const online = navigator.onLine;
+      if (!badge) return;
+      badge.classList.toggle('badge-online', online);
+      badge.classList.toggle('badge-offline', !online);
+      badge.textContent = online ? '● Online' : '● Offline';
+    }
+
+    function applyLogoSrc_(url) {
+      if (!url) return;
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.style.display = '';
+        if (fb) fb.style.display = 'none';
+        img.dataset.retried = '';
+        img.src = url;
+      });
+    }
+
+    async function initLogos() {
+      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.onerror = function() {
+          if (!img.dataset.retried) {
+            img.dataset.retried = '1';
+            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
+            return;
+          }
+          img.style.display = 'none';
+          if (fb) fb.style.display = 'block';
+        };
+        img.src = PRIMARY_LOGO_URL;
+      });
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
+        if (!res.ok) return;
+        const m = (await res.text()).match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (m && m[1] && !/<\?!=?[\s\S]*?\?>/.test(m[1])) applyLogoSrc_(m[1].trim());
+      } catch (_) {}
+    }
+
+    function applyStaffPicLock_(roleKey, userObj) {
+      const rk = normalizeRoleKey(roleKey);
+      const inpPic = document.getElementById('inpPic');
+      const fltPic = document.getElementById('fltPic');
+      const hintEl = document.getElementById('picLockHint');
+      const scopeEl = document.getElementById('scopeSummary');
+
+      if (rk === 'staff') {
+        const staffName = resolveStaffPic_(userObj);
+        lockedStaffPic_ = staffName;
+
+        if (inpPic) {
+          if (staffName) inpPic.value = staffName;
+          inpPic.readOnly = Boolean(staffName);
+        }
+        if (hintEl) hintEl.style.display = staffName ? '' : 'none';
+
+        if (fltPic) {
+          if (staffName) {
+            const exists = Array.from(fltPic.options).some(o => normPic_(o.value) === normPic_(staffName));
+            if (!exists) {
+              const opt = document.createElement('option');
+              opt.value = staffName;
+              opt.textContent = staffName;
+              fltPic.appendChild(opt);
+            }
+            fltPic.value = staffName;
+          }
+          fltPic.disabled = Boolean(staffName);
+        }
+
+        if (scopeEl) {
+          scopeEl.textContent = staffName
+            ? `Scope: Role STAFF • Terkunci ke PIC "${staffName}" (hanya mutasi milik sendiri & pengajuan edit/hapus).`
+            : 'Scope: Role STAFF • PIC belum terdeteksi pada sesi (hubungi Admin untuk melengkapi profil PIC).';
+        }
+      } else {
+        lockedStaffPic_ = '';
+        if (inpPic) inpPic.readOnly = false;
+        if (hintEl) hintEl.style.display = 'none';
+        if (fltPic) fltPic.disabled = false;
+        if (scopeEl) {
+          const mode = canApproveEdit_() ? 'Dapat approve/reject edit & hapus' : 'Akses multi-PIC (tanpa approve)';
+          scopeEl.textContent = `Scope: Role ${rk.toUpperCase()} • ${mode}.`;
+        }
+      }
+    }
+
+    function buildNav() {
+      const u = readCachedUser_();
+      const rk = normalizeRoleKey(u && (u.roleKey || u.role));
+      currentRoleKey_ = rk;
+
       const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
       const storedPages = readStoredAllowedPages_();
-      const allowed = storedPages ? roleDefault.filter(p => storedPages.includes(p)) : roleDefault.slice();
-      if (!allowed.includes('useradd') && rk === 'admin') allowed.push('useradd');
+      let finalAllowed = storedPages ? roleDefault.filter(p => storedPages.includes(p)) : roleDefault.slice();
+
+      if (rk === 'staff') {
+        ['home', 'dashboard', 'mutasi'].forEach(p => { if (!finalAllowed.includes(p)) finalAllowed.push(p); });
+      } else if (rk === 'cashier') {
+        ['dashboard', 'mutasi'].forEach(p => { if (!finalAllowed.includes(p)) finalAllowed.push(p); });
+      }
+      if (!finalAllowed.length) finalAllowed = roleDefault;
+
+      document.getElementById('roleBadge').textContent = 'Role: ' + ((u && u.role) || rk.toUpperCase());
 
       const items = [
         { key: 'home', label: 'Home', icon: '⌂' },
@@ -1059,887 +1137,939 @@
         { key: 'neraca', label: 'Neraca', icon: '◫' },
         { key: 'mutasi', label: 'Mutasi', icon: '▤' },
         { key: 'useradd', label: 'UserAdd', icon: '👤' }
-      ].filter(it => allowed.includes(it.key));
+      ].filter(it => finalAllowed.includes(it.key));
 
       document.getElementById('sideNav').innerHTML = items.map(it => `
-        <a href="${esc(buildPageUrl_(it.key))}" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'useradd' ? 'active' : ''}">
+        <a href="${esc(buildPageUrl(it.key))}" target="_top" rel="noopener noreferrer" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'mutasi' ? 'active' : ''}">
           <span>${it.icon}</span>${esc(it.label)}
         </a>
       `).join('');
+
+      applyStaffPicLock_(rk, u);
     }
 
-    function normalizeWaNumber_(raw) {
-      let digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-      else if (digits.startsWith('8')) digits = '62' + digits;
-      return digits;
-    }
-
-    function extractWa_(obj) {
-      if (!obj || typeof obj !== 'object') return '';
-      return normalizeWaNumber_(obj.whatsapp || obj.wa || obj.noWa || obj.phone || '');
-    }
-
-    function buildWaDecisionUrl_(wa, statusLabel, email, nama, catatan) {
-      const cleanWa = normalizeWaNumber_(wa);
-      if (!cleanWa) return '';
-      const text =
-        'Halo ' + (nama || email || 'User') + ',\n' +
-        'Status pengajuan akun Helwa Group (' + (email || '-') + '): *' + statusLabel + '*.\n' +
-        (catatan ? 'Catatan: ' + catatan + '\n' : '') +
-        'Silakan cek email atau hubungi Admin jika ada pertanyaan.';
-      return 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(text);
-    }
-
-    function readVerifyLog_() {
+    function loadKatMaster_() {
+      const defaults = [
+        { kategori: 'Penjualan', posKategori: 'Pendapatan', posRemark: 'Kasir Utama' },
+        { kategori: 'Belanja Stok', posKategori: 'HPP', posRemark: 'Supplier' }
+      ];
       try {
-        const raw = localStorage.getItem(VERIFY_LOG_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return (parsed && typeof parsed === 'object') ? parsed : {};
-      } catch (_) { return {}; }
+        const raw = JSON.parse(localStorage.getItem(KAT_STORAGE_KEY) || '[]');
+        katMaster = Array.isArray(raw) && raw.length ? raw : defaults;
+      } catch (_) { katMaster = defaults; }
     }
 
-    function writeVerifyLog_(map) {
-      try { localStorage.setItem(VERIFY_LOG_KEY, JSON.stringify(map || {})); } catch (_) {}
+    function saveKatMaster_() {
+      try { localStorage.setItem(KAT_STORAGE_KEY, JSON.stringify(katMaster)); } catch (_) {}
     }
 
-    function getVerifyMeta_(userObj) {
-      const key = String((userObj && userObj.username) || '').trim().toLowerCase();
-      const logMap = readVerifyLog_();
-      const localEntry = (key && logMap[key]) ? logMap[key] : null;
-      const serverCount = Number((userObj && (userObj.verifiedCount || userObj.verifyCount)) || 0);
-      const localCount = Number((localEntry && localEntry.count) || 0);
-      const count = Math.max(serverCount, localCount);
-      const verified = Boolean((userObj && userObj.verified) || (localEntry && localEntry.verified) || count > 0);
-      const lastAt = (userObj && userObj.verifiedAt) || (localEntry && localEntry.lastAt) || '';
-      return { verified, count, lastAt };
-    }
-
-    function recordVerifyIncrement_(username, actorName) {
-      const key = String(username || '').trim().toLowerCase();
-      if (!key) return 0;
-      const logMap = readVerifyLog_();
-      const prev = logMap[key] || { count: 0, verified: false };
-      const nextCount = Number(prev.count || 0) + 1;
-      logMap[key] = { count: nextCount, verified: true, lastAt: new Date().toISOString(), lastBy: actorName || 'admin' };
-      writeVerifyLog_(logMap);
-      return nextCount;
-    }
-
-    function getExecBaseUrl_() {
-      const isValidExec = u => /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(String(u || '').trim());
-      try {
-        const qExec = cleanToken_(new URLSearchParams(window.location.search || '').get('exec') || '');
-        if (isValidExec(qExec)) {
-          localStorage.setItem(EXEC_URL_STORAGE_KEY, qExec);
-          sessionStorage.setItem(EXEC_URL_STORAGE_KEY, qExec);
-          return qExec;
+    function mergeKatMasterFromRows_() {
+      const map = new Map();
+      katMaster.forEach(item => {
+        const key = String(item.kategori || '').trim().toLowerCase();
+        if (key) map.set(key, { ...item });
+      });
+      allRows.forEach(r => {
+        const k = String(r.category || '').trim();
+        if (!k) return;
+        const key = k.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            kategori: k,
+            posKategori: r.posKategori && r.posKategori !== '-' ? r.posKategori : 'Umum',
+            posRemark: r.posRemark || ''
+          });
         }
-        const candidates = [
-          window.HELWA_EXEC_URL, window.HELWA_API_URL,
-          localStorage.getItem(EXEC_URL_STORAGE_KEY), sessionStorage.getItem(EXEC_URL_STORAGE_KEY),
-          localStorage.getItem('helwa_api_url'), sessionStorage.getItem('helwa_api_url')
-        ];
-        for (const raw of candidates) {
-          const val = String(raw || '').trim();
-          if (isValidExec(val)) {
-            localStorage.setItem(EXEC_URL_STORAGE_KEY, val);
-            sessionStorage.setItem(EXEC_URL_STORAGE_KEY, val);
-            return val;
-          }
-        }
-      } catch (_) {}
-      return DEFAULT_EXEC_URL;
+      });
+      katMaster = Array.from(map.values()).sort((a, b) => a.kategori.localeCompare(b.kategori, 'id'));
+      saveKatMaster_();
     }
 
-    function buildApiPayload_(fnName, args) {
-      const tok = getAuthToken_();
-      if (fnName === 'logout') return { action: 'logout', outlet_id: OUTLET_ID, token: args[0] || tok };
-      if (fnName === 'getPendingUsersForAdmin') return { action: 'getPendingUsers', outlet_id: OUTLET_ID, token: args[0] || tok };
-      if (fnName === 'approvePendingUserByAdmin') return { action: 'approvePendingUser', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok, role: args[2] || '', notifyChannel: args[3] || 'both' };
-      if (fnName === 'rejectPendingUserByAdmin') return { action: 'rejectPendingUser', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok, notifyChannel: args[2] || 'both' };
-      if (fnName === 'getRejectedUsersForAdmin') return { action: 'getRejectedUsers', outlet_id: OUTLET_ID, token: args[0] || tok };
-      if (fnName === 'updateRejectedUserByAdmin') return { action: 'updateRejectedUser', outlet_id: OUTLET_ID, user: args[0] || {}, token: args[1] || tok };
-      if (fnName === 'deleteRejectedUserByAdmin') return { action: 'deleteRejectedUser', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok };
-      if (fnName === 'getUsersForAdmin') return { action: 'getUsersForAdmin', outlet_id: OUTLET_ID, token: args[0] || tok };
-      if (fnName === 'addUserByAdmin') return { action: 'addUserByAdmin', outlet_id: OUTLET_ID, user: args[0] || {}, token: args[1] || tok };
-      if (fnName === 'updateUserByAdmin') return { action: 'updateUserByAdmin', outlet_id: OUTLET_ID, user: args[0] || {}, token: args[1] || tok };
-      if (fnName === 'resetUserPasswordByAdmin') return { action: 'resetUserPasswordByAdmin', outlet_id: OUTLET_ID, username: args[0] || '', newPassword: args[1] || '', token: args[2] || tok };
-      if (fnName === 'deleteUserByAdmin') return { action: 'deleteUserByAdmin', outlet_id: OUTLET_ID, username: args[0] || '', token: args[1] || tok };
-      return { action: fnName, outlet_id: OUTLET_ID, token: tok };
+    function updateKatMetaPreview_() {
+      const item = katMaster[Number(document.getElementById('selKategori').value)];
+      document.getElementById('katMetaText').textContent = item
+        ? `PosKategori: ${item.posKategori || '-'} • PosRemark: ${item.posRemark || '-'}`
+        : 'PosKategori: - • PosRemark: -';
     }
 
-    function callApiJsonp_(payload) {
-      return new Promise((resolve, reject) => {
-        const cb = '__helwaUsrCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        let done = false;
-        const cleanup = () => {
-          done = true;
-          clearTimeout(timer);
-          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
+    function rebuildDropdowns_() {
+      const selKat = document.getElementById('selKategori');
+      const fltKat = document.getElementById('fltKategori');
+      const fltPic = document.getElementById('fltPic');
+      const prevFltKat = fltKat.value;
+      const prevFltPic = fltPic.value;
+      const prevKatName = (katMaster[Number(selKat.value)] && katMaster[Number(selKat.value)].kategori) || '';
+
+      selKat.innerHTML = katMaster.map((item, i) =>
+        `<option value="${i}">${esc(item.kategori)} (${esc(item.posKategori || '-')})</option>`
+      ).join('');
+      if (prevKatName) {
+        const foundIdx = katMaster.findIndex(x => x.kategori.toLowerCase() === prevKatName.toLowerCase());
+        if (foundIdx >= 0) selKat.value = String(foundIdx);
+      }
+      updateKatMetaPreview_();
+
+      const names = Array.from(new Set(katMaster.map(x => x.kategori).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'id'));
+      fltKat.innerHTML = '<option value="">Semua Kategori</option>' + names.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (prevFltKat && names.includes(prevFltKat)) fltKat.value = prevFltKat;
+
+      const pics = Array.from(new Set(allRows.map(r => String(r.pic || '').trim()).filter(v => v && v !== '-'))).sort((a, b) => a.localeCompare(b, 'id'));
+      if (lockedStaffPic_ && !pics.some(p => normPic_(p) === normPic_(lockedStaffPic_))) pics.unshift(lockedStaffPic_);
+      fltPic.innerHTML = '<option value="">Semua PIC</option>' + pics.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+
+      if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
+        const matchOpt = Array.from(fltPic.options).find(o => normPic_(o.value) === normPic_(lockedStaffPic_));
+        fltPic.value = matchOpt ? matchOpt.value : lockedStaffPic_;
+        fltPic.disabled = true;
+      } else {
+        fltPic.disabled = false;
+        if (prevFltPic && Array.from(fltPic.options).some(o => o.value === prevFltPic)) fltPic.value = prevFltPic;
+      }
+    }
+
+    function renderKatModalList_() {
+      const list = document.getElementById('katModalList');
+      if (!katMaster.length) {
+        list.innerHTML = '<div class="modal-item"><span class="modal-item-meta">Belum ada kategori.</span></div>';
+        return;
+      }
+      list.innerHTML = katMaster.map((item, idx) => `
+        <div class="modal-item">
+          <div>
+            <strong>${esc(item.kategori)}</strong>
+            <div class="modal-item-meta">PosKategori: ${esc(item.posKategori || '-')} • PosRemark: ${esc(item.posRemark || '-')}</div>
+          </div>
+          <div class="modal-item-actions">
+            <button type="button" class="sm" onclick="editKatItem(${idx})">Edit</button>
+            <button type="button" class="sm danger" onclick="deleteKatItem(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openKatModal() {
+      editingKatIndex = -1;
+      document.getElementById('mKatName').value = '';
+      document.getElementById('mPosKat').value = '';
+      document.getElementById('mPosRem').value = '';
+      document.getElementById('btnModalCancelEdit').style.display = 'none';
+      document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah';
+      renderKatModalList_();
+      document.getElementById('katModal').classList.add('open');
+    }
+
+    function closeKatModal() { document.getElementById('katModal').classList.remove('open'); }
+
+    window.editKatItem = function(idx) {
+      const item = katMaster[idx];
+      if (!item) return;
+      editingKatIndex = idx;
+      document.getElementById('mKatName').value = item.kategori || '';
+      document.getElementById('mPosKat').value = item.posKategori || '';
+      document.getElementById('mPosRem').value = item.posRemark || '';
+      document.getElementById('btnModalCancelEdit').style.display = '';
+      document.getElementById('btnModalSaveKat').textContent = 'Update Kategori';
+    };
+
+    window.deleteKatItem = function(idx) {
+      const item = katMaster[idx];
+      if (!item) return;
+      katMaster.splice(idx, 1);
+      saveKatMaster_();
+      rebuildDropdowns_();
+      renderKatModalList_();
+      showToast(`Kategori "${item.kategori}" dihapus.`);
+    };
+
+    function saveKatFromModal() {
+      const kategori = document.getElementById('mKatName').value.trim();
+      const posKategori = document.getElementById('mPosKat').value.trim() || 'Umum';
+      const posRemark = document.getElementById('mPosRem').value.trim();
+      if (!kategori) { showToast('Nama Kategori/Pos wajib diisi.'); return; }
+      const record = { kategori, posKategori, posRemark };
+      if (editingKatIndex >= 0 && katMaster[editingKatIndex]) {
+        katMaster[editingKatIndex] = record;
+        showToast('Kategori diperbarui.');
+      } else {
+        const dup = katMaster.findIndex(x => x.kategori.toLowerCase() === kategori.toLowerCase());
+        if (dup >= 0) katMaster[dup] = record;
+        else katMaster.push(record);
+        showToast('Kategori baru ditambahkan.');
+      }
+      katMaster.sort((a, b) => a.kategori.localeCompare(b.kategori, 'id'));
+      saveKatMaster_();
+      rebuildDropdowns_();
+      const newIdx = katMaster.findIndex(x => x.kategori.toLowerCase() === kategori.toLowerCase());
+      if (newIdx >= 0) document.getElementById('selKategori').value = String(newIdx);
+      updateKatMetaPreview_();
+      editingKatIndex = -1;
+      document.getElementById('mKatName').value = '';
+      document.getElementById('mPosKat').value = '';
+      document.getElementById('mPosRem').value = '';
+      document.getElementById('btnModalCancelEdit').style.display = 'none';
+      document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah';
+      renderKatModalList_();
+    }
+
+    function normalizeRow_(r) {
+      if (r && Array.isArray(r.values)) {
+        const v = r.values;
+        const masuk = parseDecimalInput(v[3]);
+        const keluar = parseDecimalInput(v[4]);
+        const tipe = (String(v[10] || '').toUpperCase() === 'KELUAR' || (keluar > 0 && masuk === 0)) ? 'KELUAR' : 'MASUK';
+        return {
+          rowNumber: Number(r.rowNumber || 0),
+          id: String(r.rowNumber || v[0] || '-').trim(),
+          date: String(v[1] || '-').trim(),
+          category: String(v[9] || 'Umum').trim(),
+          posKategori: String(v[14] || v[9] || '-').trim(),
+          posRemark: String(v[15] || '').trim(),
+          pic: String(v[12] || '-').trim(),
+          customer: String(v[6] || '-').trim(),
+          recipient: String(v[7] || '-').trim(),
+          wa: String(v[8] || '-').trim(),
+          note: String(v[11] || '-').trim(),
+          tipe, masuk, keluar,
+          nominal: tipe === 'KELUAR' ? keluar : masuk,
+          saldo: v[5] !== '' && v[5] !== null && v[5] !== undefined ? parseDecimalInput(v[5]) : null
         };
-        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke server.')); }, 25000);
-        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
-        const url = new URL(getExecBaseUrl_());
-        Object.entries(payload || {}).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && v !== '') {
-            url.searchParams.set(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
-          }
-        });
-        url.searchParams.set('callback', cb);
-        url.searchParams.set('_ts', String(Date.now()));
-        script.src = url.toString();
-        script.async = true;
-        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung ke server.')); };
-        document.head.appendChild(script);
+      }
+      const masuk = parseDecimalInput(r.masuk ?? r.Masuk ?? r.debit ?? 0);
+      const keluar = parseDecimalInput(r.keluar ?? r.Keluar ?? r.kredit ?? 0);
+      const tipe = String(r.tipe || r.jenis || (keluar > 0 && masuk === 0 ? 'KELUAR' : 'MASUK')).toUpperCase();
+      return {
+        rowNumber: Number(r.rowNumber || r.no || r.id || 0),
+        id: String(r.rowNumber || r.no || r.id || '-').trim(),
+        date: String(r.tanggal || r.date || r.Date || '-').trim(),
+        category: String(r.kategori || r.category || r.Category || 'Umum').trim(),
+        posKategori: String(r.posKategori || r.PosKategori || r.kategori || '-').trim(),
+        posRemark: String(r.posRemark || r.PosRemark || '').trim(),
+        pic: String(r.pic || r.PIC || '-').trim(),
+        customer: String(r.customer || r.Customer || '-').trim(),
+        recipient: String(r.recipient || r.penerima || r.Penerima || '-').trim(),
+        wa: String(r.noWa || r.wa || r.NoWA || '-').trim(),
+        note: String(r.keterangan || r.note || r.Item || '-').trim(),
+        tipe, masuk, keluar,
+        nominal: parseDecimalInput(r.nominal) || (tipe === 'KELUAR' ? keluar : masuk),
+        saldo: (r.saldo !== undefined && r.saldo !== null && r.saldo !== '') ? parseDecimalInput(r.saldo) : null
+      };
+    }
+
+    function getRowEditStatus_(row) {
+      const rowNum = Number(row.rowNumber || row.id);
+      if (!rowNum) return null;
+      const pending = pendingEdits.find(
+        e => Number(e.rowNumber) === rowNum && String(e.status || 'PENDING').toUpperCase() === 'PENDING'
+      );
+      if (!pending) return null;
+      return getRequestType_(pending);
+    }
+
+    function clearMutasiCache_() {
+      SHEET_CANDIDATES.forEach(s => {
+        try { localStorage.removeItem(cacheKey_(s)); } catch (_) {}
       });
     }
 
-    function callServer_(fnName, args, onSuccess, onFailure) {
-      const payload = buildApiPayload_(fnName, args || []);
-      fetch(getExecBaseUrl_(), {
-        method: 'POST',
-        redirect: 'follow',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      })
-        .then(r => r.text())
-        .then(text => {
-          const t = text.trim();
-          if (t.startsWith('{') || t.startsWith('[')) return JSON.parse(t);
-          throw new Error('Respons bukan JSON');
-        })
-        .catch(() => callApiJsonp_(payload))
-        .then(data => { if (onSuccess) onSuccess(data); })
-        .catch(err => { if (onFailure) onFailure(err); });
+    function showWaDecisionLink_(info) {
+      const bar = document.getElementById('waDecisionBar');
+      const linkEl = document.getElementById('btnOpenWaLink');
+      const titleEl = document.getElementById('waDecisionTitle');
+      const metaEl = document.getElementById('waDecisionMeta');
+      if (!bar || !linkEl) return;
+
+      if (!info || !info.waLink) {
+        bar.style.display = 'none';
+        return;
+      }
+
+      linkEl.href = sanitizeExternalUrl_(info.waLink);
+      if (titleEl) titleEl.textContent = `Notifikasi WA (${info.decision || 'Selesai'})`;
+      if (metaEl) metaEl.textContent = `Row #${info.rowNumber || '-'} • ${info.message || 'Klik untuk membuka WhatsApp pemohon.'}`;
+      bar.style.display = 'flex';
+    }
+
+    function renderPendingEdits_() {
+      const card = document.getElementById('editApprovalCard');
+      const listEl = document.getElementById('pendingEditsList');
+      if (!card || !listEl) return;
+      if (!canApproveEdit_()) { card.style.display = 'none'; return; }
+      card.style.display = '';
+
+      if (lastWaDecision_ && lastWaDecision_.waLink) {
+        showWaDecisionLink_(lastWaDecision_);
+      }
+
+      const items = pendingEdits.filter(e => String(e.status || 'PENDING').toUpperCase() === 'PENDING');
+      if (!items.length) {
+        listEl.innerHTML = '<div class="modal-item"><span class="modal-item-meta">Tidak ada pengajuan edit/hapus yang menunggu approve.</span></div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(ed => {
+        const reqType = getRequestType_(ed);
+        const typeBadge = reqType === 'DELETE'
+          ? '<span class="badge DELETE_REQ">HAPUS</span>'
+          : '<span class="badge PENDING">EDIT</span>';
+        const isLocal = String(ed.id || '').startsWith('LOCAL-');
+        const safeWa = ed.waLink ? sanitizeExternalUrl_(ed.waLink) : '';
+        return `
+        <div class="modal-item">
+          <div>
+            ${typeBadge} <strong>Row #${esc(ed.rowNumber)} • ${esc(ed.jenis || '-')} ${esc(moneyNoZero(ed.nominal))} • ${esc(ed.category || '-')}</strong>
+            ${isLocal ? '<span class="badge PENDING" style="margin-left:4px;">LOKAL</span>' : ''}
+            <div class="modal-item-meta">
+              PIC: ${esc(ed.pic || '-')} • Oleh: ${esc(ed.requestedBy || '-')} • Ket: ${esc(ed.note || '-')}
+            </div>
+            <div class="modal-item-meta">Alasan: ${esc(ed.reason || '-')}</div>
+          </div>
+          <div class="modal-item-actions">
+            ${safeWa !== '#' ? `<a href="${esc(safeWa)}" target="_blank" rel="noopener noreferrer" class="badge-pill badge-online" style="text-decoration:none;">Buka WA</a>` : ''}
+            <button type="button" class="sm primary" onclick="decideEditMutasi('${esc(ed.id)}','approve','${reqType}')">Approve</button>
+            <button type="button" class="sm danger" onclick="decideEditMutasi('${esc(ed.id)}','reject','${reqType}')">Reject</button>
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function readLocalEdits_() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PENDING_EDITS_CACHE_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (_) { return []; }
+    }
+
+    function saveLocalEdits_(list) {
+      try { localStorage.setItem(PENDING_EDITS_CACHE_KEY, JSON.stringify(list || [])); } catch (_) {}
+    }
+
+    async function loadPendingEdits_() {
+      const localPending = readLocalEdits_().filter(e => String(e.status || 'PENDING').toUpperCase() === 'PENDING');
+      if (!canApproveEdit_()) {
+        pendingEdits = localPending;
+        renderPendingEdits_();
+        renderTable_();
+        return;
+      }
+      try {
+        const res = await apiCall_('getPendingMutasiEdits', {}, getToken_());
+        if (res && res.ok && Array.isArray(res.edits)) {
+          const localMap = new Map(localPending.filter(x => x.waLink).map(x => [String(x.id), x.waLink]));
+          const serverEdits = res.edits.map(ed => Object.assign({}, ed, {
+            requestType: getRequestType_(ed),
+            waLink: ed.waLink || localMap.get(String(ed.id)) || ''
+          }));
+          const serverIds = new Set(serverEdits.map(x => String(x.id)));
+          const localOnly = localPending.filter(x => String(x.id).startsWith('LOCAL-') && !serverIds.has(String(x.id)));
+          pendingEdits = localOnly.concat(serverEdits);
+          saveLocalEdits_(pendingEdits);
+        } else {
+          pendingEdits = localPending;
+        }
+      } catch (_) {
+        pendingEdits = localPending;
+      }
+      renderPendingEdits_();
+      renderTable_();
+    }
+
+    window.openEditMutasiModal = function(rowIndex) {
+      const r = allRows[rowIndex];
+      if (!r) return;
+      document.getElementById('editRowNumber').value = r.rowNumber || r.id || '';
+      document.getElementById('editTxId').value = r.id || '';
+      document.getElementById('editFingerprint').value = buildFingerprint_(r);
+      document.getElementById('editTanggal').value = (r.date || '').slice(0, 10);
+      document.getElementById('editJenis').value = r.tipe === 'KELUAR' ? 'KELUAR' : 'MASUK';
+      document.getElementById('editNominal').value = formatDecimalNoZero(r.nominal || 0);
+      document.getElementById('editKategori').value = r.category || 'Umum';
+      document.getElementById('editPic').value = r.pic || lockedStaffPic_ || '';
+      document.getElementById('editCustomer').value = r.customer || '-';
+      document.getElementById('editPenerima').value = r.recipient || '-';
+      document.getElementById('editNoWa').value = r.wa || '-';
+      document.getElementById('editKeterangan').value = r.note || '';
+      document.getElementById('editReason').value = '';
+
+      const inpEditPic = document.getElementById('editPic');
+      if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
+        inpEditPic.value = lockedStaffPic_;
+        inpEditPic.readOnly = true;
+      } else {
+        inpEditPic.readOnly = false;
+      }
+      document.getElementById('editMutasiModal').classList.add('open');
+    };
+
+    window.openDeleteMutasiModal = function(rowIndex) {
+      const r = allRows[rowIndex];
+      if (!r) return;
+      const rowNumber = Number(r.rowNumber || r.id || 0);
+      document.getElementById('delRowNumber').value = rowNumber || '';
+      document.getElementById('delTxId').value = r.id || '';
+      document.getElementById('delFingerprint').value = buildFingerprint_(r);
+      document.getElementById('delReason').value = '';
+      document.getElementById('delPreviewBox').innerHTML = `
+        <strong>Row #${esc(rowNumber || r.id)}</strong> • ${esc(r.date)} • <span class="badge ${esc(r.tipe)}">${esc(r.tipe)}</span> <strong>${esc(moneyNoZero(r.nominal))}</strong><br>
+        Kategori: ${esc(r.category)} • PIC: ${esc(r.pic)} • Keterangan: ${esc(r.note)}
+      `;
+      document.getElementById('deleteMutasiModal').classList.add('open');
+    };
+
+    function closeDeleteMutasiModal() {
+      document.getElementById('deleteMutasiModal').classList.remove('open');
+    }
+
+    async function handleSubmitDeleteMutasi(e) {
+      e.preventDefault();
+      hideBanner();
+      const token = getToken_();
+      if (!token) {
+        const msg = 'Sesi login kosong/habis. Silakan login ulang.';
+        showBanner(msg);
+        showToast(msg);
+        return;
+      }
+
+      const rowNumber = Number(document.getElementById('delRowNumber').value || 0);
+      const reason = document.getElementById('delReason').value.trim();
+      if (!rowNumber) { showToast('Baris transaksi tidak valid.'); return; }
+      if (!reason) { showToast('Alasan hapus wajib diisi.'); return; }
+
+      const r = allRows.find(x => Number(x.rowNumber || x.id) === rowNumber) || {};
+      const user = readCachedUser_() || {};
+      const fingerprint = document.getElementById('delFingerprint').value || buildFingerprint_(r);
+      const payload = {
+        rowNumber,
+        txId: document.getElementById('delTxId').value || r.id || '',
+        fingerprint,
+        requestType: 'DELETE',
+        jenis: r.tipe || 'MASUK',
+        nominal: r.nominal || 0,
+        category: r.category || 'Umum',
+        pic: (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (r.pic || '-'),
+        customer: r.customer || '-',
+        recipient: r.recipient || '-',
+        noWa: r.wa || '-',
+        note: r.note || '-',
+        reason,
+        requestedBy: user.name || user.username || currentRoleKey_
+      };
+
+      const btn = document.getElementById('btnSubmitDeleteMutasi');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      try {
+        const res = await apiCall_('requestMutasiDelete', payload, token);
+        if (!res || res.ok === false) {
+          const msg = (res && res.message) || 'Backend menolak requestMutasiDelete.';
+          showBanner('Gagal mengajukan hapus: ' + msg);
+          if (/sesi|token|login|expired/i.test(msg)) {
+            showToast('Sesi tidak valid/expired. Silakan login ulang.');
+            return;
+          }
+          throw new Error(msg);
+        }
+        showToast(res.message || 'Pengajuan hapus dikirim ke Admin/SPV.');
+        closeDeleteMutasiModal();
+        await loadPendingEdits_();
+        await loadMutasi();
+      } catch (err) {
+        const localItem = Object.assign({
+          id: 'LOCAL-DEL-' + Date.now(),
+          status: 'PENDING',
+          requestedAt: new Date().toISOString()
+        }, payload);
+        const list = readLocalEdits_();
+        list.unshift(localItem);
+        saveLocalEdits_(list);
+        pendingEdits = list;
+        renderPendingEdits_();
+        renderTable_();
+        closeDeleteMutasiModal();
+        const errMsg = err && err.message ? err.message : 'menunggu koneksi server.';
+        showBanner('Pengajuan hapus masuk antrean lokal (belum di server): ' + errMsg);
+        showToast('Tersimpan di antrean lokal: ' + errMsg);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Kirim Pengajuan Hapus';
+      }
+    }
+
+    function closeEditMutasiModal() {
+      document.getElementById('editMutasiModal').classList.remove('open');
+    }
+
+    async function handleSubmitEditMutasi(e) {
+      e.preventDefault();
+      hideBanner();
+      const token = getToken_();
+      if (!token) {
+        const msg = 'Sesi login kosong/habis. Silakan login ulang.';
+        showBanner(msg);
+        showToast(msg);
+        return;
+      }
+
+      const rowNumber = Number(document.getElementById('editRowNumber').value || 0);
+      const nominal = parseDecimalInput(document.getElementById('editNominal').value);
+      const jenis = document.getElementById('editJenis').value;
+      const reason = document.getElementById('editReason').value.trim();
+      if (!rowNumber) { showToast('Baris transaksi tidak valid.'); return; }
+      if (nominal <= 0) { showToast('Nominal harus lebih dari 0.'); return; }
+      if (!reason) { showToast('Alasan edit wajib diisi.'); return; }
+
+      const user = readCachedUser_() || {};
+      const r = allRows.find(x => Number(x.rowNumber || x.id) === rowNumber) || {};
+      const fingerprint = document.getElementById('editFingerprint').value || buildFingerprint_(r);
+      const payload = {
+        rowNumber,
+        fingerprint,
+        requestType: 'EDIT',
+        tanggal: document.getElementById('editTanggal').value,
+        jenis,
+        tipe: jenis,
+        nominal,
+        masuk: jenis === 'MASUK' ? nominal : 0,
+        keluar: jenis === 'KELUAR' ? nominal : 0,
+        category: document.getElementById('editKategori').value.trim() || 'Umum',
+        pic: (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : (document.getElementById('editPic').value.trim() || 'Internal'),
+        customer: document.getElementById('editCustomer').value.trim() || '-',
+        recipient: document.getElementById('editPenerima').value.trim() || '-',
+        noWa: document.getElementById('editNoWa').value.trim() || '-',
+        note: document.getElementById('editKeterangan').value.trim(),
+        reason,
+        requestedBy: user.name || user.username || currentRoleKey_
+      };
+
+      const btn = document.getElementById('btnSubmitEditMutasi');
+      btn.disabled = true; btn.textContent = 'Mengirim...';
+      try {
+        const res = await apiCall_('requestMutasiEdit', payload, token);
+        if (!res || res.ok === false) {
+          const msg = (res && res.message) || 'Backend menolak requestMutasiEdit.';
+          showBanner('Gagal mengajukan edit: ' + msg);
+          if (/sesi|token|login|expired/i.test(msg)) {
+            showToast('Sesi tidak valid/expired. Silakan login ulang.');
+            return;
+          }
+          throw new Error(msg);
+        }
+        showToast(res.message || 'Konfirmasi edit dikirim ke Admin/SPV.');
+        closeEditMutasiModal();
+        await loadPendingEdits_();
+        await loadMutasi();
+      } catch (err) {
+        const localItem = Object.assign({
+          id: 'LOCAL-EDIT-' + Date.now(),
+          status: 'PENDING',
+          requestedAt: new Date().toISOString()
+        }, payload);
+        const list = readLocalEdits_();
+        list.unshift(localItem);
+        saveLocalEdits_(list);
+        pendingEdits = list;
+        renderPendingEdits_();
+        renderTable_();
+        closeEditMutasiModal();
+        const errMsg = err && err.message ? err.message : 'menunggu koneksi server.';
+        showBanner('Pengajuan edit masuk antrean lokal (belum di server): ' + errMsg);
+        showToast('Tersimpan di antrean lokal: ' + errMsg);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Kirim Konfirmasi Edit';
+      }
+    }
+
+    window.decideEditMutasi = async function(editId, decision, reqTypeHint) {
+      hideBanner();
+      if (!canApproveEdit_()) { showToast('Hanya Admin atau SPV yang bisa approve/reject.'); return; }
+      const token = getToken_();
+      if (!token) { showToast('Sesi kosong/expired. Silakan login ulang.'); return; }
+
+      const catatan = decision === 'reject' ? (prompt('Alasan penolakan (opsional):') || '') : '';
+      const action = decision === 'approve' ? 'approveMutasiEdit' : 'rejectMutasiEdit';
+      const targetEdit = pendingEdits.find(x => String(x.id) === String(editId));
+      const reqType = targetEdit ? getRequestType_(targetEdit) : (reqTypeHint || 'EDIT');
+      const decisionLabel = decision === 'approve' ? 'APPROVED' : 'REJECTED';
+
+      try {
+        const res = await apiCall_(action, {
+          editId,
+          requestType: reqType,
+          rowNumber: targetEdit ? targetEdit.rowNumber : '',
+          fingerprint: targetEdit ? (targetEdit.fingerprint || buildFingerprint_(targetEdit)) : '',
+          catatan
+        }, token);
+        if (!res || res.ok === false) {
+          const msg = (res && res.message) || 'Gagal memproses konfirmasi.';
+          showBanner('Gagal memproses ' + decision.toUpperCase() + ': ' + msg);
+          if (String(editId).startsWith('LOCAL-') && /tidak ditemukan/i.test(msg)) {
+            const cleaned = readLocalEdits_().filter(x => String(x.id) !== String(editId));
+            saveLocalEdits_(cleaned);
+            pendingEdits = cleaned;
+            renderPendingEdits_();
+            renderTable_();
+            showToast('Antrean lokal dibersihkan (tidak ada di server).');
+            return;
+          }
+          throw new Error(msg);
+        }
+
+        if (res.waLink) {
+          lastWaDecision_ = {
+            editId,
+            rowNumber: targetEdit ? targetEdit.rowNumber : '',
+            decision: decisionLabel,
+            waLink: res.waLink,
+            message: res.message || ''
+          };
+          showWaDecisionLink_(lastWaDecision_);
+        }
+
+        const updatedLocal = readLocalEdits_().filter(x => String(x.id) !== String(editId));
+        saveLocalEdits_(updatedLocal);
+        pendingEdits = updatedLocal;
+
+        clearMutasiCache_();
+        showToast(res.message || (decision === 'approve' ? 'Diproses & disetujui.' : 'Ditolak, data tetap ada.'));
+        await loadPendingEdits_();
+        await loadMutasi();
+      } catch (err) {
+        const msg = err.message || 'Gagal memproses keputusan di server.';
+        showBanner('Error ' + decision.toUpperCase() + ': ' + msg);
+        showToast(msg);
+      }
+    };
+
+    function renderTable_() {
+      const q = (document.getElementById('fltSearch').value || '').trim().toLowerCase();
+      const picFilter = (currentRoleKey_ === 'staff' && lockedStaffPic_)
+        ? normPic_(lockedStaffPic_)
+        : normPic_(document.getElementById('fltPic').value);
+      const kat = document.getElementById('fltKategori').value;
+      const tipe = document.getElementById('fltTipe').value;
+      const startDate = document.getElementById('fltStart').value;
+
+      const isFilteredByUser = Boolean(q || picFilter || kat || (tipe && tipe !== 'ALL') || startDate);
+      const isNonAdmin = currentRoleKey_ !== 'admin';
+
+      const filtered = allRows.filter(r => {
+        if (currentRoleKey_ === 'staff' && lockedStaffPic_ && normPic_(r.pic) !== normPic_(lockedStaffPic_)) return false;
+        if (picFilter && normPic_(r.pic) !== picFilter) return false;
+        if (kat && r.category !== kat) return false;
+        if (tipe !== 'ALL' && r.tipe !== tipe) return false;
+        if (startDate && r.date && r.date < startDate) return false;
+        if (q) {
+          const hay = `${r.id} ${r.category} ${r.posKategori} ${r.posRemark} ${r.pic} ${r.customer} ${r.recipient} ${r.wa} ${r.note} ${r.date}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const sum = computeSummary_(filtered);
+      setKpiText_('kpiPendapatan', moneyNoZero(sum.pendapatan));
+      setKpiText_('kpiHpp', moneyNoZero(sum.hpp));
+      setKpiText_('kpiLabaOps', moneyNoZero(sum.labaOps));
+      setKpiText_('kpiLabaBersih', moneyNoZero(sum.labaBersih));
+
+      const elOps = document.getElementById('kpiLabaOps');
+      const elNet = document.getElementById('kpiLabaBersih');
+      if (elOps) elOps.className = 'k-val ' + (sum.labaOps < 0 ? 'keluar' : 'masuk');
+      if (elNet) elNet.className = 'k-val ' + (sum.labaBersih < 0 ? 'keluar' : 'masuk');
+
+      const tbody = document.getElementById('mutasiBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="15" style="text-align:center;padding:18px;color:#526882;">Tidak ada data mutasi yang cocok.</td></tr>';
+        setStatus(lockedStaffPic_ ? `0 transaksi untuk PIC "${lockedStaffPic_}".` : '0 transaksi ditampilkan.');
+        return;
+      }
+
+      const chrono = filtered.slice().reverse();
+      let scopedSaldo = 0;
+      const saldoByRef = new Map();
+      chrono.forEach(r => {
+        scopedSaldo += (parseDecimalInput(r.masuk) - parseDecimalInput(r.keluar));
+        saldoByRef.set(r, scopedSaldo);
+      });
+
+      const displayRows = filtered.slice(0, 200);
+
+      tbody.innerHTML = displayRows.map(r => {
+        const saldoVal = (!isNonAdmin || !isFilteredByUser) && r.saldo !== null
+          ? r.saldo
+          : saldoByRef.get(r);
+
+        const editStatus = getRowEditStatus_(r);
+        let statusBadge = '<span style="color:#94a3b8;font-size:11px;">-</span>';
+        if (editStatus === 'DELETE') statusBadge = '<span class="badge DELETE_REQ">PENDING HAPUS</span>';
+        else if (editStatus === 'EDIT') statusBadge = '<span class="badge PENDING">PENDING EDIT</span>';
+        const realIdx = allRows.indexOf(r);
+
+        return `<tr>
+          <td>${esc(r.id)}</td>
+          <td>${esc(r.date)}</td>
+          <td>${esc(r.category)}</td>
+          <td>${esc(r.posKategori)}</td>
+          <td>${esc(r.posRemark || '-')}</td>
+          <td>${esc(r.pic)}</td>
+          <td>${esc(r.customer)}</td>
+          <td>${esc(r.recipient)}</td>
+          <td>${esc(r.wa)}</td>
+          <td>${esc(r.note)}</td>
+          <td><span class="badge ${esc(r.tipe)}">${esc(r.tipe)}</span></td>
+          <td>${statusBadge}</td>
+          <td class="num">${moneyNoZero(r.nominal)}</td>
+          <td class="num saldo-col">${moneyNoZero(saldoVal)}</td>
+          <td>
+            <div class="action-group">
+              <button type="button" class="sm" onclick="openEditMutasiModal(${realIdx})">Edit</button>
+              <button type="button" class="sm danger" onclick="openDeleteMutasiModal(${realIdx})">Hapus</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      const picLabel = lockedStaffPic_ ? ` • PIC: ${lockedStaffPic_}` : '';
+      const modeLabel = (isNonAdmin && isFilteredByUser) ? ' • Saldo dihitung per filter' : '';
+      setStatus(`Menampilkan ${displayRows.length} dari ${filtered.length} transaksi${picLabel}${modeLabel}.`);
+    }
+
+    function applyMutasiRows_(raw, sheetLabel, sourceTag) {
+      const normalized = (Array.isArray(raw) ? raw : []).map(normalizeRow_);
+      if (currentRoleKey_ === 'staff' && lockedStaffPic_) {
+        const target = normPic_(lockedStaffPic_);
+        allRows = normalized.filter(r => normPic_(r.pic) === target);
+      } else {
+        allRows = normalized;
+      }
+      mergeKatMasterFromRows_();
+      rebuildDropdowns_();
+      renderTable_();
+      document.getElementById('metaSub').textContent =
+        `Sinkronisasi ${sheetLabel} • ${allRows.length} baris • ${sourceTag} ${new Date().toLocaleTimeString('id-ID')}`;
+    }
+
+    function cacheKey_(sheetName) {
+      const scope = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? normPic_(lockedStaffPic_) : currentRoleKey_;
+      return `${MUTASI_CACHE_PREFIX}${OUTLET_ID}_${sheetName}_${scope}`;
+    }
+
+    async function syncSessionFromServer_(token) {
+      if (!token || !navigator.onLine) return;
+      try {
+        const res = await apiCall_('getSessionInfo', {}, token);
+        if (res && res.ok && res.user) {
+          sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
+          localStorage.setItem('helwa_user', JSON.stringify(res.user));
+          if (Array.isArray(res.allowedPages)) {
+            const rk = normalizeRoleKey(res.user && (res.user.roleKey || res.user.role));
+            const pages = res.allowedPages.slice();
+            if (rk === 'staff' && !pages.includes('home')) pages.unshift('home');
+            sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(pages));
+            localStorage.setItem('helwa_allowed_pages', JSON.stringify(pages));
+          }
+          buildNav();
+        }
+      } catch (_) {}
+    }
+
+    async function loadMutasi() {
+      syncNetBadge();
+      buildNav();
+
+      const token = getToken_();
+      await syncSessionFromServer_(token);
+      await loadPendingEdits_();
+
+      if (currentRoleKey_ === 'staff' && !lockedStaffPic_) {
+        showBanner('Role STAFF terdeteksi, tetapi PIC akun belum tersedia di sesi. Hubungi Admin untuk melengkapi profil PIC.');
+      }
+
+      const picParam = (currentRoleKey_ === 'staff' && lockedStaffPic_) ? lockedStaffPic_ : '';
+      document.getElementById('metaSub').textContent = `Sinkronisasi ${sheetMeta.sheetDataMutasi} • Memuat...`;
+      setStatus('Memuat data dari sheet Data Mutasi...');
+
+      let lastErr = null;
+      for (const sheetName of SHEET_CANDIDATES) {
+        try {
+          const res = await apiCall_('getMutasiData', { sheet: sheetName, pic: picParam }, token);
+          if (res && res.ok === false) { lastErr = new Error(res.message || `Gagal memuat ${sheetName}`); continue; }
+          const raw = Array.isArray(res) ? res : (res?.rows || res?.data || res?.items || []);
+          if (Array.isArray(raw)) {
+            sheetMeta.sheetDataMutasi = res?.sheetName || sheetName;
+            if (res && res.lockedPic && currentRoleKey_ === 'staff') {
+              const serverPic = String(res.lockedPic).trim();
+              if (serverPic) {
+                const mergedUser = Object.assign({}, readCachedUser_(), { pic: serverPic });
+                applyStaffPicLock_(currentRoleKey_, mergedUser);
+              }
+            }
+            try { localStorage.setItem(cacheKey_(sheetName), JSON.stringify({ ts: Date.now(), rows: raw })); } catch (_) {}
+            applyMutasiRows_(raw, sheetMeta.sheetDataMutasi, 'Live');
+            return;
+          }
+        } catch (e) { lastErr = e; }
+      }
+
+      for (const sheetName of SHEET_CANDIDATES) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(cacheKey_(sheetName)) || 'null');
+          if (cached && Array.isArray(cached.rows)) {
+            applyMutasiRows_(cached.rows, sheetName, 'Cache');
+            showBanner('Menampilkan cache offline. ' + (lastErr?.message || ''));
+            return;
+          }
+        } catch (_) {}
+      }
+
+      const msg = lastErr?.message || 'Gagal memuat data mutasi.';
+      showBanner(msg);
+      setStatus(msg, true);
+    }
+
+    async function handleSaveMutasi(e) {
+      e.preventDefault();
+      hideBanner();
+      const token = getToken_();
+      const tanggal = document.getElementById('inpTanggal').value;
+      const jenis = document.getElementById('inpJenis').value;
+      const nominal = parseDecimalInput(document.getElementById('inpNominal').value);
+      if (nominal <= 0) { showBanner('Nominal harus lebih dari 0.'); return; }
+
+      const staffPicFallback = resolveStaffPic_(readCachedUser_());
+      const katObj = katMaster[Number(document.getElementById('selKategori').value)] || { kategori: 'Penjualan', posKategori: 'Pendapatan', posRemark: '' };
+      const pic = (currentRoleKey_ === 'staff')
+        ? (lockedStaffPic_ || staffPicFallback || 'Staff')
+        : (document.getElementById('inpPic').value.trim() || 'Internal');
+      const customer = document.getElementById('inpCustomer').value.trim() || '-';
+      const recipient = document.getElementById('inpPenerima').value.trim() || '-';
+      const noWa = document.getElementById('inpNoWa').value.trim() || '-';
+      const note = document.getElementById('inpKeterangan').value.trim();
+
+      const masuk = jenis === 'MASUK' ? nominal : 0;
+      const keluar = jenis === 'KELUAR' ? nominal : 0;
+
+      const btn = document.getElementById('btnSave');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      setStatus('Menyimpan ke sheet Data Mutasi...');
+
+      try {
+        const res = await apiCall_('saveMutasiData', {
+          tanggal, jenis, tipe: jenis, nominal, masuk, keluar,
+          category: katObj.kategori, posKategori: katObj.posKategori, posRemark: katObj.posRemark,
+          pic, customer, recipient, noWa, note
+        }, token);
+        if (res && res.ok === false) throw new Error(res.message || 'Gagal menyimpan mutasi.');
+        clearMutasiCache_();
+        showToast(res?.message || 'Mutasi berhasil disimpan.');
+        setStatus('Tersimpan ke sheet Data Mutasi.');
+        document.getElementById('inpNominal').value = '';
+        document.getElementById('inpNoWa').value = '';
+        document.getElementById('inpKeterangan').value = '';
+        applyStaffPicLock_(currentRoleKey_, readCachedUser_());
+        await loadMutasi();
+      } catch (err) {
+        const msg = 'Error simpan mutasi: ' + (err?.message || String(err));
+        showBanner(msg);
+        setStatus(msg, true);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Simpan Mutasi';
+      }
     }
 
     function doLogout() {
-      const tok = getAuthToken_();
-      clearSessionStorage_();
-      const finish = () => redirectTop_(LOGIN_PWA_URL);
-      if (!tok) return finish();
-      callServer_('logout', [tok], finish, finish);
+      const tok = getToken_();
+      try { ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch (_) {}
+      const target = sanitizeExternalUrl_(LOGOUT_URL || buildPageUrl('login'));
+      const done = () => {
+        try { if (window.top && window.top !== window.self) { window.top.location.href = target; return; } } catch (_) {}
+        window.location.href = target;
+      };
+      apiCall_('logout', {}, tok).then(done).catch(done);
     }
 
-    function syncNetBadge_() {
-      const badge = document.getElementById('netBadge');
-      if (!badge) return;
-      const online = navigator.onLine !== false;
-      badge.classList.toggle('badge-online', online);
-      badge.classList.toggle('badge-offline', !online);
-      badge.textContent = online ? '● Online' : '● Offline';
-    }
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inpTanggal').value = todayLocalIso_();
+      initLogos();
+      loadKatMaster_();
+      rebuildDropdowns_();
+      buildNav();
+      syncNetBadge();
+      fitKpiFonts_();
 
-    function setStatus(msg, isError) {
-      const el = document.getElementById('statusBox');
-      if (!el) return;
-      el.className = isError ? 'err' : 'ok';
-      el.textContent = msg || '';
-    }
-
-    function setTableMessage(tbodyId, msg, isError, colSpan) {
-      const tbody = document.getElementById(tbodyId);
-      tbody.textContent = '';
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
-      td.colSpan = colSpan || 8;
-      td.className = isError ? 'muted err' : 'muted';
-      td.textContent = msg;
-      tr.appendChild(td);
-      tbody.appendChild(tr);
-    }
-
-    function openEditRejectedModal(item, triggerEl) {
-      lastModalTrigger = triggerEl || document.activeElement;
-      document.getElementById('rejEditEmail').value = item.email || '';
-      document.getElementById('rejEditNama').value = item.nama || '';
-      document.getElementById('rejEditWhatsapp').value = extractWa_(item);
-      document.getElementById('rejEditRole').value = roleLabelFromKey_(normalizeRoleKey_(item.role));
-      document.getElementById('rejEditCatatan').value = item.catatan || '';
-      document.getElementById('rejEditStatus').textContent = '';
-      const modal = document.getElementById('editRejectedModal');
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      setTimeout(() => document.getElementById('rejEditNama').focus(), 40);
-    }
-
-    function closeEditRejectedModal() {
-      const modal = document.getElementById('editRejectedModal');
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') setTimeout(() => lastModalTrigger.focus(), 20);
-    }
-
-    function openEditUserModal(user, triggerEl) {
-      lastModalTrigger = triggerEl || document.activeElement;
-      const meta = getVerifyMeta_(user);
-      document.getElementById('editUsername').value = user.username || '';
-      document.getElementById('editNama').value = user.name || '';
-      document.getElementById('editWhatsapp').value = extractWa_(user);
-      document.getElementById('editRole').value = roleLabelFromKey_(normalizeRoleKey_(user.role));
-      document.getElementById('editPic').value = user.pic || '';
-      document.getElementById('editRedirect').value = user.redirect || '';
-      document.getElementById('editPassword').value = '';
-      document.getElementById('editReverify').checked = true;
-      document.getElementById('editStatus').textContent = '';
-
-      const summaryEl = document.getElementById('editVerifySummary');
-      if (meta.verified && meta.count > 0) {
-        summaryEl.textContent = 'Status saat ini: Sudah terverifikasi (' + meta.count + 'x).' + (meta.lastAt ? ' Terakhir: ' + meta.lastAt.slice(0, 16).replace('T', ' ') : '');
-      } else {
-        summaryEl.textContent = 'Status saat ini: Belum terverifikasi.';
+      window.addEventListener('resize', () => requestAnimationFrame(fitKpiFonts_));
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => requestAnimationFrame(fitKpiFonts_));
+        document.querySelectorAll('.kpi-grid, .kpi').forEach(node => ro.observe(node));
       }
 
-      const modal = document.getElementById('editUserModal');
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      setTimeout(() => document.getElementById('editNama').focus(), 40);
-    }
+      const nomInput = document.getElementById('inpNominal');
+      nomInput.addEventListener('blur', () => {
+        const val = parseDecimalInput(nomInput.value);
+        if (val > 0) nomInput.value = formatDecimalNoZero(val);
+      });
 
-    function closeEditUserModal() {
-      const modal = document.getElementById('editUserModal');
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
-      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') setTimeout(() => lastModalTrigger.focus(), 20);
-    }
+      const editNomInput = document.getElementById('editNominal');
+      editNomInput.addEventListener('blur', () => {
+        const val = parseDecimalInput(editNomInput.value);
+        if (val > 0) editNomInput.value = formatDecimalNoZero(val);
+      });
 
-    function isAdminSession_() {
-      const token = getAuthToken_();
-      const user = getSessionObj_();
-      const storedRole = sessionStorage.getItem(HELWA_STORAGE_KEYS.role) || localStorage.getItem(HELWA_STORAGE_KEYS.role) || '';
-      return Boolean(token) && normalizeRoleKey_(user.role || storedRole || '') === 'admin';
-    }
+      document.getElementById('selKategori').addEventListener('change', updateKatMetaPreview_);
+      document.getElementById('btnOpenKatModal').addEventListener('click', openKatModal);
+      document.getElementById('btnCloseKatModal').addEventListener('click', closeKatModal);
+      document.getElementById('btnModalSaveKat').addEventListener('click', saveKatFromModal);
+      document.getElementById('btnModalCancelEdit').addEventListener('click', () => {
+        editingKatIndex = -1;
+        document.getElementById('mKatName').value = '';
+        document.getElementById('mPosKat').value = '';
+        document.getElementById('mPosRem').value = '';
+        document.getElementById('btnModalCancelEdit').style.display = 'none';
+        document.getElementById('btnModalSaveKat').textContent = '+ Simpan / Tambah';
+      });
+      document.getElementById('katModal').addEventListener('click', e => { if (e.target.id === 'katModal') closeKatModal(); });
 
-    function applyAccessUi() {
-      syncNetBadge_();
-      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
-      buildSideNav_();
+      document.getElementById('btnCloseEditModal').addEventListener('click', closeEditMutasiModal);
+      document.getElementById('btnCancelEditModal').addEventListener('click', closeEditMutasiModal);
+      document.getElementById('editMutasiModal').addEventListener('click', e => { if (e.target.id === 'editMutasiModal') closeEditMutasiModal(); });
+      document.getElementById('editMutasiForm').addEventListener('submit', handleSubmitEditMutasi);
 
-      const u = getSessionObj_();
-      const token = getAuthToken_();
-      const storedRole = sessionStorage.getItem(HELWA_STORAGE_KEYS.role) || localStorage.getItem(HELWA_STORAGE_KEYS.role) || '';
-      const roleKey = normalizeRoleKey_(u.role || storedRole || '');
-      const hasAdmin = Boolean(token) && roleKey === 'admin';
+      document.getElementById('btnCloseDeleteModal').addEventListener('click', closeDeleteMutasiModal);
+      document.getElementById('btnCancelDeleteModal').addEventListener('click', closeDeleteMutasiModal);
+      document.getElementById('deleteMutasiModal').addEventListener('click', e => { if (e.target.id === 'deleteMutasiModal') closeDeleteMutasiModal(); });
+      document.getElementById('deleteMutasiForm').addEventListener('submit', handleSubmitDeleteMutasi);
 
-      document.getElementById('userNameBadge').textContent = (u && (u.name || u.username)) || (token ? 'Pengguna Aktif' : 'Belum Masuk');
-      document.getElementById('roleBadge').textContent = token ? ('Role: ' + roleLabelFromKey_(roleKey)) : 'Tanpa Sesi';
+      document.getElementById('btnRefreshEdits').addEventListener('click', loadPendingEdits_);
 
-      const pill = document.getElementById('verifyPill');
-      const notice = document.getElementById('accessNotice');
-      const noticeText = document.getElementById('accessNoticeText');
-      const panel = document.getElementById('adminPanel');
-
-      if (!hasAdmin) {
-        pill.className = 'verify-pill warn';
-        pill.textContent = token ? 'Bukan Admin' : 'Perlu Login';
-        notice.classList.add('open');
-        noticeText.textContent = token
-          ? 'Akun Anda tidak memiliki hak akses Admin untuk mengelola user.'
-          : 'Sesi login tidak ditemukan. Silakan masuk terlebih dahulu melalui halaman Login.';
-        panel.style.display = 'none';
-        return;
-      }
-
-      pill.className = 'verify-pill';
-      pill.textContent = 'Admin Terverifikasi';
-      notice.classList.remove('open');
-      panel.style.display = 'block';
-
-      loadUsers();
-      loadPendingUsers();
-      loadRejectedUsers();
-    }
-
-    function renderPendingTable(list) {
-      const tbody = document.getElementById('pendingTbody');
-      const pill = document.getElementById('pendingCountPill');
-      const rows = Array.isArray(list) ? list : [];
-      if (pill) pill.textContent = String(rows.length);
-
-      tbody.textContent = '';
-      if (!rows.length) {
-        setTableMessage('pendingTbody', 'Tidak ada pengajuan user yang masih pending.', false, 8);
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      rows.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
-        const tdTime = document.createElement('td'); tdTime.textContent = item.timestamp || '-'; tr.appendChild(tdTime);
-        const tdEmail = document.createElement('td'); tdEmail.textContent = item.email || '-'; tr.appendChild(tdEmail);
-        const tdNama = document.createElement('td'); tdNama.textContent = item.nama || '-'; tr.appendChild(tdNama);
-        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(item) || '-'; tr.appendChild(tdWa);
-
-        const tdReqRole = document.createElement('td');
-        const reqBadge = document.createElement('span');
-        const reqKey = normalizeRoleKey_(item.role);
-        reqBadge.className = reqKey === 'admin' ? 'role-badge admin' : 'role-badge';
-        reqBadge.textContent = item.role || 'Staff';
-        tdReqRole.appendChild(reqBadge);
-        tr.appendChild(tdReqRole);
-
-        const tdFinalRole = document.createElement('td');
-        const select = document.createElement('select');
-        select.className = 'table-select';
-        ['Staff', 'Cashier', 'Spv', 'Admin'].forEach(r => {
-          const opt = document.createElement('option');
-          opt.value = r; opt.textContent = r;
-          if (roleLabelFromKey_(reqKey) === r) opt.selected = true;
-          select.appendChild(opt);
+      const btnDismissWa = document.getElementById('btnDismissWaBar');
+      if (btnDismissWa) {
+        btnDismissWa.addEventListener('click', () => {
+          lastWaDecision_ = null;
+          showWaDecisionLink_(null);
         });
-        tdFinalRole.appendChild(select);
-        tr.appendChild(tdFinalRole);
-
-        const tdAksi = document.createElement('td');
-        const btnApprove = document.createElement('button');
-        btnApprove.type = 'button'; btnApprove.className = 'btn-approve'; btnApprove.textContent = 'Verifikasi';
-        const btnReject = document.createElement('button');
-        btnReject.type = 'button'; btnReject.className = 'btn-reject'; btnReject.textContent = 'Tolak';
-
-        btnApprove.addEventListener('click', () => handleApprovePending(item, select.value, btnApprove, btnReject));
-        btnReject.addEventListener('click', () => handleRejectPending(item, btnReject, btnApprove));
-
-        tdAksi.appendChild(btnApprove); tdAksi.appendChild(btnReject);
-        tr.appendChild(tdAksi);
-        frag.appendChild(tr);
-      });
-      tbody.appendChild(frag);
-    }
-
-    function loadPendingUsers() {
-      setTableMessage('pendingTbody', 'Memuat antrean pending...', false, 8);
-      callServer_(
-        'getPendingUsersForAdmin',
-        [getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            setTableMessage('pendingTbody', (res && res.message) || 'Gagal memuat antrean pending.', true, 8);
-            return;
-          }
-          renderPendingTable(res.pending || []);
-        },
-        err => setTableMessage('pendingTbody', (err && err.message) || 'Gagal memuat antrean pending.', true, 8)
-      );
-    }
-
-    function handleApprovePending(item, selectedRole, btnEl, rejectBtn) {
-      if (isApprovingUser || isRejectingUser) return;
-      const email = String(item.email || '').trim().toLowerCase();
-      const wa = extractWa_(item);
-      const notifyChannel = (document.getElementById('notifyChannel') && document.getElementById('notifyChannel').value) || item.notifyChannel || 'both';
-      const roleLabel = roleLabelFromKey_(normalizeRoleKey_(selectedRole));
-      if (!window.confirm("Aktifkan akun '" + email + "' dengan role " + roleLabel + "?")) return;
-
-      isApprovingUser = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Memproses...'; }
-      if (rejectBtn) rejectBtn.disabled = true;
-
-      callServer_(
-        'approvePendingUserByAdmin',
-        [email, getAuthToken_(), roleLabel, notifyChannel],
-        res => {
-          isApprovingUser = false;
-          if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
-            if (rejectBtn) rejectBtn.disabled = false;
-            setStatus((res && res.message) || 'Gagal memverifikasi user pending.', true);
-            return;
-          }
-          recordVerifyIncrement_(email, getSessionObj_().username || 'admin');
-          const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITERIMA', email, item.nama, '');
-          if (waUrl && notifyChannel !== 'email') {
-            try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
-          }
-          setStatus(res.message || 'Akun berhasil diaktifkan.', false);
-          loadPendingUsers(); loadUsers(); loadRejectedUsers();
-        },
-        err => {
-          isApprovingUser = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
-          if (rejectBtn) rejectBtn.disabled = false;
-          setStatus((err && err.message) || 'Gagal memverifikasi user pending.', true);
-        }
-      );
-    }
-
-    function handleRejectPending(item, btnEl, approveBtn) {
-      if (isRejectingUser || isApprovingUser) return;
-      const email = String(item.email || '').trim().toLowerCase();
-      const wa = extractWa_(item);
-      const notifyChannel = (document.getElementById('notifyChannel') && document.getElementById('notifyChannel').value) || item.notifyChannel || 'both';
-      if (!window.confirm("Tolak pengajuan akun pending '" + email + "' dan pindahkan ke Daftar User Tolak?")) return;
-
-      isRejectingUser = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menolak...'; }
-      if (approveBtn) approveBtn.disabled = true;
-
-      callServer_(
-        'rejectPendingUserByAdmin',
-        [email, getAuthToken_(), notifyChannel],
-        res => {
-          isRejectingUser = false;
-          if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tolak'; }
-            if (approveBtn) approveBtn.disabled = false;
-            setStatus((res && res.message) || 'Gagal menolak pengajuan user pending.', true);
-            return;
-          }
-          const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITOLAK', email, item.nama, item.catatan || '');
-          if (waUrl && notifyChannel !== 'email') {
-            try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
-          }
-          setStatus(res.message || 'Pengajuan user pending berhasil ditolak.', false);
-          loadPendingUsers(); loadRejectedUsers();
-        },
-        err => {
-          isRejectingUser = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tolak'; }
-          if (approveBtn) approveBtn.disabled = false;
-          setStatus((err && err.message) || 'Gagal menolak pengajuan user pending.', true);
-        }
-      );
-    }
-
-    function renderRejectedTable(list) {
-      const tbody = document.getElementById('rejectedTbody');
-      const pill = document.getElementById('rejectedCountPill');
-      const rows = Array.isArray(list) ? list : [];
-      if (pill) pill.textContent = String(rows.length);
-
-      tbody.textContent = '';
-      if (!rows.length) {
-        setTableMessage('rejectedTbody', 'Belum ada data user yang ditolak.', false, 8);
-        return;
       }
 
-      const frag = document.createDocumentFragment();
-      rows.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
-        const tdTime = document.createElement('td');
-        const rawTime = String(item.rejectedAt || item.updatedAt || '');
-        tdTime.textContent = rawTime ? rawTime.slice(0, 16).replace('T', ' ') : '-'; tr.appendChild(tdTime);
-        const tdEmail = document.createElement('td'); tdEmail.textContent = item.email || '-'; tr.appendChild(tdEmail);
-        const tdNama = document.createElement('td'); tdNama.textContent = item.nama || '-'; tr.appendChild(tdNama);
-        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(item) || '-'; tr.appendChild(tdWa);
-
-        const tdRole = document.createElement('td');
-        const badge = document.createElement('span');
-        const rk = normalizeRoleKey_(item.role);
-        badge.className = rk === 'admin' ? 'role-badge admin' : 'role-badge';
-        badge.textContent = item.role || 'Staff';
-        tdRole.appendChild(badge);
-        tr.appendChild(tdRole);
-
-        const tdCatatan = document.createElement('td'); tdCatatan.textContent = item.catatan || '-'; tr.appendChild(tdCatatan);
-
-        const tdAksi = document.createElement('td');
-        const waUrl = buildWaDecisionUrl_(extractWa_(item), 'DITOLAK', item.email, item.nama, item.catatan || '');
-        if (waUrl) {
-          const aWa = document.createElement('a');
-          aWa.href = waUrl; aWa.target = '_blank'; aWa.rel = 'noopener noreferrer';
-          aWa.className = 'btn-wa'; aWa.textContent = 'WA';
-          tdAksi.appendChild(aWa);
-        }
-
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
-        btnEdit.addEventListener('click', e => openEditRejectedModal(item, e.currentTarget));
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
-        btnDel.addEventListener('click', e => handleDeleteRejected(item.email, e.currentTarget));
-
-        tdAksi.appendChild(btnEdit); tdAksi.appendChild(btnDel);
-        tr.appendChild(tdAksi);
-        frag.appendChild(tr);
-      });
-      tbody.appendChild(frag);
-    }
-
-    function loadRejectedUsers() {
-      setTableMessage('rejectedTbody', 'Memuat daftar user tolak...', false, 8);
-      callServer_(
-        'getRejectedUsersForAdmin',
-        [getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            setTableMessage('rejectedTbody', (res && res.message) || 'Gagal memuat daftar user tolak.', true, 8);
-            return;
-          }
-          renderRejectedTable(res.rejected || []);
-        },
-        err => setTableMessage('rejectedTbody', (err && err.message) || 'Gagal memuat daftar user tolak.', true, 8)
-      );
-    }
-
-    function handleDeleteRejected(email, btnEl) {
-      if (isDeletingRejected) return;
-      if (!window.confirm("Hapus permanen data user tolak '" + email + "'?")) return;
-
-      isDeletingRejected = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menghapus...'; }
-
-      callServer_(
-        'deleteRejectedUserByAdmin',
-        [email, getAuthToken_()],
-        res => {
-          isDeletingRejected = false;
-          if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-            setStatus((res && res.message) || 'Gagal menghapus data user tolak.', true);
-            return;
-          }
-          setStatus(res.message || 'Data user tolak berhasil dihapus.', false);
-          loadRejectedUsers();
-        },
-        err => {
-          isDeletingRejected = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-          setStatus((err && err.message) || 'Gagal menghapus data user tolak.', true);
-        }
-      );
-    }
-
-    function renderUsersTable(users) {
-      const tbody = document.getElementById('userTbody');
-      const q = String((document.getElementById('userSearchInput') && document.getElementById('userSearchInput').value) || '').trim().toLowerCase();
-      const filtered = (Array.isArray(users) ? users : []).filter(u => {
-        if (!q) return true;
-        return [u.username, extractWa_(u), u.role, u.name, u.pic, u.redirect].join(' ').toLowerCase().indexOf(q) !== -1;
+      document.getElementById('mutasiForm').addEventListener('reset', () => {
+        setTimeout(() => {
+          document.getElementById('inpTanggal').value = todayLocalIso_();
+          applyStaffPicLock_(currentRoleKey_, readCachedUser_());
+        }, 0);
       });
 
-      tbody.textContent = '';
-      if (!filtered.length) {
-        setTableMessage('userTbody', q ? 'Tidak ada user yang cocok dengan pencarian.' : 'Belum ada data user aktif.', false, 9);
-        return;
-      }
+      document.getElementById('btnRefresh').addEventListener('click', () => { clearMutasiCache_(); loadMutasi(); });
+      document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
+      document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
+      document.getElementById('mutasiForm').addEventListener('submit', handleSaveMutasi);
 
-      const frag = document.createDocumentFragment();
-      filtered.forEach((u, idx) => {
-        const tr = document.createElement('tr');
-        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
-        const tdUser = document.createElement('td'); tdUser.textContent = u.username || '-'; tr.appendChild(tdUser);
-        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(u) || '-'; tr.appendChild(tdWa);
-
-        const tdRole = document.createElement('td');
-        const badge = document.createElement('span');
-        const rk = normalizeRoleKey_(u.role);
-        badge.className = rk === 'admin' ? 'role-badge admin' : 'role-badge';
-        badge.textContent = u.role || '-';
-        tdRole.appendChild(badge);
-        tr.appendChild(tdRole);
-
-        [u.name || '-', u.pic || '-', u.redirect || '-'].forEach(v => {
-          const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
-        });
-
-        const tdVer = document.createElement('td');
-        const meta = getVerifyMeta_(u);
-        const verBadge = document.createElement('span');
-        if (meta.verified && meta.count > 0) {
-          verBadge.className = 'ver-badge yes';
-          verBadge.textContent = 'Terverifikasi (' + meta.count + 'x)';
-          if (meta.lastAt) verBadge.title = 'Terakhir: ' + meta.lastAt;
-        } else {
-          verBadge.className = 'ver-badge no';
-          verBadge.textContent = 'Belum';
-        }
-        tdVer.appendChild(verBadge);
-        tr.appendChild(tdVer);
-
-        const tdAksi = document.createElement('td');
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
-        btnEdit.addEventListener('click', e => openEditUserModal(u, e.currentTarget));
-        tdAksi.appendChild(btnEdit);
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
-        btnDel.addEventListener('click', e => handleDeleteUser(u.username, e.currentTarget));
-        tdAksi.appendChild(btnDel);
-        tr.appendChild(tdAksi);
-        frag.appendChild(tr);
+      ['fltSearch', 'fltPic', 'fltKategori', 'fltTipe', 'fltStart'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTable_);
+        document.getElementById(id).addEventListener('change', renderTable_);
       });
-      tbody.appendChild(frag);
-    }
 
-    function loadUsers() {
-      setTableMessage('userTbody', 'Memuat daftar user...', false, 9);
-      callServer_(
-        'getUsersForAdmin',
-        [getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            setTableMessage('userTbody', (res && res.message) || 'Gagal memuat user.', true, 9);
-            return;
-          }
-          cachedUsers = res.users || [];
-          renderUsersTable(cachedUsers);
-        },
-        err => setTableMessage('userTbody', (err && err.message) || 'Gagal memuat user.', true, 9)
-      );
-    }
-
-    function handleDeleteUser(username, btnEl) {
-      if (isDeletingUser) return;
-      if (!window.confirm("Hapus user '" + username + "'?")) return;
-
-      isDeletingUser = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menghapus...'; }
-      callServer_(
-        'deleteUserByAdmin',
-        [username, getAuthToken_()],
-        res => {
-          isDeletingUser = false;
-          if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-            setStatus((res && res.message) || 'Gagal menghapus user.', true);
-            return;
-          }
-          setStatus(res.message || 'User berhasil dihapus.', false);
-          loadUsers();
-        },
-        err => {
-          isDeletingUser = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-          setStatus((err && err.message) || 'Gagal menghapus user.', true);
-        }
-      );
-    }
-
-    function registerServiceWorker_() {
-      if (!('serviceWorker' in navigator)) return;
-      if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
-    }
-
-    document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
-    document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
-    document.getElementById('btnGoLogin').addEventListener('click', () => redirectTop_(LOGIN_PWA_URL));
-    document.getElementById('btnRetryAccess').addEventListener('click', applyAccessUi);
-
-    document.getElementById('userSearchInput').addEventListener('input', () => renderUsersTable(cachedUsers));
-
-    document.querySelectorAll('.btn-toggle-pw').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.getAttribute('data-target'));
-        if (!input) return;
-        const isPw = input.type === 'password';
-        input.type = isPw ? 'text' : 'password';
-        btn.textContent = isPw ? 'Sembunyi' : 'Lihat';
-      });
+      loadMutasi();
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).catch(() => {});
     });
 
-    document.getElementById('btnRefreshUsers').addEventListener('click', () => {
-      if (!isAdminSession_()) { applyAccessUi(); return; }
-      loadUsers(); loadPendingUsers(); loadRejectedUsers();
-    });
-    document.getElementById('btnRefreshPending').addEventListener('click', loadPendingUsers);
-    document.getElementById('btnRefreshRejected').addEventListener('click', loadRejectedUsers);
-    document.getElementById('btnCancelEdit').addEventListener('click', closeEditUserModal);
-    document.getElementById('btnCancelRejEdit').addEventListener('click', closeEditRejectedModal);
-
-    document.getElementById('editUserModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditUserModal(); });
-    document.getElementById('editRejectedModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditRejectedModal(); });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (document.getElementById('editRejectedModal').classList.contains('open')) closeEditRejectedModal();
-        if (document.getElementById('editUserModal').classList.contains('open')) closeEditUserModal();
-      }
-    });
-
-    document.getElementById('btnResetForm').addEventListener('click', () => {
-      document.getElementById('addUserForm').reset();
-      setStatus('');
-    });
-
-    document.getElementById('editRejectedForm').addEventListener('submit', e => {
-      e.preventDefault();
-      if (isSavingRejEdit) return;
-
-      const wa = normalizeWaNumber_(document.getElementById('rejEditWhatsapp').value);
-      const payload = {
-        email: document.getElementById('rejEditEmail').value.trim().toLowerCase(),
-        nama: document.getElementById('rejEditNama').value.trim(),
-        whatsapp: wa,
-        role: document.getElementById('rejEditRole').value,
-        catatan: document.getElementById('rejEditCatatan').value.trim()
-      };
-
-      const statusEl = document.getElementById('rejEditStatus');
-      const btn = document.getElementById('btnSaveRejEdit');
-      isSavingRejEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
-
-      callServer_(
-        'updateRejectedUserByAdmin',
-        [payload, getAuthToken_()],
-        res => {
-          isSavingRejEdit = false; btn.disabled = false; btn.textContent = 'Simpan';
-          if (!res || res.ok === false) {
-            statusEl.className = 'err';
-            statusEl.textContent = (res && res.message) || 'Gagal memperbarui user tolak.';
-            return;
-          }
-          setStatus(res.message || 'Data user tolak diperbarui.', false);
-          closeEditRejectedModal(); loadRejectedUsers();
-        },
-        err => {
-          isSavingRejEdit = false; btn.disabled = false; btn.textContent = 'Simpan';
-          statusEl.className = 'err';
-          statusEl.textContent = (err && err.message) || 'Gagal memperbarui user tolak.';
-        }
-      );
-    });
-
-    document.getElementById('editUserForm').addEventListener('submit', e => {
-      e.preventDefault();
-      if (isSavingEdit) return;
-
-      const username = document.getElementById('editUsername').value.trim().toLowerCase();
-      const newPassword = document.getElementById('editPassword').value.trim();
-      const reverify = document.getElementById('editReverify').checked;
-      const wa = normalizeWaNumber_(document.getElementById('editWhatsapp').value);
-      const statusEl = document.getElementById('editStatus');
-      const btn = document.getElementById('btnSaveEdit');
-
-      if (newPassword && newPassword.length < MIN_PASSWORD_LEN) {
-        statusEl.className = 'err';
-        statusEl.textContent = 'Password baru minimal ' + MIN_PASSWORD_LEN + ' karakter.';
-        return;
-      }
-
-      const prevMeta = getVerifyMeta_({ username });
-      const nextCount = reverify ? (prevMeta.count + 1) : prevMeta.count;
-
-      const payload = {
-        username,
-        nama: document.getElementById('editNama').value.trim(),
-        whatsapp: wa,
-        role: document.getElementById('editRole').value,
-        pic: document.getElementById('editPic').value.trim(),
-        redirect: document.getElementById('editRedirect').value,
-        outlet_id: OUTLET_ID,
-        verified: reverify || prevMeta.verified,
-        verifiedCount: nextCount,
-        verifiedAt: reverify ? new Date().toISOString() : prevMeta.lastAt
-      };
-
-      isSavingEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
-
-      const afterProfile = () => {
-        if (reverify) recordVerifyIncrement_(username, getSessionObj_().username || 'admin');
-        if (!newPassword) {
-          isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-          setStatus("User '" + username + "' diperbarui" + (reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'), false);
-          closeEditUserModal(); loadUsers();
-          return;
-        }
-        callServer_(
-          'resetUserPasswordByAdmin',
-          [username, newPassword, getAuthToken_()],
-          pwRes => {
-            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-            if (!pwRes || pwRes.ok === false) {
-              statusEl.className = 'err';
-              statusEl.textContent = (pwRes && pwRes.message) || 'Profil tersimpan, tetapi gagal reset password.';
-              return;
-            }
-            setStatus("User & password '" + username + "' diperbarui" + (reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'), false);
-            closeEditUserModal(); loadUsers();
-          },
-          err => {
-            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-            statusEl.className = 'err';
-            statusEl.textContent = (err && err.message) || 'Gagal reset password.';
-          }
-        );
-      };
-
-      callServer_(
-        'updateUserByAdmin',
-        [payload, getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-            statusEl.className = 'err';
-            statusEl.textContent = (res && res.message) || 'Gagal memperbarui user.';
-            return;
-          }
-          afterProfile();
-        },
-        err => {
-          isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-          statusEl.className = 'err';
-          statusEl.textContent = (err && err.message) || 'Gagal memperbarui user.';
-        }
-      );
-    });
-
-    document.getElementById('addUserForm').addEventListener('submit', e => {
-      e.preventDefault();
-      if (isSubmittingUser) return;
-
-      const wa = normalizeWaNumber_(document.getElementById('whatsapp').value);
-      const payload = {
-        username: document.getElementById('username').value.trim().toLowerCase(),
-        password: document.getElementById('password').value.trim(),
-        role: document.getElementById('role').value,
-        nama: document.getElementById('nama').value.trim(),
-        whatsapp: wa,
-        pic: document.getElementById('pic').value.trim(),
-        redirect: document.getElementById('redirect').value,
-        notifyChannel: document.getElementById('notifyChannel').value,
-        outlet_id: OUTLET_ID
-      };
-
-      if (!payload.username || !payload.password) {
-        setStatus('Username dan password wajib diisi.', true);
-        return;
-      }
-      if (payload.password.length < MIN_PASSWORD_LEN) {
-        setStatus('Password minimal ' + MIN_PASSWORD_LEN + ' karakter.', true);
-        return;
-      }
-
-      isSubmittingUser = true;
-      const btn = document.getElementById('btnAddUser');
-      btn.disabled = true; btn.textContent = 'Menyimpan...'; setStatus('');
-
-      callServer_(
-        'addUserByAdmin',
-        [payload, getAuthToken_()],
-        res => {
-          isSubmittingUser = false; btn.disabled = false; btn.textContent = '+ Tambah User';
-          if (!res || res.ok === false) {
-            setStatus((res && res.message) || 'Gagal menambah user.', true);
-            return;
-          }
-          setStatus(res.message || 'User berhasil ditambahkan.', false);
-          document.getElementById('addUserForm').reset();
-          loadUsers();
-        },
-        err => {
-          isSubmittingUser = false; btn.disabled = false; btn.textContent = '+ Tambah User';
-          setStatus((err && err.message) || 'Gagal menambah user.', true);
-        }
-      );
-    });
-
-    applyAccessUi();
-    registerServiceWorker_();
-    window.addEventListener('online', () => {
-      syncNetBadge_();
-      if (isAdminSession_()) { loadUsers(); loadPendingUsers(); loadRejectedUsers(); }
-    });
-    window.addEventListener('offline', syncNetBadge_);
+    window.addEventListener('online', () => { syncNetBadge(); loadMutasi(); });
+    window.addEventListener('offline', syncNetBadge);
   </script>
 </body>
 </html>
