@@ -166,6 +166,11 @@
       background: #dcfce7;
       color: var(--helwa-ok);
     }
+    .verify-pill.warn {
+      border-color: #fde68a;
+      background: #fef3c7;
+      color: #92400e;
+    }
 
     .pending-count-pill {
       font-size: 11px;
@@ -186,6 +191,18 @@
       color: var(--helwa-danger);
       border: 1px solid #fecaca;
     }
+
+    .access-notice {
+      display: none;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #78350f;
+      margin-bottom: 14px;
+    }
+    .access-notice.open { display: block; }
+    .access-notice strong { display: block; font-size: 14px; margin-bottom: 4px; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     label { display: block; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--helwa-blue-dark); }
@@ -243,7 +260,7 @@
       padding: 4px 6px;
     }
 
-    input:focus-visible, select:focus-visible, button:focus-visible {
+    input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
       outline: 2px solid var(--helwa-blue);
       outline-offset: 2px;
     }
@@ -463,8 +480,8 @@
       </a>
       <div class="nav-actions">
         <div class="nav-user-stack">
-          <span class="user-name-chip" id="userNameBadge">Akses Terbuka</span>
-          <span class="role-chip" id="roleBadge">Mode Terbuka</span>
+          <span class="user-name-chip" id="userNameBadge">Memeriksa sesi...</span>
+          <span class="role-chip" id="roleBadge">-</span>
         </div>
         <button type="button" class="nav-btn" onclick="goPage('mutasi')">Mutasi</button>
         <button type="button" class="nav-btn" id="btnNavDashboard" onclick="goPage('dashboard')">Dashboard</button>
@@ -481,8 +498,17 @@
         </div>
         <div class="toolbar-actions">
           <span class="badge-pill badge-online" id="netBadge">● Online</span>
-          <span class="verify-pill" id="verifyPill">Mode Terbuka</span>
+          <span class="verify-pill" id="verifyPill">Sesi Aktif</span>
           <button type="button" class="btn-secondary" id="btnRefreshUsers">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div id="accessNotice" class="access-notice" role="alert">
+        <strong>Akses Terbatas</strong>
+        <span id="accessNoticeText">Halaman ini khusus untuk sesi Admin. Silakan masuk kembali melalui halaman Login.</span>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btnGoLogin">Buka Halaman Login</button>
+          <button type="button" class="btn-secondary" id="btnRetryAccess">Coba Muat Ulang</button>
         </div>
       </div>
 
@@ -768,87 +794,15 @@
     const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
     const MIN_PASSWORD_LEN = 6;
     const VERIFY_LOG_KEY = 'helwa_user_verify_log_v1';
-const HELWA_STORAGE_KEYS = {
-  token: "helwa_token",
-  user: "helwa_user",
-  role: "helwa_role",
-  allowedPages: "helwa_allowed_pages",
-  verifyLog: "helwa_user_verify_log_v1"
-};
 
-function cleanToken_(raw) {
-  return String(raw || "")
-    .trim()
-    .replace(/^["']+|["']+$/g, "")
-    .replace(/^(?:%22|%27)+|(?:%22|%27)+$/gi, "")
-    .trim();
-}
+    const HELWA_STORAGE_KEYS = {
+      token: 'helwa_token',
+      user: 'helwa_user',
+      role: 'helwa_role',
+      allowedPages: 'helwa_allowed_pages',
+      verifyLog: VERIFY_LOG_KEY
+    };
 
-function saveSessionStorage_(data) {
-  const d = data && typeof data === "object" ? data : {};
-  const tok = cleanToken_(d.token || "");
-  try {
-    if (tok) {
-      sessionStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
-      localStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
-    }
-    if (d.user) {
-      const uStr = JSON.stringify(d.user);
-      sessionStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
-      localStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
-      if (d.user.role) {
-        sessionStorage.setItem(HELWA_STORAGE_KEYS.role, String(d.user.role));
-        localStorage.setItem(HELWA_STORAGE_KEYS.role, String(d.user.role));
-      }
-    }
-    if (Array.isArray(d.allowedPages)) {
-      const pStr = JSON.stringify(d.allowedPages);
-      sessionStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
-      localStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
-    }
-  } catch (_) {}
-}
-
-function getStoredToken_() {
-  try {
-    const qTok = cleanToken_(new URLSearchParams(location.search || "").get("token") || "");
-    if (qTok) {
-      saveSessionStorage_({ token: qTok });
-      return qTok;
-    }
-  } catch (_) {}
-  try {
-    const t = cleanToken_(sessionStorage.getItem(HELWA_STORAGE_KEYS.token) || localStorage.getItem(HELWA_STORAGE_KEYS.token) || "");
-    if (t) {
-      sessionStorage.setItem(HELWA_STORAGE_KEYS.token, t);
-      localStorage.setItem(HELWA_STORAGE_KEYS.token, t);
-    }
-    return t;
-  } catch (_) {
-    return "";
-  }
-}
-
-function getStoredUser_() {
-  try {
-    const raw = sessionStorage.getItem(HELWA_STORAGE_KEYS.user) || localStorage.getItem(HELWA_STORAGE_KEYS.user) || "";
-    const parsed = raw ? JSON.parse(raw) : {};
-    if (raw && !sessionStorage.getItem(HELWA_STORAGE_KEYS.user)) {
-      sessionStorage.setItem(HELWA_STORAGE_KEYS.user, raw);
-    }
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (_) {
-    return {};
-  }
-}
-
-function clearSessionStorage_() {
-  Object.values(HELWA_STORAGE_KEYS).forEach(function (k) {
-    if (k === HELWA_STORAGE_KEYS.verifyLog) return; // pertahankan riwayat verifikasi lokal bila perlu
-    try { sessionStorage.removeItem(k); } catch (_) {}
-    try { localStorage.removeItem(k); } catch (_) {}
-  });
-}
     const PWA_ROUTES = {
       home: './index.html',
       dashboard: './dashboardpwa.html',
@@ -868,6 +822,93 @@ function clearSessionStorage_() {
     let isSavingRejEdit = false;
     let isDeletingRejected = false;
     let cachedUsers = [];
+    let lastModalTrigger = null;
+
+    function cleanToken_(raw) {
+      return String(raw || '')
+        .trim()
+        .replace(/^["']+|["']+$/g, '')
+        .replace(/^(?:%22|%27)+|(?:%22|%27)+$/gi, '')
+        .trim();
+    }
+
+    function saveSessionStorage_(data) {
+      const d = data && typeof data === 'object' ? data : {};
+      const tok = cleanToken_(d.token || '');
+      try {
+        if (tok) {
+          sessionStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
+          localStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
+        }
+        if (d.user && typeof d.user === 'object') {
+          const uStr = JSON.stringify(d.user);
+          sessionStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
+          localStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
+          if (d.user.role) {
+            const rStr = String(d.user.role);
+            sessionStorage.setItem(HELWA_STORAGE_KEYS.role, rStr);
+            localStorage.setItem(HELWA_STORAGE_KEYS.role, rStr);
+          }
+        }
+        if (Array.isArray(d.allowedPages)) {
+          const pStr = JSON.stringify(d.allowedPages);
+          sessionStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
+          localStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
+        }
+      } catch (_) {}
+    }
+
+    function stripTokenFromUrl_() {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('token')) {
+          url.searchParams.delete('token');
+          window.history.replaceState({}, document.title, url.toString());
+        }
+      } catch (_) {}
+    }
+
+    function getAuthToken_() {
+      try {
+        const qTok = cleanToken_(new URLSearchParams(window.location.search || '').get('token') || '');
+        if (qTok) {
+          saveSessionStorage_({ token: qTok });
+          stripTokenFromUrl_();
+          return qTok;
+        }
+      } catch (_) {}
+      try {
+        const t = cleanToken_(sessionStorage.getItem(HELWA_STORAGE_KEYS.token) || localStorage.getItem(HELWA_STORAGE_KEYS.token) || '');
+        if (t) {
+          sessionStorage.setItem(HELWA_STORAGE_KEYS.token, t);
+          localStorage.setItem(HELWA_STORAGE_KEYS.token, t);
+        }
+        return t;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function getSessionObj_() {
+      try {
+        const raw = sessionStorage.getItem(HELWA_STORAGE_KEYS.user) || localStorage.getItem(HELWA_STORAGE_KEYS.user) || '';
+        const parsed = raw ? JSON.parse(raw) : {};
+        if (raw && !sessionStorage.getItem(HELWA_STORAGE_KEYS.user)) {
+          sessionStorage.setItem(HELWA_STORAGE_KEYS.user, raw);
+        }
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function clearSessionStorage_() {
+      Object.values(HELWA_STORAGE_KEYS).forEach(k => {
+        if (k === HELWA_STORAGE_KEYS.verifyLog) return;
+        try { sessionStorage.removeItem(k); } catch (_) {}
+        try { localStorage.removeItem(k); } catch (_) {}
+      });
+    }
 
     function normalizeRoleKey_(role) {
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
@@ -934,63 +975,43 @@ function clearSessionStorage_() {
 
     function recordVerifyIncrement_(username, actorName) {
       const key = String(username || '').trim().toLowerCase();
-      if (!key) return;
+      if (!key) return 0;
       const logMap = readVerifyLog_();
       const prev = logMap[key] || { count: 0, verified: false };
       const nextCount = Number(prev.count || 0) + 1;
-      logMap[key] = { count: nextCount, verified: true, lastAt: new Date().toISOString(), lastBy: actorName || 'open' };
+      logMap[key] = { count: nextCount, verified: true, lastAt: new Date().toISOString(), lastBy: actorName || 'admin' };
       writeVerifyLog_(logMap);
       return nextCount;
     }
 
-    function getSessionObj_() {
+    function getExecBaseUrl_() {
+      const isValidExec = u => /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(String(u || '').trim());
       try {
-        const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
-        return raw ? (JSON.parse(raw) || {}) : {};
-      } catch (_) { return {}; }
-    }
-
-    function getAuthToken_() {
-      try {
-        const qTok = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
-        if (qTok) {
-          sessionStorage.setItem('helwa_token', qTok);
-          localStorage.setItem('helwa_token', qTok);
-          return qTok;
+        const qExec = cleanToken_(new URLSearchParams(window.location.search || '').get('exec') || '');
+        if (isValidExec(qExec)) {
+          localStorage.setItem(EXEC_URL_STORAGE_KEY, qExec);
+          sessionStorage.setItem(EXEC_URL_STORAGE_KEY, qExec);
+          return qExec;
+        }
+        const candidates = [
+          window.HELWA_EXEC_URL,
+          window.HELWA_API_URL,
+          localStorage.getItem(EXEC_URL_STORAGE_KEY),
+          sessionStorage.getItem(EXEC_URL_STORAGE_KEY),
+          localStorage.getItem('helwa_api_url'),
+          sessionStorage.getItem('helwa_api_url')
+        ];
+        for (const raw of candidates) {
+          const val = String(raw || '').trim();
+          if (isValidExec(val)) {
+            localStorage.setItem(EXEC_URL_STORAGE_KEY, val);
+            sessionStorage.setItem(EXEC_URL_STORAGE_KEY, val);
+            return val;
+          }
         }
       } catch (_) {}
-      try {
-        return String(sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
-      } catch (_) { return ''; }
+      return DEFAULT_EXEC_URL;
     }
-
-
-    function getExecBaseUrl_() {
-  const isValidExec = u => /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(String(u || '').trim());
-  try {
-    const candidates = [
-      window.HELWA_EXEC_URL,
-      window.HELWA_API_URL,
-      localStorage.getItem(EXEC_URL_STORAGE_KEY),
-      sessionStorage.getItem(EXEC_URL_STORAGE_KEY),
-      localStorage.getItem('helwa_api_url'),
-      sessionStorage.getItem('helwa_api_url')
-    ];
-    for (const raw of candidates) {
-      const val = String(raw || '').trim();
-      if (isValidExec(val)) {
-        try {
-          localStorage.setItem(EXEC_URL_STORAGE_KEY, val);
-          sessionStorage.setItem(EXEC_URL_STORAGE_KEY, val);
-        } catch (_) {}
-        return val;
-      }
-    }
-  } catch (_) {}
-  return DEFAULT_EXEC_URL;
-}
-
-  
 
     function buildApiPayload_(fnName, args) {
       const tok = getAuthToken_();
@@ -1064,8 +1085,7 @@ function clearSessionStorage_() {
     function buildPageUrl_(page) {
       const route = PWA_ROUTES[page] || './useraddpwa.html';
       if (page === 'login') return route;
-      const tok = getAuthToken_();
-      return tok ? `${route}?token=${encodeURIComponent(tok)}` : route;
+      return route;
     }
 
     function redirectTop_(url) {
@@ -1079,13 +1099,9 @@ function clearSessionStorage_() {
 
     function doLogout() {
       const tok = getAuthToken_();
-      try {
-        ['helwa_user', 'helwa_token', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
-          sessionStorage.removeItem(k);
-          localStorage.removeItem(k);
-        });
-      } catch (_) {}
+      clearSessionStorage_();
       const finish = () => redirectTop_(LOGIN_PWA_URL);
+      if (!tok) return finish();
       callServer_('logout', [tok], finish, finish);
     }
 
@@ -1117,7 +1133,8 @@ function clearSessionStorage_() {
       tbody.appendChild(tr);
     }
 
-    function openEditRejectedModal(item) {
+    function openEditRejectedModal(item, triggerEl) {
+      lastModalTrigger = triggerEl || document.activeElement;
       document.getElementById('rejEditEmail').value = item.email || '';
       document.getElementById('rejEditNama').value = item.nama || '';
       document.getElementById('rejEditWhatsapp').value = extractWa_(item);
@@ -1134,9 +1151,13 @@ function clearSessionStorage_() {
       const modal = document.getElementById('editRejectedModal');
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+        setTimeout(() => lastModalTrigger.focus(), 20);
+      }
     }
 
-    function openEditUserModal(user) {
+    function openEditUserModal(user, triggerEl) {
+      lastModalTrigger = triggerEl || document.activeElement;
       const meta = getVerifyMeta_(user);
       document.getElementById('editUsername').value = user.username || '';
       document.getElementById('editNama').value = user.name || '';
@@ -1165,19 +1186,57 @@ function clearSessionStorage_() {
       const modal = document.getElementById('editUserModal');
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+        setTimeout(() => lastModalTrigger.focus(), 20);
+      }
+    }
+
+    function isAdminSession_() {
+      const token = getAuthToken_();
+      const user = getSessionObj_();
+      const storedRole = sessionStorage.getItem(HELWA_STORAGE_KEYS.role) || localStorage.getItem(HELWA_STORAGE_KEYS.role) || '';
+      const roleKey = normalizeRoleKey_(user.role || storedRole || '');
+      return Boolean(token) && roleKey === 'admin';
     }
 
     function applyAccessUi() {
       syncNetBadge_();
       document.querySelectorAll('.brand-name-text').forEach(el => { el.textContent = STORE_NAME; });
       const brandHome = document.getElementById('navBrandHome');
-      if (brandHome) {
-        brandHome.addEventListener('click', function (e) { e.preventDefault(); goPage('home'); });
+      if (brandHome && !brandHome.dataset.bound) {
+        brandHome.dataset.bound = '1';
+        brandHome.addEventListener('click', e => { e.preventDefault(); goPage('home'); });
       }
+
       const u = getSessionObj_();
-      document.getElementById('userNameBadge').textContent = (u && (u.name || u.username)) || 'Akses Terbuka';
-      document.getElementById('roleBadge').textContent = 'Mode Terbuka';
-      document.getElementById('adminPanel').style.display = 'block';
+      const token = getAuthToken_();
+      const storedRole = sessionStorage.getItem(HELWA_STORAGE_KEYS.role) || localStorage.getItem(HELWA_STORAGE_KEYS.role) || '';
+      const roleKey = normalizeRoleKey_(u.role || storedRole || '');
+      const hasAdmin = Boolean(token) && roleKey === 'admin';
+
+      document.getElementById('userNameBadge').textContent = (u && (u.name || u.username)) || (token ? 'Pengguna Aktif' : 'Belum Masuk');
+      document.getElementById('roleBadge').textContent = token ? roleLabelFromKey_(roleKey) : 'Tanpa Sesi';
+
+      const pill = document.getElementById('verifyPill');
+      const notice = document.getElementById('accessNotice');
+      const noticeText = document.getElementById('accessNoticeText');
+      const panel = document.getElementById('adminPanel');
+
+      if (!hasAdmin) {
+        pill.className = 'verify-pill warn';
+        pill.textContent = token ? 'Bukan Admin' : 'Perlu Login';
+        notice.classList.add('open');
+        noticeText.textContent = token
+          ? 'Akun Anda tidak memiliki hak akses Admin untuk mengelola user.'
+          : 'Sesi login tidak ditemukan. Silakan masuk terlebih dahulu melalui halaman Login.';
+        panel.style.display = 'none';
+        return;
+      }
+
+      pill.className = 'verify-pill';
+      pill.textContent = 'Admin Terverifikasi';
+      notice.classList.remove('open');
+      panel.style.display = 'block';
 
       loadUsers();
       loadPendingUsers();
@@ -1260,9 +1319,9 @@ function clearSessionStorage_() {
 
     function handleApprovePending(item, selectedRole, btnEl, rejectBtn) {
       if (isApprovingUser || isRejectingUser) return;
-      const email = item.email;
+      const email = String(item.email || '').trim().toLowerCase();
       const wa = extractWa_(item);
-      const notifyChannel = item.notifyChannel || 'both';
+      const notifyChannel = (document.getElementById('notifyChannel') && document.getElementById('notifyChannel').value) || item.notifyChannel || 'both';
       const roleLabel = roleLabelFromKey_(normalizeRoleKey_(selectedRole));
       if (!window.confirm("Aktifkan akun '" + email + "' dengan role " + roleLabel + "?")) return;
 
@@ -1281,10 +1340,10 @@ function clearSessionStorage_() {
             setStatus((res && res.message) || 'Gagal memverifikasi user pending.', true);
             return;
           }
-          recordVerifyIncrement_(email, getSessionObj_().username || 'open');
+          recordVerifyIncrement_(email, getSessionObj_().username || 'admin');
           const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITERIMA', email, item.nama, '');
           if (waUrl && notifyChannel !== 'email') {
-            try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
+            try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
           }
           setStatus(res.message || 'Akun berhasil diaktifkan.', false);
           loadPendingUsers(); loadUsers(); loadRejectedUsers();
@@ -1300,9 +1359,9 @@ function clearSessionStorage_() {
 
     function handleRejectPending(item, btnEl, approveBtn) {
       if (isRejectingUser || isApprovingUser) return;
-      const email = item.email;
+      const email = String(item.email || '').trim().toLowerCase();
       const wa = extractWa_(item);
-      const notifyChannel = item.notifyChannel || 'both';
+      const notifyChannel = (document.getElementById('notifyChannel') && document.getElementById('notifyChannel').value) || item.notifyChannel || 'both';
       if (!window.confirm("Tolak pengajuan akun pending '" + email + "' dan pindahkan ke Daftar User Tolak?")) return;
 
       isRejectingUser = true;
@@ -1322,7 +1381,7 @@ function clearSessionStorage_() {
           }
           const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITOLAK', email, item.nama, item.catatan || '');
           if (waUrl && notifyChannel !== 'email') {
-            try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
+            try { window.open(waUrl, '_blank', 'noopener,noreferrer'); } catch (_) {}
           }
           setStatus(res.message || 'Pengajuan user pending berhasil ditolak.', false);
           loadPendingUsers(); loadRejectedUsers();
@@ -1373,18 +1432,18 @@ function clearSessionStorage_() {
         const waUrl = buildWaDecisionUrl_(extractWa_(item), 'DITOLAK', item.email, item.nama, item.catatan || '');
         if (waUrl) {
           const aWa = document.createElement('a');
-          aWa.href = waUrl; aWa.target = '_blank'; aWa.rel = 'noopener';
+          aWa.href = waUrl; aWa.target = '_blank'; aWa.rel = 'noopener noreferrer';
           aWa.className = 'btn-wa'; aWa.textContent = 'WA';
           tdAksi.appendChild(aWa);
         }
 
         const btnEdit = document.createElement('button');
         btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
-        btnEdit.addEventListener('click', () => openEditRejectedModal(item));
+        btnEdit.addEventListener('click', e => openEditRejectedModal(item, e.currentTarget));
 
         const btnDel = document.createElement('button');
         btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
-        btnDel.addEventListener('click', () => handleDeleteRejected(item.email, btnDel));
+        btnDel.addEventListener('click', e => handleDeleteRejected(item.email, e.currentTarget));
 
         tdAksi.appendChild(btnEdit); tdAksi.appendChild(btnDel);
         tr.appendChild(tdAksi);
@@ -1487,12 +1546,12 @@ function clearSessionStorage_() {
         const tdAksi = document.createElement('td');
         const btnEdit = document.createElement('button');
         btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
-        btnEdit.addEventListener('click', () => openEditUserModal(u));
+        btnEdit.addEventListener('click', e => openEditUserModal(u, e.currentTarget));
         tdAksi.appendChild(btnEdit);
 
         const btnDel = document.createElement('button');
         btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
-        btnDel.addEventListener('click', () => handleDeleteUser(u.username, btnDel));
+        btnDel.addEventListener('click', e => handleDeleteUser(u.username, e.currentTarget));
         tdAksi.appendChild(btnDel);
         tr.appendChild(tdAksi);
         frag.appendChild(tr);
@@ -1550,6 +1609,9 @@ function clearSessionStorage_() {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     }
 
+    document.getElementById('btnGoLogin').addEventListener('click', () => redirectTop_(LOGIN_PWA_URL));
+    document.getElementById('btnRetryAccess').addEventListener('click', applyAccessUi);
+
     document.getElementById('userSearchInput').addEventListener('input', () => renderUsersTable(cachedUsers));
 
     document.querySelectorAll('.btn-toggle-pw').forEach(btn => {
@@ -1563,6 +1625,7 @@ function clearSessionStorage_() {
     });
 
     document.getElementById('btnRefreshUsers').addEventListener('click', () => {
+      if (!isAdminSession_()) { applyAccessUi(); return; }
       loadUsers(); loadPendingUsers(); loadRejectedUsers();
     });
     document.getElementById('btnRefreshPending').addEventListener('click', loadPendingUsers);
@@ -1591,7 +1654,7 @@ function clearSessionStorage_() {
 
       const wa = normalizeWaNumber_(document.getElementById('rejEditWhatsapp').value);
       const payload = {
-        email: document.getElementById('rejEditEmail').value.trim(),
+        email: document.getElementById('rejEditEmail').value.trim().toLowerCase(),
         nama: document.getElementById('rejEditNama').value.trim(),
         whatsapp: wa,
         role: document.getElementById('rejEditRole').value,
@@ -1627,7 +1690,7 @@ function clearSessionStorage_() {
       e.preventDefault();
       if (isSavingEdit) return;
 
-      const username = document.getElementById('editUsername').value.trim();
+      const username = document.getElementById('editUsername').value.trim().toLowerCase();
       const newPassword = document.getElementById('editPassword').value.trim();
       const reverify = document.getElementById('editReverify').checked;
       const wa = normalizeWaNumber_(document.getElementById('editWhatsapp').value);
@@ -1659,7 +1722,7 @@ function clearSessionStorage_() {
       isSavingEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
 
       const afterProfile = () => {
-        if (reverify) recordVerifyIncrement_(username, getSessionObj_().username || 'open');
+        if (reverify) recordVerifyIncrement_(username, getSessionObj_().username || 'admin');
         if (!newPassword) {
           isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
           setStatus("User '" + username + "' diperbarui" + (reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'), false);
@@ -1713,7 +1776,7 @@ function clearSessionStorage_() {
 
       const wa = normalizeWaNumber_(document.getElementById('whatsapp').value);
       const payload = {
-        username: document.getElementById('username').value.trim(),
+        username: document.getElementById('username').value.trim().toLowerCase(),
         password: document.getElementById('password').value.trim(),
         role: document.getElementById('role').value,
         nama: document.getElementById('nama').value.trim(),
@@ -1759,7 +1822,10 @@ function clearSessionStorage_() {
 
     applyAccessUi();
     registerServiceWorker_();
-    window.addEventListener('online', () => { syncNetBadge_(); loadUsers(); loadPendingUsers(); loadRejectedUsers(); });
+    window.addEventListener('online', () => {
+      syncNetBadge_();
+      if (isAdminSession_()) { loadUsers(); loadPendingUsers(); loadRejectedUsers(); }
+    });
     window.addEventListener('offline', syncNetBadge_);
   </script>
 </body>
