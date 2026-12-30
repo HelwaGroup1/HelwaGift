@@ -7,13 +7,13 @@
 
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
-    { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: './index.html'',            roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: './dashboardpwa.html', roles: ['admin', 'spv', 'cashier', 'staff'], pwaOnly: true },
-    { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: './aruskaspwa.html',         roles: ['admin', 'spv'] },
-    { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: '/labarugipwa.html',        roles: ['admin'] },
-    { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: './neracapwa.html',          roles: ['admin'] },
-    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: '/mutasipwa.html',  roles: ['admin', 'spv', 'cashier', 'staff'] },
-    { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: '/useraddpwa.html',         roles: ['admin'] }
+    { id: 'home',      label: '⌂ Home',      pwa: './index.html',        gasPage: 'index',     roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', gasPage: 'dashboard', roles: ['admin', 'spv', 'cashier', 'staff'], pwaOnly: true },
+    { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   gasPage: 'aruskas',   roles: ['admin', 'spv'] },
+    { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  gasPage: 'labarugi',  roles: ['admin'] },
+    { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    gasPage: 'neraca',    roles: ['admin'] },
+    { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    gasPage: 'mutasi',    roles: ['admin', 'spv', 'cashier', 'staff'] },
+    { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   gasPage: 'useradd',   roles: ['admin'] }
   ];
 
   function normalizeRole(role) {
@@ -74,6 +74,17 @@
     return normalizeRole(serverRole || 'staff');
   }
 
+  function getAllowedPages() {
+    try {
+      const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
   function getGasExecUrl(appUrl) {
     if (isGithubPagesContext()) return '';
     const raw = String(global.HELWA_API_URL || localStorage.getItem('helwa_api_url') || appUrl || DEFAULT_API_URL || '').trim();
@@ -82,6 +93,12 @@
     );
     if (m && m[1]) return m[1];
     return /^https:\/\/script\.google\.com\//i.test(raw) ? raw : '';
+  }
+
+  function isGasContext(appUrl) {
+    if (isGithubPagesContext()) return false;
+    const hasRunner = Boolean(global.google && global.google.script && global.google.script.run);
+    return hasRunner || Boolean(getGasExecUrl(appUrl));
   }
 
   function resolveGithubPwaUrl(item, opts) {
@@ -112,9 +129,13 @@
   }
 
   function buildItemHref(item, opts) {
-    const githubUrl = resolveGithubPwaUrl(item, opts);
+    const cfg = opts || {};
+    if (cfg.preferGas && !isGithubPagesContext()) {
+      return buildGasFallbackUrl(item, cfg) || resolveGithubPwaUrl(item, cfg) || item.pwa;
+    }
+    const githubUrl = resolveGithubPwaUrl(item, cfg);
     if (githubUrl) return githubUrl;
-    return buildGasFallbackUrl(item, opts) || item.pwa;
+    return buildGasFallbackUrl(item, cfg) || item.pwa;
   }
 
   function navigateTop(url) {
@@ -162,25 +183,41 @@
     navigateTop(githubUrl);
   }
 
-  function isAllowed(itemId, roleKey) {
-    const item = HELWA_NAV_ITEMS.find(x => x.id === itemId);
+  function isAllowed(itemId, roleKey, allowedPages) {
+    const key = String(itemId || '').trim().toLowerCase();
+    const item = HELWA_NAV_ITEMS.find(x => x.id === key);
     if (!item) return false;
-    return item.roles.includes(normalizeRole(roleKey));
+    const normRole = normalizeRole(roleKey);
+    const pages = Array.isArray(allowedPages) && allowedPages.length ? allowedPages : getAllowedPages();
+    if (pages.length) {
+      return pages.includes(key) || pages.includes(`${key}pwa`);
+    }
+    return item.roles.includes(normRole);
   }
 
   function renderMenu(opts) {
     const cfg = opts || {};
-    const activeId = cfg.activeId || '';
-    const roleKey = getRole(cfg.serverRole);
+    const activeId = String(cfg.activeId || cfg.pageKey || '').trim().toLowerCase();
+    const roleKey = normalizeRole(cfg.serverRole || cfg.role || getRole(cfg.serverRole));
+    const allowedPages = Array.isArray(cfg.allowedPages) && cfg.allowedPages.length ? cfg.allowedPages : getAllowedPages();
 
     const badge = document.getElementById('roleBadge');
     if (badge) badge.textContent = 'Role: ' + roleKey.toUpperCase();
 
-    const containers = document.querySelectorAll('[data-helwa-nav]');
+    const explicit = cfg.container || cfg.el;
+    const containers = explicit
+      ? [explicit]
+      : Array.from(document.querySelectorAll('[data-helwa-nav]'));
+
     containers.forEach(nav => {
+      if (!nav) return;
       nav.innerHTML = '';
       HELWA_NAV_ITEMS.forEach(item => {
-        if (!item.roles.includes(roleKey)) return;
+        const permitted = allowedPages.length
+          ? (allowedPages.includes(item.id) || allowedPages.includes(`${item.id}pwa`))
+          : item.roles.includes(roleKey);
+        if (!permitted) return;
+
         const a = document.createElement('a');
         a.className = 'menu-item' + (item.id === activeId ? ' active' : '');
         a.id = 'link' + item.id.charAt(0).toUpperCase() + item.id.slice(1);
@@ -205,15 +242,20 @@
 
   function enforcePageAccess(pageId, opts) {
     const cfg = opts || {};
-    const roleKey = renderMenu(cfg);
-    if (isAllowed(pageId, roleKey)) return true;
+    const key = String(pageId || '').trim().toLowerCase();
+    const roleKey = renderMenu({ ...cfg, activeId: cfg.activeId || key });
+    if (isAllowed(key, roleKey, cfg.allowedPages)) return true;
 
-    const fallback = HELWA_NAV_ITEMS.find(x => x.id === 'mutasi') || HELWA_NAV_ITEMS[0];
+    const fallback = HELWA_NAV_ITEMS.find(x => x.id === 'mutasi' && x.id !== key)
+      || HELWA_NAV_ITEMS.find(x => x.id !== key)
+      || HELWA_NAV_ITEMS[0];
     const targetUrl = buildItemHref(fallback, cfg);
     if (typeof cfg.onDenied === 'function') cfg.onDenied(roleKey, targetUrl);
-    setTimeout(() => {
-      navigateWithFallback(fallback, cfg);
-    }, 350);
+    if (fallback && fallback.id !== key) {
+      setTimeout(() => {
+        navigateWithFallback(fallback, cfg);
+      }, 350);
+    }
     return false;
   }
 
@@ -237,7 +279,10 @@
     normalizeRole,
     getToken,
     getRole,
+    getAllowedPages,
+    isGasContext,
     isAllowed,
+    canAccessPage: isAllowed,
     renderMenu,
     enforcePageAccess,
     navigateWithFallback,
