@@ -2,7 +2,7 @@
   'use strict';
 
   const DEFAULT_API_URL = '';
-  const DEFAULT_LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
+  const DEFAULT_LOGOUT_URL = 'https://helwagroup1.github.io/HelwaGift/';
   const DEFAULT_GITHUB_BASE = 'https://helwagroup1.github.io/HelwaGift/';
 
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
