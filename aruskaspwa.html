@@ -101,7 +101,7 @@
           </div>
         </div>
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" id="sideNav" data-helwa-nav data-active="aruskas" aria-label="Navigasi Utama"></nav>
+        <nav class="menu-list" data-helwa-nav aria-label="Navigasi Utama"></nav>
       </div>
       <div class="sidebar-footer">
         <button class="logout-btn" type="button" onclick="doLogout()">↪ Logout</button>
@@ -442,59 +442,24 @@
       else finish();
     }
 
-    function renderMenu(roleKey) {
-      const rk = normalizeRole(roleKey || getRole() || 'admin');
-      const badge = document.getElementById('roleBadge');
-      if (badge) badge.textContent = 'Role: ' + rk.toUpperCase();
-
-      const nav = window.HelwaNav;
-      const container = document.getElementById('sideNav');
-      if (nav && typeof nav.renderMenu === 'function') {
-        nav.renderMenu({
-          container,
-          el: container,
-          activeId: 'aruskas',
-          pageKey: 'aruskas',
-          role: rk,
-          serverRole: rk,
-          token: getToken(),
-          appUrl: APP_URL,
-          preferGas: Boolean(APP_URL)
-        });
-      }
-      return rk;
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
       initBrandLogos();
       setDefaultDates();
 
-      const currentRole = renderMenu(getRole());
-      const nav = window.HelwaNav;
-      const allowed = (nav && typeof nav.enforcePageAccess === 'function')
-        ? nav.enforcePageAccess('aruskas', {
+      const allowed = (window.HelwaNav && typeof window.HelwaNav.enforcePageAccess === 'function')
+        ? window.HelwaNav.enforcePageAccess('aruskas', {
             activeId: 'aruskas',
-            pageKey: 'aruskas',
-            role: currentRole,
-            serverRole: currentRole,
-            token: getToken(),
+            serverRole: SERVER_ROLE,
             appUrl: APP_URL,
-            preferGas: Boolean(APP_URL),
             onDenied: () => renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.')
           })
-        : ['admin', 'spv'].includes(currentRole);
+        : ['admin', 'spv'].includes(normalizeRole(getRole()));
 
-      if (allowed === false) {
+      if (!allowed) {
+        document.getElementById('roleBadge').textContent = 'Role: ' + normalizeRole(getRole()).toUpperCase();
         renderError('Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV.');
         return;
       }
-
-      document.getElementById('btnMuat').addEventListener('click', loadArusKas);
-      ['tglAwal', 'tglAkhir', 'filterKat', 'filterPic'].forEach(id => {
-        document.getElementById(id).addEventListener('change', loadArusKas);
-      });
-      loadArusKas();
-    });
 
       document.getElementById('btnMuat').addEventListener('click', loadArusKas);
       ['tglAwal', 'tglAkhir', 'filterKat', 'filterPic'].forEach(id => {
