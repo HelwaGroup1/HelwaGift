@@ -430,23 +430,36 @@
       }).join('');
     }
 
-    function ensureMutasiMenuItem_(container, rk, token) {
-      if (!container || rk !== 'admin') return;
-      const hasMutasi = container.querySelector('a.menu-item[data-nav-id="mutasi"], a.menu-item[href*="mutasipwa.html"]');
-      if (hasMutasi) return;
-      const item = getNavItems_().find(x => x.id === 'mutasi') || FALLBACK_NAV_ITEMS.find(x => x.id === 'mutasi');
-      const href = `${(item && item.pwa) || './mutasipwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
-      const a = document.createElement('a');
-      a.className = 'menu-item';
-      a.target = '_top';
-      a.dataset.navId = 'mutasi';
-      a.href = href;
-      a.textContent = (item && item.label) || '▤ Mutasi';
-      const anchor = container.querySelector('a.menu-item[data-nav-id="useradd"], a.menu-item[href*="useraddpwa.html"]');
-      if (anchor) anchor.insertAdjacentElement('afterend', a);
-      else container.appendChild(a);
-    }
+   function ensureMutasiMenuItem_(container, rk, token) {
+  if (!container) return;
+  const allowed = getFinalAllowedPages_(rk);
+  if (!allowed.includes('mutasi')) return;
 
+  const hasMutasi = container.querySelector(
+    'a.menu-item[data-nav-id="mutasi"], a.menu-item[href*="mutasipwa.html"]'
+  );
+  if (hasMutasi) return;
+
+  const item =
+    getNavItems_().find(x => x.id === 'mutasi') ||
+    FALLBACK_NAV_ITEMS.find(x => x.id === 'mutasi');
+  const href = `${(item && item.pwa) || './mutasipwa.html'}${
+    token ? '?token=' + encodeURIComponent(token) : ''
+  }`;
+
+  const a = document.createElement('a');
+  a.className = 'menu-item';
+  a.target = '_top';
+  a.dataset.navId = 'mutasi';
+  a.href = href;
+  a.textContent = (item && item.label) || '▤ Mutasi';
+
+  const anchor = container.querySelector(
+    'a.menu-item[data-nav-id="useradd"], a.menu-item[href*="useraddpwa.html"]'
+  );
+  if (anchor) anchor.insertAdjacentElement('afterend', a);
+  else container.appendChild(a);
+}
     function getApiEndpoint() {
       const m = String(window.location.href || API_BASE_URL || '').match(
         /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
@@ -817,6 +830,25 @@
       const currentRole = renderMenu(getRole());
       window.addEventListener('helwa-nav:ready', () => renderMenu(getRole()));
 
+      
+const mqMobile = window.matchMedia('(max-width: 860px)');
+let resizeTimer = null;
+
+const syncResponsiveNav = () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    renderMenu(getRole());
+  }, 120);
+};
+
+if (typeof mqMobile.addEventListener === 'function') {
+  mqMobile.addEventListener('change', syncResponsiveNav);
+} else if (typeof mqMobile.addListener === 'function') {
+  mqMobile.addListener(syncResponsiveNav);
+}
+window.addEventListener('resize', syncResponsiveNav, { passive: true });
+
+      
       const nav = window.HelwaNav;
       const allowed = (nav && typeof nav.enforcePageAccess === 'function')
         ? nav.enforcePageAccess('aruskas', {
@@ -843,6 +875,15 @@
       });
       loadArusKas();
     });
+
+    console.log({
+  role: localStorage.getItem('helwa_role'),
+  user: localStorage.getItem('helwa_user'),
+  allowed: localStorage.getItem('helwa_allowed_pages'),
+  navItems: window.HelwaNav?.items,
+  sideNavHtml: document.getElementById('sideNav')?.innerHTML
+});
+    
   </script>
 </body>
 </html>
