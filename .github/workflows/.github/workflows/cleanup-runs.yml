@@ -1,0 +1,82 @@
+name: Cleanup Old Pages Workflow Runs
+
+on:
+  schedule:
+    # Setiap hari Minggu pukul 02:00 UTC (09:00 WIB)
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      keep_latest:
+        description: "Jumlah run pages-build-deployment terbaru yang dipertahankan"
+        required: true
+        default: "10"
+      dry_run:
+        description: "Simulasi saja (true/false)"
+        required: true
+        default: "true"
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old pages-build-deployment runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WORKFLOW_FILE: pages-build-deployment
+          KEEP_LATEST: ${{ inputs.keep_latest || '10' }}
+          DRY_RUN: ${{ inputs.dry_run || 'true' }}
+        run: |
+          set -euo pipefail
+
+          page=1
+          deleted=0
+          failed=0
+          skipped_top=0
+
+          while true; do
+            resp=$(gh api "repos/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?per_page=100&page=${page}")
+            count_in_page=$(printf '%s' "$resp" | jq '.workflow_runs | length')
+            if [[ "$count_in_page" -eq 0 ]]; then
+              break
+            fi
+
+            while IFS= read -r run; do
+              run_id=$(printf '%s' "$run" | jq -r '.id')
+              status=$(printf '%s' "$run" | jq -r '.status')
+              wf_name=$(printf '%s' "$run" | jq -r '.name')
+              run_number=$(printf '%s' "$run" | jq -r '.run_number')
+
+              # Pertahankan KEEP_LATEST run terbaru dari pages-build-deployment
+              if [[ "$skipped_top" -lt "$KEEP_LATEST" ]]; then
+                skipped_top=$((skipped_top + 1))
+                continue
+              fi
+
+              # Lewati run yang masih aktif / antre
+              if [[ "$status" != "completed" ]]; then
+                echo "Skip active run #${run_number} (${run_id}, status=${status})"
+                continue
+              fi
+
+              if [[ "$DRY_RUN" == "true" ]]; then
+                echo "[DRY-RUN] Akan menghapus: #${run_number} (${run_id}) - ${wf_name}"
+              else
+                if gh api -X DELETE "repos/${REPO}/actions/runs/${run_id}" >/dev/null 2>&1; then
+                  echo "Deleted: #${run_number} (${run_id}) - ${wf_name}"
+                  deleted=$((deleted + 1))
+                else
+                  echo "Failed:  #${run_number} (${run_id}) - ${wf_name}" >&2
+                  failed=$((failed + 1))
+                fi
+                sleep 0.25
+              fi
+            done < <(printf '%s' "$resp" | jq -c '.workflow_runs[]')
+
+            page=$((page + 1))
+          done
+
+          echo "Ringkasan (${WORKFLOW_FILE}) -> deleted=${deleted}, failed=${failed}, dry_run=${DRY_RUN}"
