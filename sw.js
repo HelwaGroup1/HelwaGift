@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v9';
+const CACHE_VERSION = 'v10';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 60;
@@ -87,6 +87,28 @@ self.addEventListener('fetch', (event) => {
         clearTimeout(timer);
         const cached = await caches.match(request, { ignoreSearch: true });
         return cached || (await caches.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Script navigasi (helwa-nav.js): Network-first agar update menu langsung masuk
+  if (isSameOrigin && url.pathname.endsWith('/helwa-nav.js')) {
+    event.respondWith((async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), NAV_TIMEOUT_MS);
+      try {
+        const fresh = await fetch(request, { cache: 'no-cache', signal: controller.signal });
+        clearTimeout(timer);
+        if (fresh && fresh.ok) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          await cache.put(request, fresh.clone());
+        }
+        return fresh;
+      } catch (_) {
+        clearTimeout(timer);
+        const cached = await caches.match(request, { ignoreSearch: true });
+        return cached || Response.error();
       }
     })());
     return;
