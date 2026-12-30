@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cara Penggunaan — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <?!= include('Styles'); ?>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f7faff; color: #1c2430; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
+    .hero { background: linear-gradient(135deg, #062b63 0%, #0b4fa2 62%, #1463bd 100%); color: #fff; border-radius: 20px; padding: 28px 32px; }
+    .hero h1 { margin: 0 0 8px; font-size: 28px; }
+    .hero p { margin: 0; color: rgba(255,255,255,.9); }
+    .steps { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: #fff; border: 1px solid #d3e1f1; border-radius: 16px; padding: 20px; }
+    .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #e9f1fb; color: #0b4fa2; font-weight: 800; margin-bottom: 10px; }
+    .card h3 { margin: 0 0 6px; color: #062f63; font-size: 16px; }
+    .card p { margin: 0; color: #526882; font-size: 14px; line-height: 1.6; }
+    .top-link { display: inline-block; margin-bottom: 14px; color: #0b4fa2; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="top-link" href="?page=home" target="_top">← Kembali ke Home</a>
+    <header class="hero">
+      <h1>Cara Penggunaan Portal HelwaGift</h1>
+      <p>Langkah standar operasional untuk login, input/edit mutasi, pemeriksaan laporan, dan manajemen pengguna.</p>
+    </header>
+
+    <section class="steps">
+      <article class="card">
+        <div class="num">1</div>
+        <h3>Login &amp; Sesi Token</h3>
+        <p>Masuk melalui tombol <strong>Login</strong> di <code>Home.html</code>. Pastikan parameter <code>token</code> terbawa saat berpindah halaman.</p>
+      </article>
+      <article class="card">
+        <div class="num">2</div>
+        <h3>Input &amp; Filter Mutasi</h3>
+        <p>Buka <strong>Mutasi</strong> (<code>MutasiHelwaMart</code>) untuk mencatat kas masuk/keluar, memfilter periode/PIC, atau mengajukan edit/hapus.</p>
+      </article>
+      <article class="card">
+        <div class="num">3</div>
+        <h3>Cek Laporan Keuangan</h3>
+        <p>Pantau ringkasan di <strong>Dashboard</strong>, lalu verifikasi detail pada <strong>Arus Kas</strong>, <strong>Laba Rugi</strong>, dan <strong>Neraca</strong>.</p>
+      </article>
+      <article class="card">
+        <div class="num">4</div>
+        <h3>Manajemen User (UserAdd)</h3>
+        <p>Admin mengelola akun staf, peran/role, dan persetujuan akses melalui menu <strong>UserAdd</strong>.</p>
+      </article>
+    </section>
+  </div>
+  <script>
+(function () {
+  const KEY = "HELWA_CARA_DOC_V1";
+
+  function applyCaraKeepLayout(doc) {
+    if (!doc) return;
+
+    const hero = document.querySelector(".hero, header, .page-header") || document;
+    const titleEl = hero.querySelector("h1, h2");
+    const subEl = hero.querySelector("p");
+    if (titleEl && doc.title) titleEl.textContent = doc.title;
+    if (subEl && doc.subtitle) subEl.textContent = doc.subtitle;
+
+    if (!Array.isArray(doc.steps) || !doc.steps.length) return;
+
+    const cards = Array.from(
+      document.querySelectorAll("#caraSteps > *, .steps-grid > *, .cara-steps > *, .step-card, .step, .card")
+    ).filter(function (el, idx, arr) {
+      return arr.indexOf(el) === idx && el.querySelector("h3, h4, p");
+    });
+
+    doc.steps.forEach(function (step, i) {
+      const card = cards[i];
+      if (!card || !step) return;
+
+      const noEl = card.querySelector(".step-no, .num, .badge, .no, [class*='step-num'], [class*='no']");
+      const hEl = card.querySelector("h3, h4");
+      const pEl = card.querySelector("p");
+
+      if (noEl && step.no != null && String(step.no).trim() !== "") {
+        noEl.textContent = String(step.no).trim();
+      }
+      if (hEl && step.title != null) hEl.textContent = String(step.title);
+      if (pEl && step.desc != null) pEl.textContent = String(step.desc);
+    });
+  }
+
+  function init() {
+    try {
+      const cached = localStorage.getItem(KEY);
+      if (cached) applyCaraKeepLayout(JSON.parse(cached));
+    } catch (_) {}
+
+    const runner = window.google && google.script && google.script.run;
+    if (!runner || typeof runner.getCaraDoc !== "function") return;
+
+    runner
+      .withSuccessHandler(function (res) {
+        if (!res || res.ok === false || !res.doc) return;
+        try { localStorage.setItem(KEY, JSON.stringify(res.doc)); } catch (_) {}
+        applyCaraKeepLayout(res.doc);
+      })
+      .getCaraDoc();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
