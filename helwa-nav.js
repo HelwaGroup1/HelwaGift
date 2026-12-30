@@ -422,6 +422,31 @@
     return false;
   }
 
+  function portalNavToBodyIfNeeded(nav, enabled) {
+  if (!enabled || typeof document === 'undefined' || !document.body || !nav) return;
+
+  if (!nav.dataset.helwaOrigParent) {
+    nav.dataset.helwaOrigParent = '1';
+    nav.__helwaOrigParent = nav.parentElement;
+    nav.__helwaOrigNext = nav.nextSibling;
+  }
+
+  if (isMobileOrTabletViewport()) {
+    nav.classList.add('helwa-bottom-nav');
+    if (nav.parentElement !== document.body) {
+      document.body.appendChild(nav);
+    }
+  } else {
+    nav.classList.remove('helwa-bottom-nav');
+    const origParent = nav.__helwaOrigParent;
+    if (origParent && origParent.isConnected && nav.parentElement !== origParent) {
+      const next = nav.__helwaOrigNext;
+      if (next && next.parentNode === origParent) origParent.insertBefore(nav, next);
+      else origParent.appendChild(nav);
+    }
+  }
+}
+  
   function logout(logoutUrl) {
     const tok = getToken();
     const dest = (logoutUrl || localStorage.getItem('helwa_logout_url') || DEFAULT_LOGOUT_URL).trim();
