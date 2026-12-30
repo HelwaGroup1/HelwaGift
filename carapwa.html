@@ -108,11 +108,35 @@
     }
 
     .card {
+      position: relative;
       background: #fff;
       border: 1px solid #d3e1f1;
       border-radius: 16px;
       padding: 20px;
       min-width: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #93bce8;
+      box-shadow: 0 10px 24px rgba(6, 47, 99, 0.08);
+    }
+
+    .card:focus-visible {
+      outline: 3px solid #0b4fa2;
+      outline-offset: 2px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
     .num {
@@ -125,7 +149,16 @@
       background: #e9f1fb;
       color: #0b4fa2;
       font-weight: 800;
-      margin-bottom: 10px;
+    }
+
+    .card-read-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0b4fa2;
+      background: #f2f7fd;
+      border: 1px solid #d8e7f8;
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
     .card h3 {
@@ -142,6 +175,10 @@
       line-height: 1.6;
       white-space: pre-line;
       overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .sync-status {
@@ -156,6 +193,162 @@
 
     .sync-status.success {
       color: #065f46;
+    }
+
+    /* =====================================
+       MODAL POPUP BACA LENGKAP
+    ===================================== */
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 27, 61, 0.58);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 2000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      background: #fff;
+      border: 1px solid #d3e1f1;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(6, 27, 61, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid #e3edf8;
+      background: #f9fbff;
+    }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .modal-badge {
+      display: inline-grid;
+      place-items: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      background: #0b4fa2;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .modal-counter {
+      font-size: 12px;
+      font-weight: 700;
+      color: #526882;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      color: #062f63;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-close {
+      border: 1px solid #d3e1f1;
+      background: #fff;
+      color: #062f63;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #eef5fc;
+    }
+
+    .modal-body {
+      padding: 22px 24px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-desc {
+      margin: 0;
+      color: #1c2430;
+      font-size: 15px;
+      line-height: 1.75;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 24px 18px;
+      border-top: 1px solid #e3edf8;
+      background: #f9fbff;
+    }
+
+    .modal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      border: 1px solid #c3d7ef;
+      background: #fff;
+      color: #062f63;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .modal-btn:hover:not(:disabled) {
+      background: #eef5fc;
+    }
+
+    .modal-btn.primary {
+      background: #0b4fa2;
+      border-color: #0b4fa2;
+      color: #fff;
+    }
+
+    .modal-btn.primary:hover:not(:disabled) {
+      background: #062f63;
+    }
+
+    .modal-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     @media (max-width: 600px) {
@@ -173,6 +366,17 @@
 
       .steps {
         grid-template-columns: 1fr;
+      }
+
+      .modal-header,
+      .modal-body,
+      .modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .modal-title {
+        font-size: 18px;
       }
     }
   </style>
@@ -228,6 +432,52 @@
       aria-label="Langkah penggunaan portal"
     ></section>
 
+  </div>
+
+  <!-- Modal Popup Baca Lengkap per Card -->
+  <div
+    class="modal-backdrop"
+    id="cardModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-meta">
+            <span class="modal-badge" id="modalNo">1</span>
+            <span class="modal-counter" id="modalCounter">Langkah 1 dari 1</span>
+          </div>
+          <h2 class="modal-title" id="modalTitle">Judul Langkah</h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          id="btnCloseModal"
+          aria-label="Tutup popup"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-desc" id="modalDesc"></p>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-nav">
+          <button type="button" class="modal-btn" id="btnPrevStep">← Sebelumnya</button>
+          <button type="button" class="modal-btn" id="btnNextStep">Berikutnya →</button>
+        </div>
+
+        <div class="modal-nav">
+          <button type="button" class="modal-btn" id="btnCopyStep">Salin Isi</button>
+          <button type="button" class="modal-btn primary" id="btnDoneModal">Tutup</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -299,6 +549,8 @@
     };
 
     let currentDoc = null;
+    let activeStepIndex = -1;
+    let lastFocusedCard = null;
     let channels = [];
     let caraSyncing = false;
     let pollTimer = null;
@@ -381,7 +633,6 @@
 
       const contentChanged = docSignature(incoming) !== docSignature(existing);
 
-      // Jika isi berubah, terima selama revisi masuk tidak jelas lebih rendah dari revisi lokal
       if (contentChanged) {
         if (
           existing.revision > 0 &&
@@ -430,16 +681,176 @@
     }
 
     /* =====================================
+       MODAL POPUP BACA LENGKAP
+    ===================================== */
+
+    function isModalOpen() {
+      const modal = document.getElementById("cardModal");
+      return Boolean(modal && modal.classList.contains("open"));
+    }
+
+    function syncModalContent() {
+      if (!isModalOpen() || !currentDoc || !Array.isArray(currentDoc.steps)) return;
+      const steps = currentDoc.steps;
+      if (!steps.length) return;
+
+      if (activeStepIndex < 0 || activeStepIndex >= steps.length) {
+        activeStepIndex = 0;
+      }
+
+      const step = steps[activeStepIndex];
+      document.getElementById("modalNo").textContent = step.no || String(activeStepIndex + 1);
+      document.getElementById("modalCounter").textContent =
+        "Langkah " + (activeStepIndex + 1) + " dari " + steps.length;
+      document.getElementById("modalTitle").textContent = step.title || "Tanpa Judul";
+      document.getElementById("modalDesc").textContent = step.desc || "";
+
+      document.getElementById("btnPrevStep").disabled = activeStepIndex <= 0;
+      document.getElementById("btnNextStep").disabled = activeStepIndex >= steps.length - 1;
+
+      const copyBtn = document.getElementById("btnCopyStep");
+      copyBtn.textContent = "Salin Isi";
+    }
+
+    function openStepModal(index, triggerEl) {
+      if (!currentDoc || !Array.isArray(currentDoc.steps) || !currentDoc.steps.length) return;
+      activeStepIndex = Math.max(0, Math.min(index, currentDoc.steps.length - 1));
+      lastFocusedCard = triggerEl || document.activeElement;
+
+      const modal = document.getElementById("cardModal");
+      syncModalContent();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      document.getElementById("btnCloseModal").focus();
+    }
+
+    function closeStepModal() {
+      const modal = document.getElementById("cardModal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      activeStepIndex = -1;
+
+      if (lastFocusedCard && typeof lastFocusedCard.focus === "function") {
+        try { lastFocusedCard.focus(); } catch (_) {}
+      }
+      lastFocusedCard = null;
+    }
+
+    async function copyActiveStep() {
+      if (!currentDoc || !currentDoc.steps[activeStepIndex]) return;
+      const step = currentDoc.steps[activeStepIndex];
+      const text =
+        "Langkah " + (step.no || (activeStepIndex + 1)) +
+        (step.title ? " - " + step.title : "") +
+        "\n\n" +
+        (step.desc || "");
+
+      const btn = document.getElementById("btnCopyStep");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        btn.textContent = "Tersalin ✓";
+        setTimeout(function () {
+          if (isModalOpen()) btn.textContent = "Salin Isi";
+        }, 1600);
+      } catch (_) {
+        btn.textContent = "Gagal Salin";
+      }
+    }
+
+    function initModalEvents() {
+      const modal = document.getElementById("cardModal");
+      const btnClose = document.getElementById("btnCloseModal");
+      const btnDone = document.getElementById("btnDoneModal");
+      const btnPrev = document.getElementById("btnPrevStep");
+      const btnNext = document.getElementById("btnNextStep");
+      const btnCopy = document.getElementById("btnCopyStep");
+
+      btnClose.addEventListener("click", closeStepModal);
+      btnDone.addEventListener("click", closeStepModal);
+      btnCopy.addEventListener("click", copyActiveStep);
+
+      btnPrev.addEventListener("click", function () {
+        if (activeStepIndex > 0) {
+          activeStepIndex -= 1;
+          syncModalContent();
+        }
+      });
+
+      btnNext.addEventListener("click", function () {
+        if (currentDoc && activeStepIndex < currentDoc.steps.length - 1) {
+          activeStepIndex += 1;
+          syncModalContent();
+        }
+      });
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          closeStepModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!isModalOpen()) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeStepModal();
+        } else if (event.key === "ArrowLeft" && activeStepIndex > 0) {
+          event.preventDefault();
+          activeStepIndex -= 1;
+          syncModalContent();
+        } else if (
+          event.key === "ArrowRight" &&
+          currentDoc &&
+          activeStepIndex < currentDoc.steps.length - 1
+        ) {
+          event.preventDefault();
+          activeStepIndex += 1;
+          syncModalContent();
+        }
+      });
+    }
+
+    /* =====================================
        RENDER KARTU
     ===================================== */
 
-    function createStepCard(step) {
+    function createStepCard(step, index) {
       const card = document.createElement("article");
       card.className = "card";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute(
+        "aria-label",
+        "Baca lengkap langkah " + (step.no || (index + 1)) + ": " + (step.title || "")
+      );
+
+      const top = document.createElement("div");
+      top.className = "card-top";
 
       const num = document.createElement("div");
       num.className = "num";
       num.textContent = step.no;
+
+      const hint = document.createElement("span");
+      hint.className = "card-read-hint";
+      hint.textContent = "Baca lengkap";
+
+      top.append(num, hint);
 
       const title = document.createElement("h3");
       title.textContent = step.title;
@@ -447,7 +858,19 @@
       const desc = document.createElement("p");
       desc.textContent = step.desc;
 
-      card.append(num, title, desc);
+      card.append(top, title, desc);
+
+      card.addEventListener("click", function () {
+        openStepModal(index, card);
+      });
+
+      card.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openStepModal(index, card);
+        }
+      });
+
       return card;
     }
 
@@ -464,11 +887,12 @@
       const stepsEl = document.getElementById("caraSteps");
       const fragment = document.createDocumentFragment();
 
-      doc.steps.forEach(function (step) {
-        fragment.appendChild(createStepCard(step));
+      doc.steps.forEach(function (step, index) {
+        fragment.appendChild(createStepCard(step, index));
       });
 
       stepsEl.replaceChildren(fragment);
+      syncModalContent();
     }
 
     /* =====================================
@@ -788,6 +1212,7 @@
         });
       }
 
+      initModalEvents();
       renderCara(DEFAULT_CARA);
 
       const hasCache = loadCache();
