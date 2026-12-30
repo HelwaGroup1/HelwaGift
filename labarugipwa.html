@@ -467,18 +467,13 @@
     </main>
   </div>
 
-  <script src="./helwa-nav.js"></script>
+ <script src="./helwa-nav.js"></script>
   <script>
     const APP_URL = '';
     const STORE_NAME = (window.HELWA_STORE_NAME || localStorage.getItem('helwa_store_name') || 'Helwa Group').trim();
     const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-    const API_ENDPOINT = String(
-      window.HELWA_API_URL ||
-      localStorage.getItem('helwa_api_url') ||
-      ''
-    ).trim();
+    const API_ENDPOINT = String(window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || '').trim();
     const MUTASI_API_URL = String(window.HELWA_MUTASI_URL || API_ENDPOINT || '').trim();
-    const SERVER_TOKEN = '';
     const SERVER_ROLE = '';
     const SERVER_ALLOWED = [];
 
@@ -487,19 +482,12 @@
     const MAX_RETRY_ = 3;
     let activeRoleKey_ = '';
 
-    function getRunner_() {
-      return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
-    }
-
-    function getNav_() {
-      return (window.HelwaNav && typeof window.HelwaNav === 'object') ? window.HelwaNav : null;
-    }
-
-    function isGasContext_() {
+    const getRunner_ = () => (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
+    const getNav_ = () => (window.HelwaNav && typeof window.HelwaNav === 'object') ? window.HelwaNav : null;
+    const isGasContext_ = () => {
       const nav = getNav_();
-      if (nav && typeof nav.isGasContext === 'function') return Boolean(nav.isGasContext());
-      return Boolean(APP_URL && getRunner_());
-    }
+      return nav && typeof nav.isGasContext === 'function' ? Boolean(nav.isGasContext()) : Boolean(APP_URL && getRunner_());
+    };
 
     function showBanner(msg, isInfo) {
       const el = document.getElementById('banner');
@@ -516,33 +504,25 @@
       el.textContent = '';
     }
 
-    function esc(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
+    const esc = v => String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
     function normalizeRoleKey(role) {
       const nav = getNav_();
       if (nav && typeof nav.normalizeRole === 'function') return nav.normalizeRole(role);
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-      if (r === 'admin' || r === 'administrator' || r === 'owner' || r === 'superadmin') return 'admin';
-      if (r === 'spv' || r === 'supervisor' || r === 'picfinance' || r === 'finance') return 'spv';
-      if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
+      if (['admin', 'administrator', 'owner', 'superadmin'].includes(r)) return 'admin';
+      if (['spv', 'supervisor', 'picfinance', 'finance'].includes(r)) return 'spv';
+      if (['cashier', 'cahsier', 'kasir'].includes(r)) return 'cashier';
       return 'staff';
     }
 
     function getRoleLabel_(roleKey, rawRole) {
-      const labels = {
-        admin: 'Admin',
-        spv: 'SPV Finance',
-        cashier: 'Kasir',
-        staff: 'Staff'
-      };
+      const labels = { admin: 'Admin', spv: 'SPV Finance', cashier: 'Kasir', staff: 'Staff' };
       if (rawRole && String(rawRole).trim()) {
         const clean = String(rawRole).trim();
-        if (normalizeRoleKey(clean) === roleKey) return labels[roleKey] || clean;
-        return clean;
+        return normalizeRoleKey(clean) === roleKey ? (labels[roleKey] || clean) : clean;
       }
       return labels[roleKey] || 'Staff';
     }
@@ -558,36 +538,28 @@
       if (Array.isArray(SERVER_ALLOWED) && SERVER_ALLOWED.length) return SERVER_ALLOWED;
       const nav = getNav_();
       if (nav && typeof nav.getAllowedPages === 'function') {
-        const navPages = nav.getAllowedPages();
-        if (Array.isArray(navPages) && navPages.length) return navPages;
+        const pages = nav.getAllowedPages();
+        if (Array.isArray(pages) && pages.length) return pages;
       }
       try {
-        const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
-        const parsed = raw ? JSON.parse(raw) : [];
+        const parsed = JSON.parse(sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages') || '[]');
         return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function getToken_() {
       const nav = getNav_();
       if (nav && typeof nav.getToken === 'function') {
-        const navTok = nav.getToken();
-        if (navTok) return navTok;
+        const t = nav.getToken();
+        if (t) return t;
       }
-      try {
-        const q = new URLSearchParams(window.location.search || '');
-        const urlTok = (q.get('token') || '').trim();
-        if (urlTok) {
-          sessionStorage.setItem('helwa_token', urlTok);
-          localStorage.setItem('helwa_token', urlTok);
-          return urlTok;
-        }
-      } catch (e) {}
-      try {
-        return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
-      } catch (e) { return ''; }
+      const q = new URLSearchParams(window.location.search || '');
+      const urlTok = (q.get('token') || '').trim();
+      if (urlTok) {
+        try { sessionStorage.setItem('helwa_token', urlTok); localStorage.setItem('helwa_token', urlTok); } catch (e) {}
+        return urlTok;
+      }
+      try { return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim(); } catch (e) { return ''; }
     }
 
     function renderHelwaMenu_(roleKey, rawRole) {
@@ -618,14 +590,14 @@
     }
 
     function setAccessDeniedState_(denied) {
-      const headerCard = document.getElementById('reportHeaderCard');
-      const tableCard = document.getElementById('reportTableCard');
-      const btnLoad = document.getElementById('btnLoad');
-      const btnPrint = document.getElementById('btnPrint');
-      if (headerCard) headerCard.style.display = denied ? 'none' : '';
-      if (tableCard) tableCard.style.display = denied ? 'none' : '';
-      if (btnLoad) btnLoad.disabled = denied;
-      if (btnPrint) btnPrint.disabled = denied;
+      ['reportHeaderCard', 'reportTableCard'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = denied ? 'none' : '';
+      });
+      ['btnLoad', 'btnPrint'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = denied;
+      });
     }
 
     function isPageAllowed_(roleKey) {
@@ -634,60 +606,26 @@
         return Boolean(nav.canAccessPage('labarugi', roleKey, readAllowedPages_()));
       }
       const allowed = readAllowedPages_();
-      if (allowed.length) {
-        return allowed.includes('labarugi') || allowed.includes('labarugipwa');
-      }
-      return roleKey === 'admin';
-    }
-
-    function initDefaultDates_() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const awalEl = document.getElementById('tglAwal');
-      const akhirEl = document.getElementById('tglAkhir');
-      if (awalEl && !awalEl.value) awalEl.value = `${y}-${m}-01`;
-      if (akhirEl && !akhirEl.value) akhirEl.value = `${y}-${m}-${d}`;
-    }
-
-    function fillSelectOptions_(selectEl, options, currentVal) {
-      if (!selectEl || !Array.isArray(options)) return;
-      const prev = currentVal !== undefined ? currentVal : selectEl.value;
-      const firstLabel = selectEl.id === 'filterKategori' ? 'Semua Kategori' : 'Semua PIC';
-      const unique = Array.from(new Set(options.map(o => String(o || '').trim()).filter(Boolean)));
-      selectEl.innerHTML = `<option value="">${firstLabel}</option>` + unique.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-      if (prev && unique.includes(prev)) selectEl.value = prev;
+      return allowed.length ? (allowed.includes('labarugi') || allowed.includes('labarugipwa')) : roleKey === 'admin';
     }
 
     function syncSession_(cb) {
-      const token = getToken_();
-      const runner = getRunner_();
       const nav = getNav_();
-      let cachedRole = '';
-      try {
-        const q = new URLSearchParams(window.location.search || '');
-        const qRole = (q.get('role') || '').trim();
-        if (qRole) cachedRole = qRole;
-        if (!cachedRole) {
-          const rawUser = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
-          if (rawUser) {
-            const u = JSON.parse(rawUser);
-            cachedRole = u && (u.roleKey || u.role) ? (u.roleKey || u.role) : '';
-          }
-        }
-        if (!cachedRole) {
-          cachedRole = sessionStorage.getItem('helwa_role') || localStorage.getItem('helwa_role') || '';
-        }
-      } catch (e) {}
-
+      const q = new URLSearchParams(window.location.search || '');
+      let cachedRole = (q.get('role') || '').trim();
+      if (!cachedRole) {
+        try {
+          const u = JSON.parse(sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user') || 'null');
+          cachedRole = (u && (u.roleKey || u.role)) || sessionStorage.getItem('helwa_role') || localStorage.getItem('helwa_role') || '';
+        } catch (e) {}
+      }
       const fallbackRole = normalizeRoleKey(
-        (nav && typeof nav.getRole === 'function' ? nav.getRole('admin') : '') ||
-        cachedRole ||
-        'admin'
+        (nav && typeof nav.getRole === 'function' ? nav.getRole('admin') : '') || cachedRole || 'admin'
       );
       renderHelwaMenu_(fallbackRole, cachedRole);
 
+      const token = getToken_();
+      const runner = getRunner_();
       if (!token || !runner || typeof runner.getSessionInfo !== 'function') return cb(fallbackRole);
 
       runner
@@ -714,346 +652,9 @@
         .getSessionInfo(token);
     }
 
-    function fitKpiNominal_(el) {
-      if (!el) return;
-      const parent = el.parentElement;
-      if (!parent) return;
-      el.style.fontSize = '';
-      const avail = parent.clientWidth - 2;
-      if (avail <= 0) return;
-      let size = parseFloat(window.getComputedStyle(el).fontSize) || 18;
-      const minSize = 8.5;
-      let guard = 0;
-      while (el.scrollWidth > avail && size > minSize && guard < 28) {
-        size = Math.max(minSize, size - 0.6);
-        el.style.fontSize = size.toFixed(1) + 'px';
-        guard += 1;
-      }
-    }
-
-    function fitAllKpiNominals_() {
-      document.querySelectorAll('#kpiGrid .k-val').forEach(fitKpiNominal_);
-    }
-
-    function setKpiVal_(id, value, mode) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const num = Number(value || 0);
-      const text = money(num);
-      el.textContent = text;
-      el.title = text;
-      el.className = 'k-val';
-      if (mode === 'revenue' || mode === 'profit') {
-        if (num > 0) el.classList.add('pos');
-        else if (num < 0) el.classList.add('neg');
-      } else if (mode === 'cost' && num < 0) {
-        el.classList.add('neg');
-      }
-      requestAnimationFrame(() => fitKpiNominal_(el));
-    }
-
-    function readCachedMutasi_() {
-      const keys = ['helwa_mutasi_cache', 'helwa_mutasi_data', 'helwa_mutasi_rows', 'mutasi_records'];
-      for (const k of keys) {
-        try {
-          const raw = sessionStorage.getItem(k) || localStorage.getItem(k);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
-          if (parsed && Array.isArray(parsed.rows)) return parsed.rows;
-          if (parsed && Array.isArray(parsed.data)) return parsed.data;
-        } catch (e) {}
-      }
-      return [];
-    }
-
-    function saveCachedMutasi_(rows) {
-      if (!Array.isArray(rows)) return;
-      try {
-        const payload = JSON.stringify(rows);
-        localStorage.setItem('helwa_mutasi_cache', payload);
-        sessionStorage.setItem('helwa_mutasi_cache', payload);
-      } catch (e) {}
-    }
-
-    function parseIsoDate_(val) {
-      const s = String(val || '').trim();
-      if (!s) return '';
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-      const d = new Date(s);
-      if (Number.isNaN(d.getTime())) return '';
-      return d.toISOString().slice(0, 10);
-    }
-
-    function computeLabaRugiFromMutasi_(rows, filter) {
-      const categories = new Set();
-      const pics = new Set();
-
-      let penjualanKas = 0;
-      let kenaikanPiutang = 0;
-      let hppKas = 0;
-      let kenaikanPersediaan = 0;
-      let kenaikanHutang = 0;
-      let bebanOperasional = 0;
-      let penyusutan = 0;
-      let lainBersih = 0;
-
-      for (const r of rows) {
-        const kat = String(r.kategori || r.category || r.pos || '').trim();
-        const pic = String(r.pic || r.picFinance || r.user || r.petugas || '').trim();
-        if (kat) categories.add(kat);
-        if (pic) pics.add(pic);
-
-        const tgl = parseIsoDate_(r.tanggal || r.tgl || r.date || r.createdAt);
-        if (filter.tglAwal && tgl && tgl < filter.tglAwal) continue;
-        if (filter.tglAkhir && tgl && tgl > filter.tglAkhir) continue;
-        if (filter.kategori && kat.toLowerCase() !== filter.kategori.toLowerCase()) continue;
-        if (filter.pic && pic.toLowerCase() !== filter.pic.toLowerCase()) continue;
-
-        const jenis = String(r.jenis || r.tipe || r.type || r.arus || '').toLowerCase();
-        const rawNominal = Number(r.nominal ?? r.jumlah ?? r.amount ?? r.nilai ?? 0) || 0;
-        const kLower = kat.toLowerCase();
-
-        if (kLower.includes('piutang')) kenaikanPiutang += rawNominal;
-        else if (kLower.includes('persediaan') || kLower.includes('stok')) kenaikanPersediaan += rawNominal;
-        else if (kLower.includes('hutang') || kLower.includes('utang')) kenaikanHutang += rawNominal;
-        else if (kLower.includes('penyusutan') || kLower.includes('depresiasi')) penyusutan += Math.abs(rawNominal);
-        else if (kLower.includes('hpp') || kLower.includes('pembelian') || kLower.includes('modal barang')) hppKas += Math.abs(rawNominal);
-        else if (kLower.includes('lain')) {
-          lainBersih += (jenis.includes('keluar') || jenis.includes('beban') ? -Math.abs(rawNominal) : rawNominal);
-        } else if (jenis.includes('masuk') || jenis.includes('pendapatan') || jenis.includes('penjualan') || jenis.includes('credit')) {
-          penjualanKas += rawNominal;
-        } else if (jenis.includes('keluar') || jenis.includes('beban') || jenis.includes('debit')) {
-          bebanOperasional += Math.abs(rawNominal);
-        }
-      }
-
-      const pendapatan = penjualanKas + kenaikanPiutang;
-      const hpp = hppKas + kenaikanPersediaan + kenaikanHutang;
-      const labaKotor = pendapatan - hpp;
-      const labaOperasional = labaKotor - bebanOperasional - penyusutan;
-      const labaBersih = labaOperasional + lainBersih;
-
-      return {
-        ok: true,
-        source: 'mutasi',
-        penjualanKas,
-        kenaikanPiutang,
-        pendapatan,
-        hppKas,
-        kenaikanPersediaan,
-        kenaikanHutang,
-        hpp,
-        labaKotor,
-        bebanOperasional,
-        penyusutan,
-        labaOperasional,
-        lainBersih,
-        labaBersih,
-        kategoriOptions: Array.from(categories).sort(),
-        picOptions: Array.from(pics).sort()
-      };
-    }
-
-    async function fetchLabaRugiApi_(payload) {
-      const endpoint = String(window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || API_ENDPOINT || '').trim();
-      if (!endpoint) return null;
-      const url = new URL(endpoint);
-      url.searchParams.set('action', 'getLabaRugiData');
-      if (payload.tglAwal) url.searchParams.set('tglAwal', payload.tglAwal);
-      if (payload.tglAkhir) url.searchParams.set('tglAkhir', payload.tglAkhir);
-      if (payload.kategori) url.searchParams.set('kategori', payload.kategori);
-      if (payload.pic) url.searchParams.set('pic', payload.pic);
-      if (payload.token) url.searchParams.set('token', payload.token);
-
-      const resp = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
-      if (!data || data.ok === false) return data;
-      return (data.data && typeof data.data === 'object' && !Array.isArray(data.data))
-        ? { ok: true, ...data.data, kategoriOptions: data.kategoriOptions, picOptions: data.picOptions }
-        : { ok: true, ...data };
-    }
-
-    function fetchMutasiGas_(payload) {
-      return new Promise(resolve => {
-        const runner = getRunner_();
-        if (!runner || typeof runner.getMutasiData !== 'function') return resolve(null);
-        runner
-          .withSuccessHandler(res => {
-            const rows = Array.isArray(res) ? res : (res && Array.isArray(res.rows) ? res.rows : (res && Array.isArray(res.data) ? res.data : null));
-            if (rows && rows.length) saveCachedMutasi_(rows);
-            resolve(rows);
-          })
-          .withFailureHandler(() => resolve(null))
-          .getMutasiData(payload);
-      });
-    }
-
-    async function fetchMutasiRemote_(payload) {
-      const base = String(window.HELWA_MUTASI_URL || window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || MUTASI_API_URL || '').trim();
-      if (!base) return null;
-      const url = new URL(base);
-      url.searchParams.set('action', 'mutasi');
-      if (payload.tglAwal) url.searchParams.set('tglAwal', payload.tglAwal);
-      if (payload.tglAkhir) url.searchParams.set('tglAkhir', payload.tglAkhir);
-      if (payload.token) url.searchParams.set('token', payload.token);
-
-      const resp = await fetch(url.toString(), { method: 'GET', cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
-      const rows = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : (Array.isArray(data.data) ? data.data : []));
-      saveCachedMutasi_(rows);
-      return rows;
-    }
-
-    function renderLabaRugi_(res) {
-      const pendapatan = Number(res.pendapatan || 0);
-      const hpp = Number(res.hpp || 0);
-      const labaKotor = Number(res.labaKotor ?? (pendapatan - hpp));
-      const bebanOps = Number(res.bebanOperasional || 0);
-      const penyusutan = Number(res.penyusutan || 0);
-      const labaOps = Number(res.labaOperasional ?? (labaKotor - bebanOps - penyusutan));
-      const lainBersih = Number(res.lainBersih || 0);
-      const labaBersih = Number(res.labaBersih ?? (labaOps + lainBersih));
-
-      setKpiVal_('kpiPendapatan', pendapatan, 'revenue');
-      setKpiVal_('kpiHpp', hpp, 'cost');
-      setKpiVal_('kpiOps', labaOps, 'profit');
-      setKpiVal_('kpiBersih', labaBersih, 'profit');
-
-      const rows = [
-        ['sec', 'PENDAPATAN', ''],
-        ['item', 'Penjualan / Kas Masuk Pos Pendapatan', money(res.penjualanKas)],
-        ['item', 'Kenaikan Piutang Usaha', money(res.kenaikanPiutang)],
-        ['tot', 'Total Pendapatan', money(pendapatan)],
-        ['sec', 'HARGA POKOK PENJUALAN (HPP)', ''],
-        ['item', 'HPP Kas / Pembelian', money(res.hppKas)],
-        ['item', 'Kenaikan Persediaan', money(res.kenaikanPersediaan)],
-        ['item', 'Kenaikan Utang Usaha', money(res.kenaikanHutang)],
-        ['tot', 'Total HPP', money(hpp)],
-        ['tot', 'LABA KOTOR', money(labaKotor)],
-        ['sec', 'BEBAN OPERASIONAL & PENYUSUTAN', ''],
-        ['item', 'Beban Operasional', money(bebanOps)],
-        ['item', 'Penyusutan', money(penyusutan)],
-        ['tot', 'LABA OPERASIONAL', money(labaOps)],
-        ['item', 'Pendapatan / Beban Lain-lain (Bersih)', money(lainBersih)],
-        ['grand', 'LABA BERSIH', money(labaBersih)]
-      ];
-
-      document.getElementById('lrBody').innerHTML = rows.map(([type, label, val]) => {
-        if (type === 'sec') return `<tr class="sec-row"><td colspan="2">${esc(label)}</td></tr>`;
-        if (type === 'tot') return `<tr class="tot-row"><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`;
-        if (type === 'grand') return `<tr class="grand-row"><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`;
-        return `<tr><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`;
-      }).join('');
-
-      const tglAwal = document.getElementById('tglAwal').value || '-';
-      const tglAkhir = document.getElementById('tglAkhir').value || '-';
-      const kat = document.getElementById('filterKategori').value || 'Semua';
-      const pic = document.getElementById('filterPic').value || 'Semua';
-      const srcTag = res.source === 'mutasi' ? ' (Sumber: Data Mutasi)' : '';
-      const meta = `Periode: ${tglAwal} s/d ${tglAkhir} | Kategori: ${kat} | PIC: ${pic}${srcTag}`;
-      document.getElementById('metaSub').textContent = meta;
-      document.getElementById('printPeriode').textContent = meta;
-      document.getElementById('printTime').textContent = 'Dicetak: ' + new Date().toLocaleString('id-ID');
-
-      fillSelectOptions_(document.getElementById('filterKategori'), res.kategoriOptions || res.categories, kat);
-      fillSelectOptions_(document.getElementById('filterPic'), res.picOptions || res.pics, pic);
-    }
-
-    async function loadFromMutasiFallback_(payload, reasonMsg) {
-      try {
-        const apiRes = await fetchLabaRugiApi_(payload);
-        if (apiRes && apiRes.ok !== false) {
-          renderLabaRugi_(apiRes);
-          return true;
-        }
-      } catch (e) {}
-
-      const gasRows = await fetchMutasiGas_(payload);
-      if (gasRows && gasRows.length) {
-        renderLabaRugi_(computeLabaRugiFromMutasi_(gasRows, payload));
-        showBanner((reasonMsg ? reasonMsg + ' — ' : '') + 'Menampilkan kalkulasi dari data mutasi Apps Script.', true);
-        return true;
-      }
-
-      try {
-        const remoteRows = await fetchMutasiRemote_(payload);
-        if (remoteRows && remoteRows.length) {
-          renderLabaRugi_(computeLabaRugiFromMutasi_(remoteRows, payload));
-          showBanner((reasonMsg ? reasonMsg + ' — ' : '') + 'Menampilkan kalkulasi dari API mutasi.', true);
-          return true;
-        }
-      } catch (e) {}
-
-      const cachedRows = readCachedMutasi_();
-      if (cachedRows.length) {
-        renderLabaRugi_(computeLabaRugiFromMutasi_(cachedRows, payload));
-        showBanner('Menggunakan cache data mutasi lokal.', true);
-        return true;
-      }
-      return false;
-    }
-
-    function loadLabaRugi() {
-      if (!isPageAllowed_(activeRoleKey_)) return;
-      hideBanner();
-      const runner = getRunner_();
-      const btn = document.getElementById('btnLoad');
-      const tglAwal = document.getElementById('tglAwal').value || '';
-      const tglAkhir = document.getElementById('tglAkhir').value || '';
-      const kategori = document.getElementById('filterKategori').value || '';
-      const pic = document.getElementById('filterPic').value || '';
-
-      const payload = {
-        tglAwal, tglAkhir,
-        startDate: tglAwal, endDate: tglAkhir,
-        kategori, pic, token: getToken_()
-      };
-
-      if (btn) { btn.disabled = true; btn.textContent = 'Memuat...'; }
-      const finishBtn = () => { if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; } };
-
-      if (!runner || typeof runner.getLabaRugiData !== 'function') {
-        loadFromMutasiFallback_(payload, 'Mode PWA GitHub Pages').then(ok => {
-          finishBtn();
-          if (!ok && retryCount_ < MAX_RETRY_) {
-            retryCount_ += 1;
-            setTimeout(loadLabaRugi, 400);
-          } else if (!ok) {
-            showBanner('API / data mutasi belum tersedia. Set helwa_api_url di localStorage atau buka halaman Mutasi terlebih dahulu.');
-          }
-        });
-        return;
-      }
-
-      retryCount_ = 0;
-      runner
-        .withSuccessHandler(async res => {
-          finishBtn();
-          if (!res || res.ok === false) {
-            const ok = await loadFromMutasiFallback_(payload, (res && res.message) || 'Gagal memuat Laba Rugi');
-            if (!ok) showBanner((res && res.message) || 'Gagal memuat laporan Laba Rugi.');
-            return;
-          }
-          renderLabaRugi_(res);
-        })
-        .withFailureHandler(async err => {
-          finishBtn();
-          const msg = 'Error getLabaRugiData(): ' + (err && err.message ? err.message : String(err));
-          const ok = await loadFromMutasiFallback_(payload, msg);
-          if (!ok) showBanner(msg);
-        })
-        .getLabaRugiData(payload);
-    }
-
     function doLogout() {
       const nav = getNav_();
-      if (nav && typeof nav.logout === 'function') {
-        nav.logout(HOME_FALLBACK_URL);
-        return;
-      }
+      if (nav && typeof nav.logout === 'function') return nav.logout(HOME_FALLBACK_URL);
       const token = getToken_();
       try {
         ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
@@ -1062,31 +663,14 @@
       } catch (e) {}
       const finish = () => { window.top.location.href = HOME_FALLBACK_URL; };
       const runner = getRunner_();
-      if (runner && typeof runner.logout === 'function') {
-        runner.withSuccessHandler(finish).withFailureHandler(finish).logout(token);
-      } else {
-        finish();
-      }
+      if (runner && typeof runner.logout === 'function') runner.withSuccessHandler(finish).withFailureHandler(finish).logout(token);
+      else finish();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       renderHelwaMenu_(SERVER_ROLE);
-      initDefaultDates_();
-      fitAllKpiNominals_();
-
-      const grid = document.getElementById('kpiGrid');
-      if (grid && typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(() => fitAllKpiNominals_()).observe(grid);
-      }
-      window.addEventListener('resize', fitAllKpiNominals_);
-
-      document.getElementById('btnLoad').addEventListener('click', loadLabaRugi);
-      document.getElementById('btnPrint').addEventListener('click', () => window.print());
       document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
       document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
-      ['tglAwal', 'tglAkhir', 'filterKategori', 'filterPic'].forEach(id => {
-        document.getElementById(id).addEventListener('change', loadLabaRugi);
-      });
 
       syncSession_(roleKey => {
         const nav = getNav_();
@@ -1104,13 +688,12 @@
           : true;
 
         const allowed = Boolean(navAllowed) && isPageAllowed_(roleKey);
+        setAccessDeniedState_(!allowed);
         if (!allowed) {
-          setAccessDeniedState_(true);
           showBanner('Laporan Laba Rugi khusus untuk role Admin.');
           return;
         }
-        setAccessDeniedState_(false);
-        loadLabaRugi();
+        if (typeof loadLabaRugi === 'function') loadLabaRugi();
       });
     });
   </script>
