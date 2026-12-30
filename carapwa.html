@@ -120,6 +120,9 @@
       gap: 14px;
     }
 
+    .card p {
+  display: none;
+}
     .card {
       position: relative;
       background: #fff;
@@ -1013,53 +1016,48 @@
     ===================================== */
 
     function createStepCard(step, index) {
-      const plainTitle = extractPlainText(step.title || "");
-      const card = document.createElement("article");
-      card.className = "card";
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.setAttribute(
-        "aria-label",
-        "Baca lengkap langkah " + (step.no || (index + 1)) + ": " + plainTitle
-      );
+  const card = document.createElement("article");
+  card.className = "card";
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute(
+    "aria-label",
+    "Baca lengkap langkah " + (step.no || (index + 1)) + ": " + (step.title || "")
+  );
 
-      const top = document.createElement("div");
-      top.className = "card-top";
+  const top = document.createElement("div");
+  top.className = "card-top";
 
-      const num = document.createElement("div");
-      num.className = "num";
-      num.textContent = step.no;
+  const num = document.createElement("div");
+  num.className = "num";
+  num.textContent = step.no;
 
-      const hint = document.createElement("span");
-      hint.className = "card-read-hint";
-      hint.textContent = "Baca lengkap";
+  const hint = document.createElement("span");
+  hint.className = "card-read-hint";
+  hint.textContent = "Baca lengkap";
 
-      top.append(num, hint);
+  top.append(num, hint);
 
-      const title = document.createElement("h3");
-      title.className = "rich-text";
-      renderRichText(title, step.title);
+  const title = document.createElement("h3");
+  title.textContent = step.title;
 
-      const desc = document.createElement("div");
-      desc.className = "card-desc rich-text";
-      renderRichText(desc, step.desc);
+  card.append(top, title);
 
-      card.append(top, title, desc);
+  card.addEventListener("click", function () {
+    openStepModal(index, card);
+  });
 
-      card.addEventListener("click", function (event) {
-        if (event.target.closest("a")) return;
-        openStepModal(index, card);
-      });
-
-      card.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          openStepModal(index, card);
-        }
-      });
-
-      return card;
+  card.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openStepModal(index, card);
     }
+  });
+
+  return card;
+}
+
+    
 
     function renderCara(raw) {
       const doc = normalizeDoc(raw);
