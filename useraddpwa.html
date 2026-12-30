@@ -50,12 +50,13 @@
 
     .app-shell { display: flex; min-height: 100vh; max-width: 100%; }
 
-    /* Tidak sticky/fixed agar menu tidak ikut saat scroll ke bawah */
+    /* Sidebar desktop (gaya Neraca) */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
-      position: static;
-      min-height: 100vh;
+      position: sticky;
+      top: 0;
+      height: 100vh;
       background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
       color: #ffffff;
       padding: 18px 14px;
@@ -480,9 +481,15 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
     @media (max-width: 860px) {
-      .app-shell { flex-direction: column-reverse; min-height: 100vh; }
+      body,
+      body.helwa-has-bottom-nav {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+
+      .app-shell { flex-direction: column; min-height: 100vh; }
       .main-area { padding: 12px 12px 24px; }
       .card { padding: 16px; }
+
       .mobile-header {
         display: flex;
         align-items: center;
@@ -510,102 +517,64 @@
         cursor: pointer;
         font-family: inherit;
       }
-      /* Tidak fixed/sticky di mobile agar ikut mengalir saat scroll */
-      .sidebar {
-        position: static;
-        height: auto;
-        min-height: 0;
-        width: 100%;
-        flex-direction: row;
-        align-items: center;
-        justify-content: flex-start;
-        gap: 6px;
-        padding: 8px 10px;
-        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
-        border-top: 1px solid rgba(255, 255, 255, 0.22);
-        box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
-        overflow-x: auto;
-        overflow-y: hidden;
+
+      .sidebar { display: none !important; }
+
+      /* Menu tetap diam di bawah layar saat di-scroll, terpisah dari frame konten */
+      .helwa-bottom-nav,
+      [data-helwa-nav].helwa-bottom-nav,
+      nav.helwa-bottom-nav {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        top: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        z-index: 9999 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%) !important;
+        color: #ffffff !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.22) !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
       }
-      .sidebar::-webkit-scrollbar { display: none; }
-      .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
-      .brand-box, .menu-label, .sidebar-user-card { display: none; }
-      .menu-list { flex-direction: row; align-items: center; gap: 6px; }
-      .sidebar .menu-item,
-      .sidebar .helwa-bottom-nav .menu-item {
-        flex: 0 0 auto;
-        padding: 7px 10px;
-        font-size: 11.5px;
-        border-radius: 8px;
-        color: rgba(255, 255, 255, 0.92);
-        background: transparent;
+      .helwa-bottom-nav::-webkit-scrollbar { display: none; }
+
+      .helwa-bottom-nav .menu-item,
+      [data-helwa-nav] .menu-item {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        padding: 7px 11px !important;
+        font-size: 11.5px !important;
+        border-radius: 8px !important;
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.10) !important;
       }
-      .sidebar .menu-item.active,
-      .sidebar .helwa-bottom-nav .menu-item.active {
-        background: #ffffff;
-        color: var(--helwa-blue-dark);
-        font-weight: 800;
+
+      .helwa-bottom-nav .menu-item.active,
+      [data-helwa-nav] .menu-item.active {
+        color: var(--helwa-blue-dark) !important;
+        background: #ffffff !important;
+        font-weight: 800 !important;
       }
-      .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
-      .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
 
     @media (max-width: 640px) {
       .grid-2 { grid-template-columns: 1fr; }
       .search-input { width: 100%; }
     }
-
-    /* Ruang aman agar konten paling bawah tidak tertutup menu fixed */
-body {
-  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-}
-
-/* Menu tetap diam di bawah layar saat di-scroll, terpisah dari frame konten */
-.sidebar.mobile-fixed-nav,
-.helwa-bottom-nav,
-[data-helwa-nav].helwa-bottom-nav,
-nav.helwa-bottom-nav {
-  position: fixed !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  top: auto !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  z-index: 9999 !important;
-  margin: 0 !important;
-  border-radius: 0 !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 6px !important;
-  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-  background: linear-gradient(90deg, #062f63 0%, #0b4fa2 100%) !important;
-  color: #ffffff !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.22) !important;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  -webkit-overflow-scrolling: touch;
-}
-
-.helwa-bottom-nav .menu-item,
-[data-helwa-nav] .menu-item {
-  flex: 0 0 auto !important;
-  white-space: nowrap !important;
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-}
-
-.helwa-bottom-nav .menu-item.active,
-[data-helwa-nav] .menu-item.active {
-  color: #062f63 !important;
-  background: #ffffff !important;
-  font-weight: 800 !important;
-}
   </style>
 </head>
 <body>
@@ -1157,6 +1126,7 @@ nav.helwa-bottom-nav {
       const token = getAuthToken_();
       const navEl = document.querySelector('[data-helwa-nav]') || document.getElementById('sideNav');
       const nav = window.HelwaNav;
+      const isMobile = window.matchMedia && window.matchMedia('(max-width: 860px)').matches;
 
       if (navEl) {
         if (nav && typeof nav.renderMenu === 'function') {
@@ -1169,7 +1139,7 @@ nav.helwa-bottom-nav {
             token,
             appUrl: getExecBaseUrl_(),
             allowedPages: finalAllowed,
-            portalBottomNav: false
+            portalBottomNav: isMobile
           });
         } else {
           renderFallbackMenu_(navEl, roleKey, token, finalAllowed);
@@ -2088,6 +2058,7 @@ nav.helwa-bottom-nav {
     });
 
     window.addEventListener('helwa-nav:ready', buildNav);
+    window.addEventListener('resize', buildNav);
     applyAccessUi();
     registerServiceWorker_();
     window.addEventListener('online', () => {
