@@ -45,6 +45,28 @@
       text-decoration: underline;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sync {
+      border: 1px solid #c3d7ef;
+      background: #fff;
+      color: #0b4fa2;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-sync:hover {
+      background: #eef5fc;
+    }
+
     .hero {
       background: linear-gradient(
         135deg,
@@ -164,14 +186,23 @@
         ← Kembali ke Home
       </a>
 
-      <span
-        class="sync-status"
-        id="syncStatus"
-        role="status"
-        aria-live="polite"
-      >
-        Memuat panduan...
-      </span>
+      <div class="top-actions">
+        <span
+          class="sync-status"
+          id="syncStatus"
+          role="status"
+          aria-live="polite"
+        >
+          Memuat panduan...
+        </span>
+        <button
+          type="button"
+          class="btn-sync"
+          id="btnSyncNow"
+        >
+          Sinkronkan
+        </button>
+      </div>
     </div>
 
     <header class="hero">
@@ -202,55 +233,39 @@
        KONFIGURASI HELWAGIFT
     ===================================== */
 
-    const KEY = "HELWA_CARA_DOC_V1";
-    const CHANNEL_NAME = "HELWA_CARA_SYNC";
+    const STORAGE_KEYS = [
+      "HELWA_CARA_DOC_V1",
+      "HELWA_CARA_DOC",
+      "helwa_cara_doc_v1"
+    ];
+    const PRIMARY_KEY = STORAGE_KEYS[0];
+
+    const CHANNEL_NAMES = [
+      "HELWA_CARA_SYNC",
+      "HELWA_EDITUSED_SYNC",
+      "HELWA_PORTAL_SYNC"
+    ];
 
     const PWA_HOME =
       "https://helwagroup1.github.io/HelwaGift/";
-
-    /*
-      Server Google Apps Script HelwaGift.
-      Digunakan sebagai sumber data backend.
-    */
 
     const GAS_URL =
       "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
 
     /*
-      Endpoint Cloudflare Worker.
-
-      GANTI dengan URL Worker aktif.
-
-      Worker meneruskan permintaan ke:
-      GAS_URL?action=getCaraDoc
-
-      Respons:
-      {
-        ok: true,
-        doc: {
-          title: "...",
-          subtitle: "...",
-          updatedAt: "...",
-          steps: [...]
-        }
-      }
+      Ganti ke URL Cloudflare Worker aktif jika tersedia.
+      Jika kosong atau placeholder, fallback otomatis ke GAS_URL (?action=getCaraDoc).
     */
+    const CARA_API_URL = "";
 
-    const CARA_API_URL =
-      "https://NAMA-WORKER.NAMA-AKUN.workers.dev/cara";
-
-    /* =====================================
-       DATA DEFAULT SESUAI EDITUSED
-    ===================================== */
+    const POLL_INTERVAL_MS = 15000;
 
     const DEFAULT_CARA = {
       title: "Cara Penggunaan Portal HelwaGift",
-
       subtitle:
         "Langkah standar operasional untuk login, input/edit mutasi, pemeriksaan laporan, dan manajemen pengguna.",
-
       updatedAt: "",
-
+      revision: 0,
       steps: [
         {
           no: "1",
@@ -280,53 +295,98 @@
     };
 
     let currentDoc = null;
-    let channel = null;
+    let channels = [];
     let caraSyncing = false;
+    let pollTimer = null;
 
     /* =====================================
-       NORMALISASI DATA
+       NORMALISASI & PERBANDINGAN DOKUMEN
     ===================================== */
 
     function cloneDefault() {
-      return JSON.parse(
-        JSON.stringify(DEFAULT_CARA)
-      );
+      return JSON.parse(JSON.stringify(DEFAULT_CARA));
+    }
+
+    function unwrapDocPayload(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      if (raw.doc && typeof raw.doc === "object") return raw.doc;
+      if (raw.data && typeof raw.data === "object") {
+        if (raw.data.doc && typeof raw.data.doc === "object") return raw.data.doc;
+        return raw.data;
+      }
+      if (raw.payload && typeof raw.payload === "object") return raw.payload;
+      return raw;
     }
 
     function normalizeDoc(raw) {
       const base = cloneDefault();
+      const candidate = unwrapDocPayload(raw);
 
-      if (!raw || typeof raw !== "object") {
+      if (!candidate || typeof candidate !== "object") {
         return base;
       }
 
       const steps =
-        Array.isArray(raw.steps) && raw.steps.length
-          ? raw.steps.map((s, idx) => ({
-              no: String((s && s.no) || idx + 1),
-              title: String((s && s.title) || ""),
-              desc: String((s && s.desc) || "")
+        Array.isArray(candidate.steps) && candidate.steps.length
+          ? candidate.steps.map((s, idx) => ({
+              no: String((s && (s.no ?? s.num ?? s.step)) || idx + 1),
+              title: String((s && (s.title ?? s.heading ?? s.name)) || ""),
+              desc: String((s && (s.desc ?? s.description ?? s.text ?? s.body)) || "")
             }))
           : base.steps;
 
+      const updatedAtRaw =
+        candidate.updatedAt ??
+        candidate.updated_at ??
+        candidate.timestamp ??
+        "";
+
+      const revNum = Number(candidate.revision ?? candidate.version ?? 0);
+
       return {
         title:
-          typeof raw.title === "string"
-            ? raw.title
+          typeof candidate.title === "string"
+            ? candidate.title
             : base.title,
-
         subtitle:
-          typeof raw.subtitle === "string"
-            ? raw.subtitle
+          typeof candidate.subtitle === "string"
+            ? candidate.subtitle
             : base.subtitle,
-
-        updatedAt:
-          typeof raw.updatedAt === "string"
-            ? raw.updatedAt
-            : "",
-
+        updatedAt: String(updatedAtRaw || ""),
+        revision: Number.isFinite(revNum) ? revNum : 0,
         steps
       };
+    }
+
+    function docSignature(doc) {
+      return JSON.stringify({
+        title: doc.title,
+        subtitle: doc.subtitle,
+        steps: doc.steps
+      });
+    }
+
+    function parseTimeMs(isoOrStr) {
+      if (!isoOrStr) return 0;
+      const t = Date.parse(isoOrStr);
+      return Number.isFinite(t) ? t : 0;
+    }
+
+    function isIncomingNewerOrEqual(incoming, existing) {
+      if (!existing) return true;
+
+      if (incoming.revision !== existing.revision) {
+        return incoming.revision > existing.revision;
+      }
+
+      const newTime = parseTimeMs(incoming.updatedAt);
+      const oldTime = parseTimeMs(existing.updatedAt);
+
+      if (newTime !== oldTime) {
+        return newTime > oldTime;
+      }
+
+      return docSignature(incoming) !== docSignature(existing);
     }
 
     /* =====================================
@@ -334,26 +394,14 @@
     ===================================== */
 
     function setStatus(message, type) {
-      const el = document.getElementById(
-        "syncStatus"
-      );
-
+      const el = document.getElementById("syncStatus");
       if (!el) return;
 
       el.textContent = message || "";
+      el.classList.remove("error", "success");
 
-      el.classList.remove(
-        "error",
-        "success"
-      );
-
-      if (type === "error") {
-        el.classList.add("error");
-      }
-
-      if (type === "success") {
-        el.classList.add("success");
-      }
+      if (type === "error") el.classList.add("error");
+      if (type === "success") el.classList.add("success");
     }
 
     /* =====================================
@@ -361,125 +409,84 @@
     ===================================== */
 
     function createStepCard(step) {
-      const card = document.createElement(
-        "article"
-      );
-
+      const card = document.createElement("article");
       card.className = "card";
 
-      const num = document.createElement(
-        "div"
-      );
-
+      const num = document.createElement("div");
       num.className = "num";
       num.textContent = step.no;
 
-      const title = document.createElement(
-        "h3"
-      );
-
+      const title = document.createElement("h3");
       title.textContent = step.title;
 
-      const desc = document.createElement(
-        "p"
-      );
-
+      const desc = document.createElement("p");
       desc.textContent = step.desc;
 
-      card.append(
-        num,
-        title,
-        desc
-      );
-
+      card.append(num, title, desc);
       return card;
     }
 
     function renderCara(raw) {
       const doc = normalizeDoc(raw);
-
       currentDoc = doc;
 
-      document.getElementById(
-        "caraTitle"
-      ).textContent = doc.title;
+      document.getElementById("caraTitle").textContent = doc.title;
+      document.getElementById("caraSubtitle").textContent = doc.subtitle;
+      document.title = doc.title ? `${doc.title} - HelwaGift` : "Cara Penggunaan - HelwaGift";
 
-      document.getElementById(
-        "caraSubtitle"
-      ).textContent = doc.subtitle;
-
-      const stepsEl = document.getElementById(
-        "caraSteps"
-      );
-
-      const fragment =
-        document.createDocumentFragment();
+      const stepsEl = document.getElementById("caraSteps");
+      const fragment = document.createDocumentFragment();
 
       doc.steps.forEach(function (step) {
-        fragment.appendChild(
-          createStepCard(step)
-        );
+        fragment.appendChild(createStepCard(step));
       });
 
       stepsEl.replaceChildren(fragment);
     }
 
     /* =====================================
-       LOCAL STORAGE
+       LOCAL STORAGE & MIRROR KEYS
     ===================================== */
 
     function saveCache(doc) {
-      try {
-        localStorage.setItem(
-          KEY,
-          JSON.stringify(doc)
-        );
-      } catch (_) {}
+      const serialized = JSON.stringify(doc);
+      STORAGE_KEYS.forEach(function (key) {
+        try {
+          localStorage.setItem(key, serialized);
+        } catch (_) {}
+      });
     }
 
     function loadCache() {
-      try {
-        const cached = localStorage.getItem(KEY);
+      let appliedAny = false;
 
-        if (!cached) return false;
+      STORAGE_KEYS.forEach(function (key) {
+        try {
+          const cached = localStorage.getItem(key);
+          if (!cached) return;
 
-        return applyIncomingDoc(
-          JSON.parse(cached),
-          false
-        );
-      } catch (_) {
-        return false;
-      }
+          const parsed = JSON.parse(cached);
+          if (applyIncomingDoc(parsed, false, "cache")) {
+            appliedAny = true;
+          }
+        } catch (_) {}
+      });
+
+      return appliedAny;
     }
 
-    /* =====================================
-       PEMERIKSAAN updatedAt
-    ===================================== */
+    function applyIncomingDoc(raw, saveLocal, sourceLabel) {
+      if (!raw || typeof raw !== "object") return false;
 
-    function applyIncomingDoc(raw, saveLocal) {
-      if (
-        !raw ||
-        typeof raw !== "object"
-      ) {
+      const incoming = normalizeDoc(raw);
+      const changed = docSignature(incoming) !== docSignature(currentDoc || DEFAULT_CARA);
+
+      if (currentDoc && !isIncomingNewerOrEqual(incoming, currentDoc)) {
         return false;
       }
 
-      const incoming = normalizeDoc(raw);
-
-      if (currentDoc) {
-        const oldTime =
-          Date.parse(
-            currentDoc.updatedAt || ""
-          ) || 0;
-
-        const newTime =
-          Date.parse(
-            incoming.updatedAt || ""
-          ) || 0;
-
-        if (newTime < oldTime) {
-          return false;
-        }
+      if (!incoming.updatedAt && changed) {
+        incoming.updatedAt = new Date().toISOString();
       }
 
       renderCara(incoming);
@@ -488,256 +495,208 @@
         saveCache(incoming);
       }
 
+      if (sourceLabel === "editused" || sourceLabel === "storage") {
+        setStatus("Panduan diperbarui dari editused.html.", "success");
+      }
+
       return true;
     }
 
     /* =====================================
-       BROADCAST CHANNEL
+       BROADCAST CHANNEL & WINDOW POSTMESSAGE
     ===================================== */
+
+    function handleIncomingMessage(msg, sourceLabel) {
+      if (!msg) return;
+
+      if (typeof msg === "string") {
+        try {
+          msg = JSON.parse(msg);
+        } catch (_) {
+          return;
+        }
+      }
+
+      if (typeof msg !== "object") return;
+
+      const type = String(msg.type || msg.event || "").toUpperCase();
+      const isEditUsedUpdate =
+        type.includes("CARA_UPDATED") ||
+        type.includes("EDITUSED_UPDATED") ||
+        type.includes("DOC_UPDATED") ||
+        type === "SYNC_CARA";
+
+      if (!isEditUsedUpdate) return;
+
+      const payload = msg.doc || msg.data || msg.payload || msg;
+      if (!payload || typeof payload !== "object") return;
+
+      applyIncomingDoc(payload, true, sourceLabel || "editused");
+    }
 
     function initBroadcastSync() {
       try {
-        if (
-          !("BroadcastChannel" in window)
-        ) {
-          return;
-        }
+        if (!("BroadcastChannel" in window)) return;
 
-        channel = new BroadcastChannel(
-          CHANNEL_NAME
-        );
-
-        channel.onmessage = function (event) {
-          const msg = event.data;
-
-          if (
-            !msg ||
-            msg.type !== "CARA_UPDATED" ||
-            msg.key !== KEY ||
-            !msg.doc
-          ) {
-            return;
-          }
-
-          if (
-            applyIncomingDoc(
-              msg.doc,
-              true
-            )
-          ) {
-            setStatus(
-              "Panduan diperbarui dari editor.",
-              "success"
-            );
-          }
-        };
-
+        channels = CHANNEL_NAMES.map(function (name) {
+          const ch = new BroadcastChannel(name);
+          ch.onmessage = function (event) {
+            handleIncomingMessage(event.data, "editused");
+          };
+          return ch;
+        });
       } catch (err) {
-        console.warn(
-          "BroadcastChannel gagal:",
-          err
-        );
+        console.warn("BroadcastChannel gagal:", err);
       }
     }
 
+    function initStorageAndMessageSync() {
+      window.addEventListener("storage", function (event) {
+        if (!event.key || !event.newValue) return;
+        if (!STORAGE_KEYS.includes(event.key)) return;
+
+        try {
+          const parsed = JSON.parse(event.newValue);
+          applyIncomingDoc(parsed, false, "storage");
+        } catch (_) {}
+      });
+
+      window.addEventListener("message", function (event) {
+        handleIncomingMessage(event.data, "editused");
+      });
+    }
+
     /* =====================================
-       STORAGE EVENT
+       FETCH API SERVER (WORKER -> GAS)
     ===================================== */
 
-    function initStorageSync() {
-      window.addEventListener(
-        "storage",
-        function (event) {
-          if (
-            event.key !== KEY ||
-            !event.newValue
-          ) {
-            return;
-          }
+    function resolveEndpoints() {
+      const endpoints = [];
+      const workerUrl = (CARA_API_URL || "").trim();
 
-          try {
-            const doc = JSON.parse(
-              event.newValue
-            );
+      if (workerUrl && !workerUrl.includes("NAMA-WORKER")) {
+        endpoints.push(workerUrl);
+      }
 
-            if (
-              applyIncomingDoc(
-                doc,
-                false
-              )
-            ) {
-              setStatus(
-                "Panduan diperbarui dari penyimpanan lokal.",
-                "success"
-              );
-            }
-          } catch (_) {}
+      if (GAS_URL) {
+        const gas = new URL(GAS_URL);
+        gas.searchParams.set("action", "getCaraDoc");
+        endpoints.push(gas.toString());
+      }
+
+      return endpoints;
+    }
+
+    async function fetchFromEndpoint(endpoint) {
+      const url = new URL(endpoint, location.href);
+      url.searchParams.set("_t", String(Date.now()));
+
+      const token = getToken();
+      if (token && !url.searchParams.has("token")) {
+        url.searchParams.set("token", token);
+      }
+
+      const response = await fetch(url.toString(), {
+        method: "GET",
+        mode: "cors",
+        cache: "no-store",
+        credentials: "omit",
+        headers: {
+          "Accept": "application/json"
         }
-      );
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const result = await response.json();
+      const docCandidate = unwrapDocPayload(result);
+
+      if (
+        result &&
+        result.ok === false
+      ) {
+        throw new Error(result.error || "Respons server ok=false");
+      }
+
+      if (!docCandidate || !Array.isArray(docCandidate.steps)) {
+        throw new Error("Format data server tidak sesuai.");
+      }
+
+      return normalizeDoc(docCandidate);
     }
 
-    /* =====================================
-       FETCH API SERVER
-    ===================================== */
+    async function syncFromApi(isManual) {
+      if (caraSyncing) return;
 
-    async function syncFromApi() {
-      if (
-        caraSyncing ||
-        !CARA_API_URL
-      ) {
-        return;
-      }
+      const endpoints = resolveEndpoints();
+      if (!endpoints.length) return;
 
       caraSyncing = true;
 
       try {
-        setStatus(
-          "Memeriksa pembaruan dari server..."
-        );
+        if (isManual) {
+          setStatus("Menyinkronkan dengan server...");
+        } else if (!currentDoc || !currentDoc.updatedAt) {
+          setStatus("Memeriksa pembaruan dari server...");
+        }
 
-        const url = new URL(
-          CARA_API_URL,
-          location.href
-        );
+        let incoming = null;
+        let lastError = null;
 
-        url.searchParams.set(
-          "_t",
-          String(Date.now())
-        );
-
-        const response = await fetch(
-          url.toString(),
-          {
-            method: "GET",
-            mode: "cors",
-            cache: "no-store",
-            credentials: "omit",
-            headers: {
-              "Accept": "application/json"
-            }
+        for (let i = 0; i < endpoints.length; i++) {
+          try {
+            incoming = await fetchFromEndpoint(endpoints[i]);
+            break;
+          } catch (err) {
+            lastError = err;
           }
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            "HTTP " + response.status
-          );
         }
 
-        const result =
-          await response.json();
-
-        if (
-          !result ||
-          result.ok !== true ||
-          !result.doc ||
-          !Array.isArray(
-            result.doc.steps
-          )
-        ) {
-          throw new Error(
-            "Format data server tidak sesuai."
-          );
+        if (!incoming) {
+          throw lastError || new Error("Semua endpoint gagal.");
         }
 
-        const incoming = normalizeDoc(
-          result.doc
-        );
-
-        const oldTime = currentDoc
-          ? Date.parse(
-              currentDoc.updatedAt || ""
-            ) || 0
-          : 0;
-
-        const newTime =
-          Date.parse(
-            incoming.updatedAt || ""
-          ) || 0;
-
-        if (
-          currentDoc &&
-          newTime < oldTime
-        ) {
-          setStatus(
-            "Data lokal lebih baru daripada server."
-          );
+        if (currentDoc && !isIncomingNewerOrEqual(incoming, currentDoc)) {
+          setStatus("Data lokal sudah paling baru.");
           return;
         }
 
-        applyIncomingDoc(
-          incoming,
-          true
-        );
-
-        setStatus(
-          "Cara Penggunaan berhasil disinkronkan dengan server.",
-          "success"
-        );
-
+        applyIncomingDoc(incoming, true, "server");
+        setStatus("Cara Penggunaan tersinkron dengan update terbaru.", "success");
       } catch (err) {
-        console.error(
-          "Gagal sinkronisasi server:",
-          err
-        );
-
+        console.error("Gagal sinkronisasi server:", err);
         setStatus(
           "Server tidak tersedia. Menampilkan panduan tersimpan.",
           "error"
         );
-
       } finally {
         caraSyncing = false;
       }
     }
 
     /* =====================================
-       TOKEN LOGIN
+       TOKEN & NAVIGASI HOME
     ===================================== */
 
     function cleanTok(raw) {
-      const s = String(
-        raw || ""
-      ).trim();
-
-      if (
-        !s ||
-        s === "null" ||
-        s === "undefined"
-      ) {
-        return "";
-      }
-
-      return s.replace(
-        /[^\w.\-~]/g,
-        ""
-      );
+      const s = String(raw || "").trim();
+      if (!s || s === "null" || s === "undefined") return "";
+      return s.replace(/[^\w.\-~]/g, "");
     }
 
     function getToken() {
       try {
-        const qs =
-          new URLSearchParams(
-            location.search || ""
-          );
-
-        const token = cleanTok(
-          qs.get("token")
-        );
-
-        if (token) {
-          return token;
-        }
+        const qs = new URLSearchParams(location.search || "");
+        const token = cleanTok(qs.get("token"));
+        if (token) return token;
       } catch (_) {}
 
       try {
         return cleanTok(
-          sessionStorage.getItem(
-            "helwa_token"
-          ) ||
-          localStorage.getItem(
-            "helwa_token"
-          ) ||
+          sessionStorage.getItem("helwa_token") ||
+          localStorage.getItem("helwa_token") ||
           ""
         );
       } catch (_) {
@@ -745,95 +704,87 @@
       }
     }
 
-    /* =====================================
-       NAVIGASI HOME
-    ===================================== */
-
     function resolveHomeUrl() {
-      const url = new URL(
-        PWA_HOME,
-        location.href
-      );
-
+      const url = new URL(PWA_HOME, location.href);
       const token = getToken();
-
       if (token) {
-        url.searchParams.set(
-          "token",
-          token
-        );
+        url.searchParams.set("token", token);
       }
-
       return url.toString();
     }
 
     /* =====================================
-       INITIALISASI
+       POLLING & INISIALISASI
     ===================================== */
 
-    function init() {
-      const homeLink =
-        document.getElementById(
-          "homeLink"
-        );
-
-      if (homeLink) {
-        homeLink.href =
-          resolveHomeUrl();
-      }
-
-      // 1. Tampilkan panduan default.
-      renderCara(DEFAULT_CARA);
-
-      // 2. Baca data tersimpan.
-      const hasCache = loadCache();
-
-      if (hasCache) {
-        setStatus(
-          "Menampilkan panduan tersimpan."
-        );
-      }
-
-      // 3. Aktifkan sinkronisasi antartab.
-      initBroadcastSync();
-      initStorageSync();
-
-      // 4. Ambil data terbaru dari server.
-      syncFromApi();
-
-      // 5. Perbarui saat halaman kembali aktif.
-      document.addEventListener(
-        "visibilitychange",
-        function () {
-          if (!document.hidden) {
-            loadCache();
-            syncFromApi();
-          }
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(function () {
+        if (!document.hidden) {
+          syncFromApi(false);
         }
-      );
-
-      window.addEventListener(
-        "pageshow",
-        function (event) {
-          if (event.persisted) {
-            loadCache();
-            syncFromApi();
-          }
-        }
-      );
+      }, POLL_INTERVAL_MS);
     }
 
-    if (
-      document.readyState === "loading"
-    ) {
-      document.addEventListener(
-        "DOMContentLoaded",
-        init
-      );
+    function init() {
+      const homeLink = document.getElementById("homeLink");
+      if (homeLink) {
+        homeLink.href = resolveHomeUrl();
+      }
+
+      const btnSync = document.getElementById("btnSyncNow");
+      if (btnSync) {
+        btnSync.addEventListener("click", function () {
+          loadCache();
+          syncFromApi(true);
+        });
+      }
+
+      // 1. Render default awal
+      renderCara(DEFAULT_CARA);
+
+      // 2. Muat cache lokal (termasuk hasil edit dari editused.html)
+      const hasCache = loadCache();
+      if (hasCache) {
+        setStatus("Menampilkan panduan tersimpan.");
+      }
+
+      // 3. Sinkronisasi instan lintas tab/window
+      initBroadcastSync();
+      initStorageAndMessageSync();
+
+      // 4. Sinkronisasi server (Worker -> fallback GAS_URL)
+      syncFromApi(false);
+      startPolling();
+
+      // 5. Refresh saat tab kembali aktif
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          loadCache();
+          syncFromApi(false);
+        }
+      });
+
+      window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+          loadCache();
+          syncFromApi(false);
+        }
+      });
+
+      window.addEventListener("beforeunload", function () {
+        if (pollTimer) clearInterval(pollTimer);
+        channels.forEach(function (ch) {
+          try { ch.close(); } catch (_) {}
+        });
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
     } else {
       init();
     }
-
   })();
   </script>
 
