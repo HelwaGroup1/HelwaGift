@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v10';
+const CACHE_VERSION = 'v11';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 60;
@@ -50,11 +50,27 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 async function trimCache_(cacheName, maxEntries) {
   const cache = await caches.open(cacheName);
   const keys = await cache.keys();
   if (keys.length <= maxEntries) return;
   await Promise.all(keys.slice(0, keys.length - maxEntries).map((req) => cache.delete(req)));
+}
+
+async function fetchWithTimeout_(request, timeoutMs, init = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 self.addEventListener('fetch', (event) => {
@@ -72,11 +88,8 @@ self.addEventListener('fetch', (event) => {
   // Navigasi halaman: Network-first dengan timeout, fallback ke cache
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), NAV_TIMEOUT_MS);
       try {
-        const fresh = await fetch(request, { signal: controller.signal });
-        clearTimeout(timer);
+        const fresh = await fetchWithTimeout_(request, NAV_TIMEOUT_MS, { cache: 'no-cache' });
         if (fresh && fresh.ok && isSameOrigin) {
           const cache = await caches.open(RUNTIME_CACHE);
           await cache.put(request, fresh.clone());
@@ -84,9 +97,11 @@ self.addEventListener('fetch', (event) => {
         }
         return fresh;
       } catch (_) {
-        clearTimeout(timer);
-        const cached = await caches.match(request, { ignoreSearch: true });
-        return cached || (await caches.match('./index.html')) || Response.error();
+        const cached =
+          (await caches.match(request)) ||
+          (await caches.match(request, { ignoreSearch: true })) ||
+          (await caches.match('./index.html'));
+        return cached || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
       }
     })());
     return;
@@ -95,20 +110,16 @@ self.addEventListener('fetch', (event) => {
   // Script navigasi (helwa-nav.js): Network-first agar update menu langsung masuk
   if (isSameOrigin && url.pathname.endsWith('/helwa-nav.js')) {
     event.respondWith((async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), NAV_TIMEOUT_MS);
       try {
-        const fresh = await fetch(request, { cache: 'no-cache', signal: controller.signal });
-        clearTimeout(timer);
+        const fresh = await fetchWithTimeout_(request, NAV_TIMEOUT_MS, { cache: 'no-cache' });
         if (fresh && fresh.ok) {
           const cache = await caches.open(RUNTIME_CACHE);
           await cache.put(request, fresh.clone());
         }
         return fresh;
       } catch (_) {
-        clearTimeout(timer);
         const cached = await caches.match(request, { ignoreSearch: true });
-        return cached || Response.error();
+        return cached || new Response('', { status: 503, statusText: 'Service Unavailable' });
       }
     })());
     return;
@@ -129,7 +140,7 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => null);
 
-      return cached || (await networkPromise) || Response.error();
+      return cached || (await networkPromise) || new Response('', { status: 503, statusText: 'Service Unavailable' });
     })());
   }
 });
