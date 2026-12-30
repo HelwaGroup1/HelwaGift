@@ -8,77 +8,163 @@
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f7faff; color: #1c2430; }
     .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
-    .hero { background: linear-gradient(135deg, #062b63 0%, #0b4fa2 62%, #1463bd 100%); color: #fff; border-radius: 20px; padding: 28px 32px; }
-    .hero h1 { margin: 0 0 8px; font-size: 28px; }
-    .hero p { margin: 0; color: rgba(255,255,255,.92); }
-    .grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .card { background: #fff; border: 1px solid #d3e1f1; border-radius: 16px; padding: 20px; }
-    .card h3 { margin: 0 0 8px; color: #062f63; font-size: 16px; }
-    .card ul { margin: 0; padding-left: 18px; color: #526882; font-size: 14px; line-height: 1.65; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .top-link { color: #0b4fa2; font-weight: 700; text-decoration: none; }
+    .top-link { color: #0b4fa2; font-weight: 700; text-decoration: none; font-size: 14px; }
     .top-link:hover { text-decoration: underline; }
-    .btn-sync { border: 1px solid #c5d8ee; background: #fff; color: #062f63; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-sync:hover { background: #eef5fc; }
-    .sync-note { font-size: 12px; color: #526882; }
+    .btn-edit-summary {
+      border: 1px solid #0b4fa2; background: #0b4fa2; color: #fff;
+      font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 10px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .btn-edit-summary:hover { background: #062f63; border-color: #062f63; }
+    .sync-note { font-size: 12px; color: #526882; font-weight: 600; }
+
+    .hero { background: linear-gradient(135deg, #062b63 0%, #0b4fa2 62%, #1463bd 100%); color: #fff; border-radius: 20px; padding: 28px 32px; }
+    .hero h1 { margin: 0 0 8px; font-size: 28px; white-space: normal; word-break: normal; overflow-wrap: normal; }
+    .hero p { margin: 0; color: rgba(255,255,255,.9); line-height: 1.6; white-space: normal; word-break: normal; overflow-wrap: normal; }
+    .grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+
+    .card {
+      background: #fff; border: 1px solid #d3e1f1; border-radius: 14px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .card h3 { margin: 0; color: #062f63; font-size: 15px; white-space: nowrap; }
+    .card-open-btn {
+      border: 1px solid #c3d7ef; background: #f2f7fd; color: #0b4fa2;
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .card-open-btn:hover { background: #e3effc; }
+    .card ul { margin: 0; padding-left: 16px; color: #526882; font-size: 13px; line-height: 1.45; }
+    .card li {
+      margin-bottom: 5px; cursor: pointer; border-radius: 6px; padding: 3px 5px;
+      transition: background .12s ease; white-space: normal; word-break: normal; overflow-wrap: normal;
+    }
+    .card li:hover { background: #f1f6fc; }
+    .card li:last-child { margin-bottom: 0; }
+    .card li strong, .card li b { color: #062f63; display: block; margin-bottom: 1px; }
+    .card li ul, .card li ol { display: none; }
+    .card li p { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* Modal Popup Baca Lengkap */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 27, 61, 0.58); backdrop-filter: blur(2px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 2000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog {
+      width: 100%; max-width: 720px; max-height: 88vh; background: #fff;
+      border: 1px solid #d3e1f1; border-radius: 20px; box-shadow: 0 24px 60px rgba(6, 27, 61, 0.28);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header, .modal-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 22px; background: #f9fbff; flex-wrap: nowrap; overflow-x: auto;
+    }
+    .modal-header { border-bottom: 1px solid #e3edf8; align-items: flex-start; }
+    .modal-footer { border-top: 1px solid #e3edf8; }
+    .modal-meta { font-size: 12px; font-weight: 700; color: #0b4fa2; margin-bottom: 4px; white-space: nowrap; }
+    .modal-title { margin: 0; font-size: 20px; color: #062f63; white-space: normal; word-break: normal; overflow-wrap: normal; }
+    .modal-close {
+      border: 1px solid #d3e1f1; background: #fff; color: #062f63;
+      width: 36px; height: 36px; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .modal-body { padding: 22px; overflow-y: auto; flex: 1; }
+    .modal-desc { color: #1c2430; font-size: 15px; line-height: 1.75; white-space: normal; word-break: normal; overflow-wrap: normal; }
+    .modal-desc p, .modal-desc ul, .modal-desc ol { margin: 0 0 12px; }
+    .modal-desc p:last-child, .modal-desc ul:last-child, .modal-desc ol:last-child { margin-bottom: 0; }
+    .modal-desc ul, .modal-desc ol { padding-left: 22px; }
+    .modal-desc b, .modal-desc strong { color: #062f63; }
+    .modal-nav { display: flex; gap: 8px; flex-shrink: 0; }
+    .modal-btn {
+      border: 1px solid #c3d7ef; background: #fff; color: #062f63;
+      font-weight: 700; font-size: 13px; padding: 8px 13px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    }
+    .modal-btn.primary { background: #0b4fa2; border-color: #0b4fa2; color: #fff; }
+    .modal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <?
-    var BASE = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : "./index.html";
+    var BASE = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
     var SEP = BASE.indexOf("?") === -1 ? "?" : "&";
     var TOK = (typeof sessionToken !== "undefined" && sessionToken) ? String(sessionToken).trim() : "";
     var PWA_HOME = "https://helwagroup1.github.io/HelwaGift/";
   ?>
-
-  
   <div class="wrap">
     <div class="top-bar">
-        <a class="top-link" id="homeLink" href="index.html"">← Kembali ke Home</a>
+      <a class="top-link" id="homeLink" href="<?= BASE + SEP + 'page=home' ?>" target="_top">← Kembali ke Home</a>
       <div class="top-actions">
         <span class="sync-note" id="syncNote">Memuat ringkasan...</span>
-        <button type="button" class="btn-sync" id="btnSync">Sinkronkan</button>
+        <a class="btn-edit-summary" id="editSummaryLink" href="<?= BASE + SEP + 'page=editusesummary' ?>" target="_top">✎ Edit Summary</a>
       </div>
     </div>
 
     <header class="hero">
       <h1 id="heroTitle">Summary Project HelwaGift</h1>
-      <p id="heroSubtitle">Portal internal <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?> berbasis Google Apps Script &amp; PWA untuk pencatatan mutasi dan pelaporan keuangan.</p>
+      <p id="heroSubtitle">Portal internal <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?> berbasis Google Apps Script untuk pencatatan mutasi dan pelaporan keuangan.</p>
     </header>
 
     <section class="grid" id="summaryGrid">
       <article class="card">
-        <h3>Modul Operasional</h3>
+        <div class="card-head"><h3>Modul Operasional</h3></div>
         <ul>
-          <li><strong>index.html / Home.html</strong>: Portal akses cepat &amp; dokumentasi.</li>
-          <li><strong>loginpwa.html</strong>: Autentikasi &amp; pengelolaan token sesi.</li>
-          <li><strong>dashboardpwa.html</strong>: Ringkasan kas masuk, keluar, saldo, dan aktivitas.</li>
-          <li><strong>mutasipwa.html</strong>: Input, filter, serta pengajuan edit/hapus mutasi.</li>
+          <li><strong>Home.html</strong>: Portal akses cepat &amp; dokumentasi.</li>
+          <li><strong>Login.html</strong>: Autentikasi &amp; pengelolaan token sesi.</li>
+          <li><strong>Dashboard.html</strong>: Ringkasan kas masuk, keluar, saldo, dan aktivitas.</li>
+          <li><strong>MutasiHelwaMart.html</strong>: Input, filter, serta pengajuan edit/hapus mutasi.</li>
         </ul>
       </article>
       <article class="card">
-        <h3>Modul Laporan</h3>
+        <div class="card-head"><h3>Modul Laporan</h3></div>
         <ul>
-          <li><strong>aruskaspwa.html</strong>: Arus kas masuk/keluar per periode &amp; PIC.</li>
-          <li><strong>labarugipwa.html</strong>: Pendapatan, HPP, beban operasional, dan laba bersih.</li>
-          <li><strong>neracapwa.html</strong>: Posisi aset, liabilitas, dan ekuitas.</li>
+          <li><strong>ArusKas.html</strong>: Arus kas masuk/keluar per periode &amp; PIC.</li>
+          <li><strong>LabaRugi.html</strong>: Pendapatan, HPP, beban operasional, dan laba bersih.</li>
+          <li><strong>Neraca.html</strong>: Posisi aset, liabilitas, dan ekuitas.</li>
         </ul>
       </article>
       <article class="card">
-        <h3>Administrasi &amp; PWA</h3>
+        <div class="card-head"><h3>Administrasi &amp; UI</h3></div>
         <ul>
-          <li><strong>useraddpwa.html</strong>: Kelola akun pengguna &amp; persetujuan akses.</li>
-          <li><strong>brandlogopwa.html &amp; carapwa.html</strong>: Identitas visual &amp; panduan.</li>
-          <li><strong>helwa-nav.js &amp; sw.js</strong>: Navigasi lintas halaman, propagasi token, &amp; cache PWA.</li>
+          <li><strong>UserAdd.html</strong>: Kelola akun pengguna &amp; persetujuan akses.</li>
+          <li><strong>BrandLogo.html &amp; Styles.html</strong>: Identitas visual &amp; tema.</li>
+          <li><strong>HelwaNavClient.html</strong>: Navigasi lintas halaman &amp; propagasi token.</li>
         </ul>
       </article>
     </section>
   </div>
 
+  <!-- Modal Popup Baca Lengkap -->
+  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div class="modal-meta" id="modalMeta">Kolom</div>
+          <h2 class="modal-title" id="modalTitle">Judul</h2>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Tutup popup">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-desc" id="modalDesc"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-nav">
+          <button type="button" class="modal-btn" id="btnPrevItem">← Sebelumnya</button>
+          <button type="button" class="modal-btn" id="btnNextItem">Berikutnya →</button>
+        </div>
+        <div class="modal-nav">
+          <button type="button" class="modal-btn" id="btnCopyItem">Salin Isi</button>
+          <button type="button" class="modal-btn primary" id="btnDoneModal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const SUM_KEY = "HELWA_SUMMARY_DOC_V1";
+      const ALLOWED_TAGS = new Set(["B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BR", "P"]);
       const BASE = <?= JSON.stringify(BASE) ?>;
       const SEP = BASE.indexOf("?") === -1 ? "?" : "&";
       const TOK = <?= JSON.stringify(TOK) ?>;
@@ -86,35 +172,30 @@
 
       const DEFAULT_DOC = {
         title: "Summary Project HelwaGift",
-        subtitle: "Portal internal Helwa Group berbasis Google Apps Script & PWA untuk pencatatan mutasi dan pelaporan keuangan.",
+        subtitle: "Portal internal Helwa Group berbasis Google Apps Script untuk pencatatan mutasi dan pelaporan keuangan.",
         columns: [
-          {
-            title: "Modul Operasional",
-            items: [
-              ["index.html / Home.html", "Portal akses cepat & dokumentasi."],
-              ["loginpwa.html", "Autentikasi & pengelolaan token sesi."],
-              ["dashboardpwa.html", "Ringkasan kas masuk, keluar, saldo, dan aktivitas."],
-              ["mutasipwa.html", "Input, filter, serta pengajuan edit/hapus mutasi."]
-            ]
-          },
-          {
-            title: "Modul Laporan",
-            items: [
-              ["aruskaspwa.html", "Arus kas masuk/keluar per periode & PIC."],
-              ["labarugipwa.html", "Pendapatan, HPP, beban operasional, dan laba bersih."],
-              ["neracapwa.html", "Posisi aset, liabilitas, dan ekuitas."]
-            ]
-          },
-          {
-            title: "Administrasi & PWA",
-            items: [
-              ["useraddpwa.html", "Kelola akun pengguna & persetujuan akses."],
-              ["brandlogopwa.html & carapwa.html", "Identitas visual & panduan."],
-              ["helwa-nav.js & sw.js", "Navigasi lintas halaman, propagasi token, & cache PWA."]
-            ]
-          }
+          { title: "Modul Operasional", items: [
+            ["Home.html", "Portal akses cepat & dokumentasi."],
+            ["Login.html", "Autentikasi & pengelolaan token sesi."],
+            ["Dashboard.html", "Ringkasan kas masuk, keluar, saldo, dan aktivitas."],
+            ["MutasiHelwaMart.html", "Input, filter, serta pengajuan edit/hapus mutasi."]
+          ]},
+          { title: "Modul Laporan", items: [
+            ["ArusKas.html", "Arus kas masuk/keluar per periode & PIC."],
+            ["LabaRugi.html", "Pendapatan, HPP, beban operasional, dan laba bersih."],
+            ["Neraca.html", "Posisi aset, liabilitas, dan ekuitas."]
+          ]},
+          { title: "Administrasi & UI", items: [
+            ["UserAdd.html", "Kelola akun pengguna & persetujuan akses."],
+            ["BrandLogo.html & Styles.html", "Identitas visual & tema."],
+            ["HelwaNavClient.html", "Navigasi lintas halaman & propagasi token."]
+          ]}
         ]
       };
+
+      let currentDoc = JSON.parse(JSON.stringify(DEFAULT_DOC));
+      let flatItems = [];
+      let activeIndex = -1;
 
       function cleanTok_(raw) {
         const s = String(raw || "").trim();
@@ -127,10 +208,7 @@
           const q = cleanTok_(new URLSearchParams(location.search || "").get("token") || "");
           if (q) return q;
         } catch (_) {}
-        if (TOK) {
-          const cleaned = cleanTok_(TOK);
-          if (cleaned) return cleaned;
-        }
+        if (TOK) return cleanTok_(TOK);
         try {
           return cleanTok_(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "");
         } catch (_) {
@@ -151,135 +229,245 @@
             return false;
           }
         } catch (_) {}
-
         try {
-          if (sessionStorage.getItem("helwa_pwa_mode") === "1" || localStorage.getItem("helwa_pwa_mode") === "1") {
-            return true;
-          }
+          if (sessionStorage.getItem("helwa_pwa_mode") === "1" || localStorage.getItem("helwa_pwa_mode") === "1") return true;
         } catch (_) {}
-
         try {
-          const host = String(location.hostname || "").toLowerCase();
-          if (host.endsWith("github.io")) return true;
-          const ref = String(document.referrer || "").toLowerCase();
-          if (ref.indexOf("helwagroup1.github.io/helwagift") !== -1) return true;
+          if (String(document.referrer || "").toLowerCase().indexOf("helwagroup1.github.io/helwagift") !== -1) return true;
         } catch (_) {}
-
         try {
           if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
         } catch (_) {}
-
         return false;
+      }
+
+      function buildGasPageUrl_(pageName) {
+        const tok = getToken_();
+        const isPwa = isPwaContext_();
+        let url = BASE + SEP + "page=" + encodeURIComponent(pageName);
+        if (tok) url += "&token=" + encodeURIComponent(tok);
+        if (isPwa) url += "&pwa=1";
+        return url;
       }
 
       function resolveHomeUrl_() {
         const tok = getToken_();
         if (isPwaContext_()) {
-          const base = PWA_HOME || "./index.html";
-          const sep = base.indexOf("?") === -1 ? "?" : "&";
-          return tok ? base + sep + "token=" + encodeURIComponent(tok) : base;
+          const sep = PWA_HOME.indexOf("?") === -1 ? "?" : "&";
+          return tok ? PWA_HOME + sep + "token=" + encodeURIComponent(tok) : PWA_HOME;
         }
-        const gasHome = BASE + SEP + "page=home";
-        return tok ? gasHome + "&token=" + encodeURIComponent(tok) : gasHome;
+        return buildGasPageUrl_("home");
+      }
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      function markdownToHtml_(raw) {
+        const s = String(raw || "")
+          .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+          .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>");
+        const lines = s.split(/\r?\n/);
+        const out = [];
+        let inList = false;
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t) { if (inList) { out.push("</ul>"); inList = false; } continue; }
+          if (/^[-*•]\s+/.test(t)) {
+            if (!inList) { out.push("<ul>"); inList = true; }
+            out.push("<li>" + t.replace(/^[-*•]\s+/, "") + "</li>");
+          } else {
+            if (inList) { out.push("</ul>"); inList = false; }
+            out.push("<p>" + t + "</p>");
+          }
+        }
+        if (inList) out.push("</ul>");
+        return out.join("");
+      }
+
+      function sanitizeRichHtml_(input) {
+        const raw = String(input || "").trim();
+        if (!raw) return "";
+        const looksLikeHtml = /<\/?(?:b|strong|i|em|u|ul|ol|li|br|p|div)\b/i.test(raw);
+        const container = document.createElement("div");
+        container.innerHTML = looksLikeHtml ? raw : markdownToHtml_(raw);
+
+        function cleanNode(node) {
+          if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || "");
+          if (node.nodeType !== Node.ELEMENT_NODE) return null;
+          const tag = node.tagName.toUpperCase();
+          if (tag === "DIV") {
+            const p = document.createElement("p");
+            Array.from(node.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) p.appendChild(c); });
+            return p;
+          }
+          if (!ALLOWED_TAGS.has(tag)) {
+            const frag = document.createDocumentFragment();
+            Array.from(node.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) frag.appendChild(c); });
+            return frag;
+          }
+          const el = document.createElement(tag === "STRONG" ? "b" : tag === "EM" ? "i" : tag.toLowerCase());
+          if (tag === "BR") return el;
+          Array.from(node.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) el.appendChild(c); });
+          return el;
+        }
+
+        const out = document.createElement("div");
+        Array.from(container.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) out.appendChild(c); });
+        return out.innerHTML.trim();
+      }
+
+      function richToPlain_(raw) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = sanitizeRichHtml_(raw);
+        return (tmp.innerText || tmp.textContent || "").trim();
+      }
+
+      function syncModal() {
+        const modal = document.getElementById("summaryModal");
+        if (!modal || !modal.classList.contains("open") || !flatItems.length) return;
+        if (activeIndex < 0 || activeIndex >= flatItems.length) activeIndex = 0;
+        const item = flatItems[activeIndex];
+        document.getElementById("modalMeta").textContent = `${item.colTitle} • Item ${activeIndex + 1} dari ${flatItems.length}`;
+        document.getElementById("modalTitle").textContent = item.label || "Detail";
+        document.getElementById("modalDesc").innerHTML = sanitizeRichHtml_(item.desc) || "<p>-</p>";
+        document.getElementById("btnPrevItem").disabled = activeIndex <= 0;
+        document.getElementById("btnNextItem").disabled = activeIndex >= flatItems.length - 1;
+        document.getElementById("btnCopyItem").textContent = "Salin Isi";
+      }
+
+      function openModalAt(idx) {
+        if (!flatItems.length) return;
+        activeIndex = Math.max(0, Math.min(idx, flatItems.length - 1));
+        const modal = document.getElementById("summaryModal");
+        syncModal();
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        const modal = document.getElementById("summaryModal");
+        if (!modal) return;
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        activeIndex = -1;
+      }
+
+      function bindModal() {
+        const modal = document.getElementById("summaryModal");
+        document.getElementById("btnCloseModal").onclick = closeModal;
+        document.getElementById("btnDoneModal").onclick = closeModal;
+        document.getElementById("btnPrevItem").onclick = () => { if (activeIndex > 0) { activeIndex--; syncModal(); } };
+        document.getElementById("btnNextItem").onclick = () => { if (activeIndex < flatItems.length - 1) { activeIndex++; syncModal(); } };
+        document.getElementById("btnCopyItem").onclick = async () => {
+          const item = flatItems[activeIndex];
+          if (!item) return;
+          const text = `${item.label || item.colTitle}\n\n${richToPlain_(item.desc)}`;
+          try {
+            await navigator.clipboard.writeText(text);
+            document.getElementById("btnCopyItem").textContent = "Tersalin ✓";
+          } catch (_) {}
+        };
+        modal.onclick = e => { if (e.target === modal) closeModal(); };
+        document.addEventListener("keydown", e => {
+          if (!modal.classList.contains("open")) return;
+          if (e.key === "Escape") closeModal();
+          if (e.key === "ArrowLeft" && activeIndex > 0) { activeIndex--; syncModal(); }
+          if (e.key === "ArrowRight" && activeIndex < flatItems.length - 1) { activeIndex++; syncModal(); }
+        });
       }
 
       function renderSummaryDoc(docData, sourceLabel) {
         const d = Object.assign({}, DEFAULT_DOC, docData || {});
+        currentDoc = d;
+        flatItems = [];
+
         document.getElementById("heroTitle").textContent = d.title || DEFAULT_DOC.title;
-        document.getElementById("heroSubtitle").textContent = d.subtitle || DEFAULT_DOC.subtitle;
+        document.getElementById("heroSubtitle").innerHTML = sanitizeRichHtml_(d.subtitle || DEFAULT_DOC.subtitle);
 
         const cols = Array.isArray(d.columns) && d.columns.length ? d.columns : DEFAULT_DOC.columns;
         const grid = document.getElementById("summaryGrid");
-        const frag = document.createDocumentFragment();
 
-        cols.forEach(col => {
-          const card = document.createElement("article");
-          card.className = "card";
+        grid.innerHTML = cols.map((col, ci) => {
+          const colTitle = col.title || "Bagian";
+          const items = Array.isArray(col.items) ? col.items : [];
+          const lis = items
+            .filter(it => it && (it[0] || it[1]))
+            .map((it, ii) => {
+              const labelHtml = sanitizeRichHtml_(it[0] || "").replace(/:\s*$/, "");
+              const descHtml = sanitizeRichHtml_(it[1] || "").replace(/^(\s*<p[^>]*>\s*)?[:\-–—]+\s*/, "$1");
+              const flatIdx = flatItems.length;
+              flatItems.push({ ci, ii, colTitle, label: richToPlain_(it[0] || ""), desc: it[1] || "" });
+              const body = labelHtml
+                ? `<strong>${labelHtml}</strong>${descHtml ? `<p>${descHtml.replace(/^<\/?p[^>]*>/gi, "").replace(/<\/p>$/gi, "")}</p>` : ""}`
+                : `<p>${descHtml.replace(/^<\/?p[^>]*>/gi, "").replace(/<\/p>$/gi, "")}</p>`;
+              return `<li data-open-idx="${flatIdx}" title="Klik untuk baca lengkap">${body}</li>`;
+            }).join("");
 
-          const h3 = document.createElement("h3");
-          h3.textContent = (col && col.title) ? String(col.title) : "Bagian";
-          card.appendChild(h3);
+          const firstIdx = items.length ? flatItems.findIndex(x => x.ci === ci) : -1;
+          return `
+            <article class="card">
+              <div class="card-head">
+                <h3>${esc(colTitle)}</h3>
+                ${firstIdx >= 0 ? `<button type="button" class="card-open-btn" data-open-idx="${firstIdx}">Lihat Full</button>` : ""}
+              </div>
+              <ul>${lis}</ul>
+            </article>
+          `;
+        }).join("");
 
-          const ul = document.createElement("ul");
-          const items = Array.isArray(col && col.items) ? col.items : [];
-          items.forEach(it => {
-            if (!it || (!it[0] && !it[1])) return;
-            const li = document.createElement("li");
-            const label = String(it[0] || "");
-            const desc = String(it[1] || "");
-            if (label) {
-              const strong = document.createElement("strong");
-              strong.textContent = label;
-              li.appendChild(strong);
-              if (desc) li.appendChild(document.createTextNode(": " + desc));
-            } else {
-              li.textContent = desc;
-            }
-            ul.appendChild(li);
-          });
-
-          card.appendChild(ul);
-          frag.appendChild(card);
+        grid.querySelectorAll("[data-open-idx]").forEach(el => {
+          el.onclick = e => {
+            if (e.target.closest("a")) return;
+            openModalAt(Number(el.dataset.openIdx));
+          };
         });
 
-        grid.replaceChildren(frag);
-
-        if (sourceLabel) {
-          document.getElementById("syncNote").textContent = sourceLabel;
-        }
+        if (sourceLabel) document.getElementById("syncNote").textContent = sourceLabel;
+        syncModal();
       }
 
-      function syncFromServer(forceLabel) {
+      function getSummaryDoc() {
+        bindModal();
+        document.getElementById("homeLink").href = resolveHomeUrl_();
+        document.getElementById("editSummaryLink").href = buildGasPageUrl_("editusesummary");
+
+        try {
+          const cached = localStorage.getItem(SUM_KEY);
+          if (cached) renderSummaryDoc(JSON.parse(cached), "Menampilkan cache lokal, menyinkronkan...");
+        } catch (_) {}
+
         const runner = window.google && google.script && google.script.run;
         if (!runner || typeof runner.getSummaryDoc !== "function") {
-          renderSummaryDoc(DEFAULT_DOC, "Mode PWA / offline");
+          renderSummaryDoc(DEFAULT_DOC, "Mode lokal / offline");
           return;
         }
 
-        if (forceLabel) {
-          document.getElementById("syncNote").textContent = forceLabel;
-        }
+        const tok = getToken_();
+        const call = tok ? runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc(tok)
+                         : runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc();
 
-        runner
-          .withSuccessHandler(res => {
-            if (res && res.ok !== false && res.doc && Array.isArray(res.doc.columns)) {
-              try { localStorage.setItem(SUM_KEY, JSON.stringify(res.doc)); } catch (_) {}
-              renderSummaryDoc(res.doc, "Tersinkron dengan server");
-            } else {
-              renderSummaryDoc(DEFAULT_DOC, "Menggunakan data bawaan");
-            }
-          })
-          .withFailureHandler(() => {
-            document.getElementById("syncNote").textContent = "Gagal sinkron server (pakai cache/bawaan)";
-          })
-          .getSummaryDoc();
-      }
-
-      function initSummaryPwa() {
-        document.getElementById("homeLink").href = resolveHomeUrl_();
-
-        let hasCache = false;
-        try {
-          const cached = localStorage.getItem(SUM_KEY);
-          if (cached) {
-            renderSummaryDoc(JSON.parse(cached), "Menampilkan cache lokal, menyinkronkan...");
-            hasCache = true;
+        function onLoaded(res) {
+          if (res && res.ok !== false && res.doc && Array.isArray(res.doc.columns)) {
+            try { localStorage.setItem(SUM_KEY, JSON.stringify(res.doc)); } catch (_) {}
+            renderSummaryDoc(res.doc, "Tersinkron dengan server");
+          } else {
+            renderSummaryDoc(DEFAULT_DOC, "Menggunakan data bawaan");
           }
-        } catch (_) {}
-
-        if (!hasCache) {
-          renderSummaryDoc(DEFAULT_DOC, "Memuat ringkasan...");
         }
 
-        syncFromServer();
-
-        const btnSync = document.getElementById("btnSync");
-        if (btnSync) {
-          btnSync.addEventListener("click", () => syncFromServer("Menyinkronkan ulang..."));
+        function onFailed() {
+          document.getElementById("syncNote").textContent = "Gagal sinkron server (pakai cache/bawaan)";
         }
+
+        void call;
       }
 
-      document.addEventListener("DOMContentLoaded", initSummaryPwa);
+      document.addEventListener("DOMContentLoaded", getSummaryDoc);
     })();
   </script>
 </body>
