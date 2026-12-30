@@ -103,7 +103,7 @@
       <div class="top-actions">
         <span class="sync-note" id="syncNote">Memuat ringkasan...</span>
         <button type="button" class="btn-sync" id="btnSyncSummary">Sinkronkan</button>
-        <a class="btn-edit-summary" id="editSummaryLink" href="<?= BASE + SEP + 'page=editusesummary' ?>" target="_top">✎ Edit Summary</a>
+        <a class="btn-edit-summary" id="editSummaryLink" href="<?= BASE + SEP + 'page=editusesummary&from=summarypwa&pwa=1' ?>" target="_top">✎ Edit Summary</a>
       </div>
     </div>
 
@@ -171,7 +171,7 @@
     (function () {
       const SUM_KEY = "HELWA_SUMMARY_DOC_V1";
       const SYNC_CHANNELS = ["HELWA_SUMMARY_SYNC", "HELWA_PORTAL_SYNC"];
-      const EDIT_PAGE = "editusesummary"; // Sesuaikan dengan key page di doGet() Apps Script
+      const EDIT_PAGE = "editusesummary";
       const ALLOWED_TAGS = new Set(["B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BR", "P"]);
       const BASE = <?= JSON.stringify(BASE) ?>;
       const SEP = BASE.indexOf("?") === -1 ? "?" : "&";
@@ -250,12 +250,19 @@
         return false;
       }
 
-      function buildGasPageUrl_(pageName) {
+      function buildGasPageUrl_(pageName, extraParams) {
         const tok = getToken_();
         const isPwa = isPwaContext_();
         let url = BASE + SEP + "page=" + encodeURIComponent(pageName);
         if (tok) url += "&token=" + encodeURIComponent(tok);
         if (isPwa) url += "&pwa=1";
+        if (extraParams) {
+          Object.keys(extraParams).forEach(k => {
+            if (extraParams[k] !== undefined && extraParams[k] !== null && extraParams[k] !== "") {
+              url += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(extraParams[k]));
+            }
+          });
+        }
         return url;
       }
 
@@ -450,10 +457,6 @@
         if (isManual) document.getElementById("syncNote").textContent = "Menyinkronkan...";
 
         const tok = getToken_();
-        const call = tok
-          ? runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc(tok)
-          : runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc();
-
         function onLoaded(res) {
           const doc = res && res.doc ? res.doc : (res && Array.isArray(res.columns) ? res : null);
           if (res && res.ok !== false && doc && Array.isArray(doc.columns)) {
@@ -463,12 +466,15 @@
             renderSummaryDoc(currentDoc || DEFAULT_DOC, "Menggunakan data bawaan");
           }
         }
-
         function onFailed() {
           document.getElementById("syncNote").textContent = "Gagal sinkron server (pakai cache/bawaan)";
         }
 
-        void call;
+        if (tok) {
+          runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc(tok);
+        } else {
+          runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc();
+        }
       }
 
       function bindLiveSync_() {
@@ -479,8 +485,9 @@
           if (e.key !== SUM_KEY || !e.newValue) return;
           try {
             const parsed = JSON.parse(e.newValue);
-            if (parsed && Array.isArray(parsed.columns)) {
-              renderSummaryDoc(parsed, "Diperbarui dari editor");
+            const doc = parsed && parsed.doc ? parsed.doc : parsed;
+            if (doc && Array.isArray(doc.columns)) {
+              renderSummaryDoc(doc, "Diperbarui dari editusesummary");
             }
           } catch (_) {}
         });
@@ -491,10 +498,11 @@
               const ch = new BroadcastChannel(name);
               ch.onmessage = ev => {
                 const msg = ev && ev.data;
-                const doc = msg && (msg.doc || msg.payload || msg);
+                if (msg && msg.key && msg.key !== SUM_KEY) return;
+                const doc = msg && (msg.doc || msg.payload || (Array.isArray(msg.columns) ? msg : null));
                 if (doc && Array.isArray(doc.columns)) {
                   try { localStorage.setItem(SUM_KEY, JSON.stringify(doc)); } catch (_) {}
-                  renderSummaryDoc(doc, "Diperbarui dari editor");
+                  renderSummaryDoc(doc, "Diperbarui dari editusesummary");
                 }
               };
               return ch;
@@ -507,11 +515,18 @@
         });
       }
 
-      function getSummaryDoc() {
+      function initSummaryPwa() {
         bindModal();
         bindLiveSync_();
+        try {
+          if (isPwaContext_()) sessionStorage.setItem("helwa_pwa_mode", "1");
+        } catch (_) {}
+
         document.getElementById("homeLink").href = resolveHomeUrl_();
-        document.getElementById("editSummaryLink").href = buildGasPageUrl_(EDIT_PAGE);
+        document.getElementById("editSummaryLink").href = buildGasPageUrl_(EDIT_PAGE, {
+          from: "summarypwa",
+          tab: "summary"
+        });
 
         try {
           const cached = localStorage.getItem(SUM_KEY);
@@ -521,7 +536,7 @@
         syncFromGas_(false);
       }
 
-      document.addEventListener("DOMContentLoaded", getSummaryDoc);
+      document.addEventListener("DOMContentLoaded", initSummaryPwa);
     })();
   </script>
 </body>
