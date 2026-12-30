@@ -101,17 +101,17 @@
     .menu-list { display: flex; flex-direction: column; gap: 4px; }
 
     .menu-item {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 7px;
       padding: 9px 12px;
       border-radius: 9px;
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 255, 255, 0.94);
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
@@ -366,9 +366,10 @@
     .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 860px) {
-      .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
-      .main-area { padding: 12px 12px 84px; }
+      .app-shell { flex-direction: column; min-height: 100dvh; }
+      .main-area { padding: 0 12px calc(76px + env(safe-area-inset-bottom, 0px)); }
       .card { padding: 14px; }
+
       .mobile-header {
         display: flex;
         align-items: center;
@@ -377,8 +378,8 @@
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
         color: #ffffff;
         padding: 10px 14px;
-        border-radius: 12px;
-        margin-bottom: 12px;
+        border-radius: 0 0 12px 12px;
+        margin: 0 -12px 12px;
         box-shadow: 0 6px 18px rgba(6, 47, 99, 0.16);
       }
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -394,30 +395,45 @@
         white-space: nowrap;
         cursor: pointer;
       }
+
+      /* Menu bawah mirip Laba Rugi: fixed, biru, kapsul putih untuk item aktif */
       .sidebar {
-        position: sticky;
+        position: fixed;
+        left: 0;
+        right: 0;
         bottom: 0;
         top: auto;
         height: auto;
-        z-index: 30;
+        z-index: 999;
         width: 100%;
         flex-direction: row;
         align-items: center;
-        justify-content: flex-start;
-        gap: 6px;
-        padding: 8px 10px;
+        justify-content: center;
+        gap: 4px;
+        padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
-        border-top: 1px solid rgba(255, 255, 255, 0.22);
-        box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
+        border-top: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.22);
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
       }
-      .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
-      .brand-box, .menu-label { display: none; }
-      .menu-list { flex-direction: row; align-items: center; gap: 6px; }
-      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
-      .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
-      .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+      .sidebar::-webkit-scrollbar { display: none; }
+      .sidebar > div:first-child { display: flex; align-items: center; flex: 0 0 auto; }
+      .brand-box, .menu-label, .sidebar-footer { display: none; }
+      .menu-list { flex-direction: row; align-items: center; gap: 4px; }
+      .menu-item {
+        padding: 7px 11px;
+        font-size: 12px;
+        border-radius: 999px;
+        gap: 5px;
+      }
+      .menu-item.active {
+        background: #ffffff;
+        color: var(--helwa-blue-dark);
+        box-shadow: 0 2px 8px rgba(6, 47, 99, 0.22);
+      }
+      .toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
     }
 
     @media (max-width: 980px) {
@@ -949,7 +965,7 @@
       return null;
     }
 
-   function buildPageUrl(page) {
+    function buildPageUrl(page) {
       const key = String(page || 'mutasi').toLowerCase();
       const tok = getToken_();
       const pwaRoutes = {
@@ -977,7 +993,6 @@
         return `${baseUrl}${sep}page=${encodeURIComponent(pageParam)}&outlet_id=${encodeURIComponent(OUTLET_ID)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
       }
     }
-    
 
     function goPage(page) {
       const url = buildPageUrl(page);
