@@ -4,6 +4,7 @@
   const DEFAULT_API_URL = '';
   const DEFAULT_LOGOUT_URL = 'https://helwagroup1.github.io/HelwaGift/';
   const DEFAULT_GITHUB_BASE = 'https://helwagroup1.github.io/HelwaGift/';
+  const MOBILE_STYLE_ID = 'helwa-nav-mobile-style';
 
   // Satu tempat untuk mengubah label, ikon, path PWA, nama page GAS, dan hak akses role
   const HELWA_NAV_ITEMS = [
@@ -195,11 +196,79 @@
     return item.roles.includes(normRole);
   }
 
+  function ensureMobileBottomNavStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById(MOBILE_STYLE_ID)) return;
+
+    const style = document.createElement('style');
+    style.id = MOBILE_STYLE_ID;
+    style.textContent = `
+      @media (max-width: 1024px) {
+        body.helwa-has-bottom-nav {
+          padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+        }
+
+        [data-helwa-nav].helwa-bottom-nav {
+          position: fixed !important;
+          left: 0 !important;
+          right: 0 !important;
+          bottom: 0 !important;
+          top: auto !important;
+          z-index: 9999 !important;
+          display: flex !important;
+          flex-direction: row !important;
+          align-items: center !important;
+          justify-content: flex-start !important;
+          gap: 6px !important;
+          width: 100% !important;
+          max-width: 100vw !important;
+          margin: 0 !important;
+          padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+          background: rgba(255, 255, 255, 0.96) !important;
+          backdrop-filter: blur(10px);
+          border-top: 1px solid rgba(0, 0, 0, 0.12) !important;
+          box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08) !important;
+          overflow-x: auto !important;
+          overflow-y: hidden !important;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          transform: translateZ(0);
+        }
+
+        [data-helwa-nav].helwa-bottom-nav::-webkit-scrollbar {
+          display: none;
+        }
+
+        [data-helwa-nav].helwa-bottom-nav .menu-item {
+          flex: 0 0 auto !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          white-space: nowrap !important;
+          padding: 8px 12px !important;
+          border-radius: 10px !important;
+          font-size: 12px !important;
+          line-height: 1.2 !important;
+          text-decoration: none !important;
+        }
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function syncBottomNavSpacing(containers) {
+    if (typeof document === 'undefined' || !document.body) return;
+    const hasNav = containers.some(nav => nav && nav.children && nav.children.length > 0);
+    document.body.classList.toggle('helwa-has-bottom-nav', hasNav);
+  }
+
   function renderMenu(opts) {
     const cfg = opts || {};
     const activeId = String(cfg.activeId || cfg.pageKey || '').trim().toLowerCase();
     const roleKey = normalizeRole(cfg.serverRole || cfg.role || getRole(cfg.serverRole));
     const allowedPages = Array.isArray(cfg.allowedPages) && cfg.allowedPages.length ? cfg.allowedPages : getAllowedPages();
+
+    ensureMobileBottomNavStyles();
 
     const badge = document.getElementById('roleBadge');
     if (badge) badge.textContent = 'Role: ' + roleKey.toUpperCase();
@@ -211,6 +280,7 @@
 
     containers.forEach(nav => {
       if (!nav) return;
+      nav.classList.add('helwa-bottom-nav');
       nav.innerHTML = '';
       HELWA_NAV_ITEMS.forEach(item => {
         const permitted = allowedPages.length
@@ -235,8 +305,14 @@
 
         nav.appendChild(a);
       });
+
+      const activeEl = nav.querySelector('.menu-item.active');
+      if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+        activeEl.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+      }
     });
 
+    syncBottomNavSpacing(containers);
     return roleKey;
   }
 
