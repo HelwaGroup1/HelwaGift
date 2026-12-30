@@ -841,6 +841,22 @@
         'staff'
       );
 
+      const storedUserRaw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+      let storedRole = '';
+      try {
+        const u = storedUserRaw ? JSON.parse(storedUserRaw) : null;
+        storedRole = (u && (u.roleKey || u.role)) || '';
+      } catch (e) {}
+
+      let roleKey = normalizeRoleKey(
+        storedRole ||
+        (nav && typeof nav.getRole === 'function' ? nav.getRole() : '') ||
+        sessionStorage.getItem('helwa_role') ||
+        localStorage.getItem('helwa_role') ||
+        'admin'
+      );
+
+      
       const badge = document.getElementById('roleBadge');
       if (badge) badge.textContent = 'Role: ' + roleKey.toUpperCase();
       renderRoleMenu_(roleKey);
