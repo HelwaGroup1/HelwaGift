@@ -663,7 +663,98 @@
     const MUTASI_CACHE_PREFIX = 'helwa_mutasi_cache_v2_';
     const SUMMARY_CACHE_KEY = 'helwa_summary_cache_v1';
     const SHEET_CANDIDATES = ['Data Mutasi', 'mutasi', 'mutasihelwamart'];
+const PWA_PAGE_MAP = {
+      home: './index.html',
+      dashboard: './dashboardpwa.html',
+      aruskas: './aruskaspwa.html',
+      labarugi: './labarugipwa.html',
+      neraca: './neracapwa.html',
+      mutasi: './mutasipwa.html',
+      useradd: './useraddpwa.html'
+    };
 
+    const FALLBACK_NAV_ITEMS = [
+      { id: 'home',      label: '⌂ Home',      pwa: './index.html',        roles: ['admin', 'staff'] },
+      { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', roles: ['admin', 'spv', 'staff', 'cashier'] },
+      { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   roles: ['admin', 'spv'] },
+      { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  roles: ['admin'] },
+      { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    roles: ['admin'] },
+      { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    roles: ['admin', 'spv', 'staff', 'cashier'] },
+      { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   roles: ['admin'] }
+    ];
+
+    const ALLOWED_PAGES_BY_ROLE = {
+      admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
+      spv: ['mutasi', 'dashboard', 'aruskas'],
+      staff: ['home', 'dashboard', 'mutasi'],
+      cashier: ['dashboard', 'mutasi']
+    };
+
+    function readStoredAllowedPages_() {
+      try {
+        const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
+        const arr = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(arr) && arr.length) {
+          return arr.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase());
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function getFinalAllowedPages_(roleKey) {
+      const rk = normalizeRoleKey(roleKey);
+      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
+      const stored = readStoredAllowedPages_();
+      let finalAllowed = stored ? roleDefault.filter(p => stored.includes(p)) : roleDefault.slice();
+      if (rk === 'staff') {
+        ['home', 'dashboard', 'mutasi'].forEach(p => { if (!finalAllowed.includes(p)) finalAllowed.push(p); });
+      } else if (rk === 'cashier') {
+        ['dashboard', 'mutasi'].forEach(p => { if (!finalAllowed.includes(p)) finalAllowed.push(p); });
+      }
+      return finalAllowed.length ? finalAllowed : roleDefault;
+    }
+
+    function buildNav() {
+      const u = getSessionUser();
+      const navEl = document.getElementById('sideNav');
+      if (!navEl) return;
+
+      const roleKey = normalizeRoleKey(u && (u.roleKey || u.role)) || getCurrentRoleKey_();
+      const finalAllowed = getFinalAllowedPages_(roleKey);
+      const token = getToken_();
+
+      if (window.HelwaNav && typeof window.HelwaNav.renderMenu === 'function') {
+        window.HelwaNav.renderMenu({
+          container: navEl,
+          el: navEl,
+          activeId: 'dashboard',
+          pageKey: 'dashboard',
+          role: roleKey,
+          serverRole: roleKey,
+          token,
+          appUrl: getExecBaseUrl_(),
+          allowedPages: finalAllowed
+        });
+        navEl.querySelectorAll('a.menu-item').forEach(a => {
+          a.target = '_top';
+          const href = a.getAttribute('href') || '';
+          const navId = a.dataset.navId || '';
+          const isDash = navId === 'dashboard' || a.id === 'linkDashboard' || href.includes('dashboardpwa.html');
+          a.classList.toggle('active', isDash);
+        });
+      } else {
+        renderFallbackMenu_(navEl, roleKey, token, finalAllowed);
+      }
+
+      const canUserAdd = finalAllowed.includes('useradd');
+      const quick = document.getElementById('btnQuickUserAdd');
+      if (quick) quick.style.display = canUserAdd ? '' : 'none';
+
+      const uname = (u && (u.name || u.username)) ? (u.name || u.username) : (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
+      document.getElementById('userName').textContent = uname;
+      document.getElementById('userAvatar').textContent = String(uname).charAt(0).toUpperCase() || 'A';
+      document.getElementById('userRole').textContent = (u && u.role) || roleKey.toUpperCase();
+    }
     const MUTASI_ALLOWED_PAGES_BY_ROLE = {
       admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
       spv: ['mutasi', 'dashboard', 'aruskas'],
@@ -761,6 +852,18 @@
     let selectedDays = 30;
     let activeDateRange = null;
     let cachedRows = null;
+    
+    function renderFallbackMenu_(navEl, roleKey, token, allowedPages) {
+      if (!navEl) return;
+      const allowedSet = new Set(allowedPages || getFinalAllowedPages_(roleKey));
+      const items = getNavItems_().filter(it => allowedSet.has(it.id) && isPageAllowed_(it.id, roleKey));
+      navEl.innerHTML = items.map(it => {
+        const href = `${it.pwa || PWA_PAGE_MAP[it.id] || './mutasipwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
+        const activeCls = it.id === 'dashboard' ? ' active' : '';
+        return `<a class="menu-item${activeCls}" target="_top" data-nav-id="${esc(it.id)}" href="${esc(href)}">${esc(it.label)}</a>`;
+      }).join('');
+    }
+    
 
     function getExecBaseUrl_() {
       const saved = (localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || '').trim();
@@ -1407,7 +1510,8 @@
           } catch (_) {}
         });
     }
-
+buildNav();
+      window.addEventListener('helwa-nav:ready', buildNav);
     window.addEventListener('DOMContentLoaded', () => {
       try {
         localStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
