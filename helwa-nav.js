@@ -203,43 +203,49 @@
     const style = document.createElement('style');
     style.id = MOBILE_STYLE_ID;
     style.textContent = `
-      @media (max-width: 1024px) {
-        body.helwa-has-bottom-nav {
-          padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+      @media (max-width: 1180px), (hover: none) and (pointer: coarse) {
+        html, body.helwa-has-bottom-nav {
+          padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
         }
 
-        [data-helwa-nav].helwa-bottom-nav {
+        .helwa-bottom-nav,
+        [data-helwa-nav].helwa-bottom-nav,
+        nav.helwa-bottom-nav {
           position: fixed !important;
+          inset: auto 0 0 0 !important;
           left: 0 !important;
           right: 0 !important;
           bottom: 0 !important;
           top: auto !important;
-          z-index: 9999 !important;
+          z-index: 2147483000 !important;
           display: flex !important;
           flex-direction: row !important;
+          flex-wrap: nowrap !important;
           align-items: center !important;
           justify-content: flex-start !important;
           gap: 6px !important;
-          width: 100% !important;
+          width: 100vw !important;
           max-width: 100vw !important;
+          height: auto !important;
+          min-height: 56px !important;
           margin: 0 !important;
           padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-          background: rgba(255, 255, 255, 0.96) !important;
-          backdrop-filter: blur(10px);
-          border-top: 1px solid rgba(0, 0, 0, 0.12) !important;
-          box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08) !important;
+          background: rgba(255, 255, 255, 0.98) !important;
+          backdrop-filter: blur(12px);
+          border-top: 1px solid rgba(0, 0, 0, 0.14) !important;
+          box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12) !important;
           overflow-x: auto !important;
           overflow-y: hidden !important;
           -webkit-overflow-scrolling: touch;
           scrollbar-width: none;
-          transform: translateZ(0);
+          transform: none !important;
         }
 
-        [data-helwa-nav].helwa-bottom-nav::-webkit-scrollbar {
+        .helwa-bottom-nav::-webkit-scrollbar {
           display: none;
         }
 
-        [data-helwa-nav].helwa-bottom-nav .menu-item {
+        .helwa-bottom-nav .menu-item {
           flex: 0 0 auto !important;
           display: inline-flex !important;
           align-items: center !important;
@@ -256,6 +262,24 @@
     (document.head || document.documentElement).appendChild(style);
   }
 
+  function isMobileOrTabletViewport() {
+    if (typeof global.matchMedia !== 'function') return false;
+    return global.matchMedia('(max-width: 1180px), (hover: none) and (pointer: coarse)').matches;
+  }
+
+  function portalNavToBodyIfNeeded(nav, enabled) {
+    if (!enabled || typeof document === 'undefined' || !document.body || !nav) return;
+    if (!isMobileOrTabletViewport()) return;
+    if (nav.parentElement && nav.parentElement !== document.body) {
+      if (!nav.dataset.helwaOrigParent) {
+        nav.dataset.helwaOrigParent = '1';
+        nav.__helwaOrigParent = nav.parentElement;
+        nav.__helwaOrigNext = nav.nextSibling;
+      }
+      document.body.appendChild(nav);
+    }
+  }
+
   function syncBottomNavSpacing(containers) {
     if (typeof document === 'undefined' || !document.body) return;
     const hasNav = containers.some(nav => nav && nav.children && nav.children.length > 0);
@@ -267,6 +291,7 @@
     const activeId = String(cfg.activeId || cfg.pageKey || '').trim().toLowerCase();
     const roleKey = normalizeRole(cfg.serverRole || cfg.role || getRole(cfg.serverRole));
     const allowedPages = Array.isArray(cfg.allowedPages) && cfg.allowedPages.length ? cfg.allowedPages : getAllowedPages();
+    const portalBottomNav = cfg.portalBottomNav !== false;
 
     ensureMobileBottomNavStyles();
 
@@ -280,7 +305,10 @@
 
     containers.forEach(nav => {
       if (!nav) return;
-      nav.classList.add('helwa-bottom-nav');
+      nav.classList.add('helwa-nav', 'helwa-bottom-nav');
+      nav.setAttribute('data-helwa-nav-ready', '1');
+      portalNavToBodyIfNeeded(nav, portalBottomNav);
+
       nav.innerHTML = '';
       HELWA_NAV_ITEMS.forEach(item => {
         const permitted = allowedPages.length
