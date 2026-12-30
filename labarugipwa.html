@@ -651,7 +651,7 @@
       else container.appendChild(a);
     }
 
-    function renderRoleMenu_(roleKey) {
+  function renderRoleMenu_(roleKey) {
       const rk = normalizeRoleKey(roleKey);
       const container = document.getElementById('sideNav');
       if (!container) return;
@@ -689,36 +689,9 @@
         const href = a.getAttribute('href') || '';
         a.classList.toggle('active', navId === 'labarugi' || href.includes('labarugipwa.html'));
       });
+
+      // Jaga agar Mutasi tetap ada untuk admin meski helwa-nav.js me-render ulang saat refresh
       ensureMutasiMenuItem_(container, rk, token);
-    }
-
-    async function callApi_(action, payload) {
-      const runner = getRunner_();
-      if (runner && typeof runner[action] === 'function') {
-        return new Promise((resolve, reject) => {
-          runner
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)[action](payload);
-        });
-      }
-
-      const apiUrl = getApiBaseUrl_();
-      if (!apiUrl) {
-        throw new Error('URL Web App GAS (/exec) belum diatur. Simpan URL di localStorage.helwa_api_url atau buka lewat ?api=https://script.google.com/macros/s/.../exec');
-      }
-
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, ...(payload || {}) })
-      });
-
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (e) {
-        throw new Error('Respons server bukan JSON valid (cek izin akses Web App /exec menjadi Anyone atau login).');
-      }
     }
 
     function initDefaultDates_() {
