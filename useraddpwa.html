@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="./helwa-nav.js"></script>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -37,25 +38,24 @@
       padding: 0;
       max-width: 100%;
       overflow-x: hidden;
-      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background:
         radial-gradient(circle at 10% 8%, rgba(11, 79, 162, 0.10), transparent 40%),
         radial-gradient(circle at 92% 90%, rgba(242, 196, 0, 0.12), transparent 38%),
         var(--helwa-bg);
       color: var(--helwa-text);
-      min-height: 100dvh;
+      min-height: 100vh;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .app-shell { display: flex; min-height: 100dvh; max-width: 100%; }
+    .app-shell { display: flex; min-height: 100vh; max-width: 100%; }
 
-    /* Sidebar (samakan dengan Mutasi) */
+    /* Tidak sticky/fixed agar menu tidak ikut saat scroll ke bawah */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      height: 100vh;
+      position: static;
+      min-height: 100vh;
       background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
       color: #ffffff;
       padding: 18px 14px;
@@ -89,6 +89,7 @@
     .brand-logo-wrap svg { max-width: 100%; max-height: 100%; object-fit: contain; }
 
     .brand-title, .mobile-brand-name {
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       font-size: 13.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -110,7 +111,7 @@
 
     .menu-list { display: flex; flex-direction: column; gap: 4px; }
 
-    .menu-item {
+    .sidebar .menu-item {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -124,8 +125,8 @@
       transition: background 0.15s ease;
     }
 
-    .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
-    .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
+    .sidebar .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
+    .sidebar .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
     .sidebar-user-card {
       padding: 10px 12px;
@@ -153,29 +154,31 @@
       justify-content: center;
       gap: 6px;
       width: 100%;
+      text-decoration: none;
       padding: 9px 12px;
       border-radius: 9px;
-      background: var(--helwa-gold);
-      color: var(--helwa-blue-dark);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
       font-size: 12.5px;
-      font-weight: 800;
-      border: 1px solid var(--helwa-gold);
-      cursor: pointer;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       white-space: nowrap;
+      cursor: pointer;
       font-family: inherit;
     }
-    .logout-btn:hover { background: #ffd21e; }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
 
     .mobile-header { display: none; }
     .main-area { flex: 1; padding: 18px; min-width: 0; max-width: 100%; }
-    .container { max-width: 1120px; margin: 0 auto; }
 
     .card {
+      max-width: 1280px;
+      margin: 0 auto;
       background: #ffffff;
       padding: 22px;
       border-radius: 14px;
       border: 1px solid var(--helwa-border);
-      box-shadow: 0 6px 24px rgba(6, 47, 99, 0.06);
+      box-shadow: 0 8px 24px rgba(6, 47, 99, 0.08);
     }
 
     .header-row {
@@ -185,11 +188,21 @@
       gap: 12px;
       flex-wrap: wrap;
       margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--helwa-border);
     }
 
-    h3 { margin: 0; color: var(--helwa-blue-dark); font-size: 19px; font-weight: 800; }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--helwa-blue-mid);
+    }
+
+    h3 { margin: 2px 0; color: var(--helwa-blue-dark); font-size: clamp(20px, 2.2vw, 26px); font-weight: 800; line-height: 1.15; }
     h4.section-title { margin: 22px 0 4px; color: var(--helwa-blue-dark); font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
-    .hint { font-size: 12px; color: var(--helwa-muted); font-weight: 600; margin-top: 2px; }
+    .hint { font-size: 12.5px; color: var(--helwa-muted); font-weight: 500; margin-top: 2px; }
 
     .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
@@ -260,7 +273,6 @@
     }
 
     input[readonly] { background: #f1f5f9; color: #475569; }
-
     .search-input { width: 260px; margin-top: 0; padding: 6px 10px; font-size: 12.5px; }
 
     .table-select {
@@ -468,8 +480,8 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
     @media (max-width: 860px) {
-      .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
-      .main-area { padding: 12px 12px 84px; }
+      .app-shell { flex-direction: column-reverse; min-height: 100vh; }
+      .main-area { padding: 12px 12px 24px; }
       .card { padding: 16px; }
       .mobile-header {
         display: flex;
@@ -486,22 +498,23 @@
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .mobile-brand .brand-logo-wrap { width: 34px; height: 34px; border-radius: 8px; }
       .mobile-logout-btn {
+        text-decoration: none;
         padding: 6px 11px;
         border-radius: 8px;
-        background: var(--helwa-gold);
-        color: var(--helwa-blue-dark);
-        border: 1px solid var(--helwa-gold);
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
         font-size: 12px;
-        font-weight: 800;
+        font-weight: 700;
         white-space: nowrap;
         cursor: pointer;
+        font-family: inherit;
       }
+      /* Tidak fixed/sticky di mobile agar ikut mengalir saat scroll */
       .sidebar {
-        position: sticky;
-        bottom: 0;
-        top: auto;
+        position: static;
         height: auto;
-        z-index: 30;
+        min-height: 0;
         width: 100%;
         flex-direction: row;
         align-items: center;
@@ -512,12 +525,29 @@
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
         overflow-x: auto;
+        overflow-y: hidden;
         -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
       }
+      .sidebar::-webkit-scrollbar { display: none; }
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
       .brand-box, .menu-label, .sidebar-user-card { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
-      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+      .sidebar .menu-item,
+      .sidebar .helwa-bottom-nav .menu-item {
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.92);
+        background: transparent;
+      }
+      .sidebar .menu-item.active,
+      .sidebar .helwa-bottom-nav .menu-item.active {
+        background: #ffffff;
+        color: var(--helwa-blue-dark);
+        font-weight: 800;
+      }
       .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
       .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
@@ -533,18 +563,18 @@
     <aside class="sidebar" aria-label="Menu Utama">
       <div>
         <div class="brand-box">
-          <div class="brand-logo-wrap">
-            <img class="brand-img" src="./icons/icon-192.png" alt="Logo Helwa Group" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <div class="brand-logo-wrap" data-brand-slot="sidebar">
+            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
             <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <div>
-            <div class="brand-title brand-title-text">HELWA GROUP</div>
+            <div class="brand-title brand-title-text">Helwa Group</div>
             <div class="brand-sub">Finance &amp; Cash Flow</div>
           </div>
         </div>
 
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" id="sideNav"></nav>
+        <nav class="menu-list" id="sideNav" data-helwa-nav data-active="useradd"></nav>
       </div>
 
       <div class="sidebar-footer">
@@ -552,207 +582,206 @@
           <span class="sidebar-user-name" id="userNameBadge">Memeriksa sesi...</span>
           <span class="sidebar-user-role" id="roleBadge">-</span>
         </div>
-        <button type="button" class="logout-btn" id="btnLogoutSide">↪ Keluar</button>
+        <button class="logout-btn" id="btnLogoutSide" type="button">↪ Logout</button>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
-          <div class="brand-logo-wrap">
-            <img class="brand-img" src="./icons/icon-192.png" alt="Logo Helwa Group" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+          <div class="brand-logo-wrap" data-brand-slot="mobile">
+            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
             <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
-          <span class="mobile-brand-name brand-title-text">HELWA GROUP</span>
+          <span class="mobile-brand-name brand-title-text">Helwa Group</span>
         </div>
-        <button type="button" class="mobile-logout-btn" id="btnLogoutMobile">Keluar</button>
+        <button class="mobile-logout-btn" id="btnLogoutMobile" type="button">Keluar</button>
       </header>
 
-      <div class="container">
-        <div class="card">
-          <div class="header-row">
+      <div class="card">
+        <div class="header-row">
+          <div>
+            <div class="eyebrow">Administration</div>
+            <h3>Manajemen User</h3>
+            <div class="hint">Verifikasi atau tolak pengajuan pending, edit &amp; verifikasi ulang, tambah, hapus akun, dan kelola daftar user tolak beserta No. WA.</div>
+          </div>
+          <div class="toolbar-actions">
+            <span class="badge-pill badge-online" id="netBadge">● Online</span>
+            <span class="verify-pill" id="verifyPill">Sesi Aktif</span>
+            <button type="button" class="btn-secondary" id="btnRefreshUsers">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div id="accessNotice" class="access-notice" role="alert">
+          <strong>Akses Terbatas</strong>
+          <span id="accessNoticeText">Halaman ini khusus untuk sesi Admin. Silakan masuk kembali melalui halaman Login.</span>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="btnGoLogin">Buka Halaman Login</button>
+            <button type="button" class="btn-secondary" id="btnRetryAccess">Coba Muat Ulang</button>
+          </div>
+        </div>
+
+        <div id="adminPanel">
+          <form id="addUserForm" novalidate>
+            <div class="grid-2">
+              <div>
+                <label for="username">Username / Email</label>
+                <input type="text" id="username" placeholder="contoh: budi@helwa" autocomplete="off" required>
+              </div>
+              <div>
+                <label for="password">Password</label>
+                <div class="password-wrap">
+                  <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+                  <button type="button" class="btn-toggle-pw" data-target="password">Lihat</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label for="role">Role</label>
+                <select id="role" required>
+                  <option value="Staff">Staff</option>
+                  <option value="Cashier">Cashier</option>
+                  <option value="Spv">Spv</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <div>
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" placeholder="Contoh: Budi Santoso">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label for="whatsapp">No. WhatsApp (Pendaftaran)</label>
+                <input type="tel" id="whatsapp" inputmode="tel" placeholder="Contoh: 081234567890 atau 6281234567890">
+              </div>
+              <div>
+                <label for="pic">PIC Finance (untuk Staff/Kasir)</label>
+                <input type="text" id="pic" placeholder="Contoh: Budi">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label for="redirect">Halaman Awal (opsional)</label>
+                <select id="redirect">
+                  <option value="">Otomatis sesuai role</option>
+                  <option value="mutasihelwamart">Mutasi Helwa Mart</option>
+                  <option value="dashboard">Dashboard</option>
+                </select>
+              </div>
+              <div>
+                <label for="notifyChannel">Saluran Info Keputusan</label>
+                <select id="notifyChannel">
+                  <option value="both">WhatsApp &amp; Email</option>
+                  <option value="whatsapp">Hanya WhatsApp</option>
+                  <option value="email">Hanya Email</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btnAddUser" class="btn-primary">+ Tambah User</button>
+              <button type="button" id="btnResetForm" class="btn-secondary">Reset Form</button>
+            </div>
+            <div id="statusBox" role="status" aria-live="polite"></div>
+          </form>
+
+          <!-- Antrean Verifikasi User Pending -->
+          <div class="section-bar">
             <div>
-              <h3>Manajemen User</h3>
-              <div class="hint">Verifikasi atau tolak pengajuan pending, edit &amp; verifikasi ulang, tambah, hapus akun, dan kelola daftar user tolak beserta No. WA.</div>
+              <h4 class="section-title">
+                Antrean Verifikasi User Pending
+                <span class="pending-count-pill" id="pendingCountPill">0</span>
+              </h4>
+              <div class="hint">Pengajuan dari halaman Login yang menunggu persetujuan atau penolakan.</div>
             </div>
-            <div class="toolbar-actions">
-              <span class="badge-pill badge-online" id="netBadge">● Online</span>
-              <span class="verify-pill" id="verifyPill">Sesi Aktif</span>
-              <button type="button" class="btn-secondary" id="btnRefreshUsers">↻ Refresh</button>
-            </div>
+            <button type="button" class="btn-secondary" id="btnRefreshPending">↻ Refresh Pending</button>
           </div>
 
-          <div id="accessNotice" class="access-notice" role="alert">
-            <strong>Akses Terbatas</strong>
-            <span id="accessNoticeText">Halaman ini khusus untuk sesi Admin. Silakan masuk kembali melalui halaman Login.</span>
-            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-primary" id="btnGoLogin">Buka Halaman Login</button>
-              <button type="button" class="btn-secondary" id="btnRetryAccess">Coba Muat Ulang</button>
-            </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Waktu</th>
+                  <th>Email</th>
+                  <th>Nama</th>
+                  <th>No. WA</th>
+                  <th>Usulan Role</th>
+                  <th>Role Final</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="pendingTbody">
+                <tr><td colspan="8" class="muted">Memuat antrean pending...</td></tr>
+              </tbody>
+            </table>
           </div>
 
-          <div id="adminPanel">
-            <form id="addUserForm" novalidate>
-              <div class="grid-2">
-                <div>
-                  <label for="username">Username / Email</label>
-                  <input type="text" id="username" placeholder="contoh: budi@helwa" autocomplete="off" required>
-                </div>
-                <div>
-                  <label for="password">Password</label>
-                  <div class="password-wrap">
-                    <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
-                    <button type="button" class="btn-toggle-pw" data-target="password">Lihat</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div>
-                  <label for="role">Role</label>
-                  <select id="role" required>
-                    <option value="Staff">Staff</option>
-                    <option value="Cashier">Cashier</option>
-                    <option value="Spv">Spv</option>
-                    <option value="Admin">Admin</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="nama">Nama Lengkap</label>
-                  <input type="text" id="nama" placeholder="Contoh: Budi Santoso">
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div>
-                  <label for="whatsapp">No. WhatsApp (Pendaftaran)</label>
-                  <input type="tel" id="whatsapp" inputmode="tel" placeholder="Contoh: 081234567890 atau 6281234567890">
-                </div>
-                <div>
-                  <label for="pic">PIC Finance (untuk Staff/Kasir)</label>
-                  <input type="text" id="pic" placeholder="Contoh: Budi">
-                </div>
-              </div>
-
-              <div class="grid-2">
-                <div>
-                  <label for="redirect">Halaman Awal (opsional)</label>
-                  <select id="redirect">
-                    <option value="">Otomatis sesuai role</option>
-                    <option value="mutasihelwamart">Mutasi Helwa Mart</option>
-                    <option value="dashboard">Dashboard</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="notifyChannel">Saluran Info Keputusan</label>
-                  <select id="notifyChannel">
-                    <option value="both">WhatsApp &amp; Email</option>
-                    <option value="whatsapp">Hanya WhatsApp</option>
-                    <option value="email">Hanya Email</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="form-actions">
-                <button type="submit" id="btnAddUser" class="btn-primary">+ Tambah User</button>
-                <button type="button" id="btnResetForm" class="btn-secondary">Reset Form</button>
-              </div>
-              <div id="statusBox" role="status" aria-live="polite"></div>
-            </form>
-
-            <!-- Antrean Verifikasi User Pending -->
-            <div class="section-bar">
-              <div>
-                <h4 class="section-title">
-                  Antrean Verifikasi User Pending
-                  <span class="pending-count-pill" id="pendingCountPill">0</span>
-                </h4>
-                <div class="hint">Pengajuan dari halaman Login yang menunggu persetujuan atau penolakan.</div>
-              </div>
-              <button type="button" class="btn-secondary" id="btnRefreshPending">↻ Refresh Pending</button>
+          <!-- Daftar User Aktif -->
+          <div class="section-bar">
+            <div>
+              <h4 class="section-title">Daftar User Aktif</h4>
+              <div class="hint">Menampilkan No. WA, status verifikasi &amp; jumlah kali terverifikasi. Gunakan Edit untuk verifikasi ulang.</div>
             </div>
+            <input type="search" id="userSearchInput" class="search-input" placeholder="Cari username, nama, No. WA, role, PIC...">
+          </div>
 
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Waktu</th>
-                    <th>Email</th>
-                    <th>Nama</th>
-                    <th>No. WA</th>
-                    <th>Usulan Role</th>
-                    <th>Role Final</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="pendingTbody">
-                  <tr><td colspan="8" class="muted">Memuat antrean pending...</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Username</th>
+                  <th>No. WA</th>
+                  <th>Role</th>
+                  <th>Nama</th>
+                  <th>PIC Finance</th>
+                  <th>Redirect</th>
+                  <th>Verifikasi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="userTbody">
+                <tr><td colspan="9" class="muted">Memuat daftar user...</td></tr>
+              </tbody>
+            </table>
+          </div>
 
-            <!-- Daftar User Aktif -->
-            <div class="section-bar">
-              <div>
-                <h4 class="section-title">Daftar User Aktif</h4>
-                <div class="hint">Menampilkan No. WA, status verifikasi &amp; jumlah kali terverifikasi. Gunakan Edit untuk verifikasi ulang.</div>
-              </div>
-              <input type="search" id="userSearchInput" class="search-input" placeholder="Cari username, nama, No. WA, role, PIC...">
+          <!-- Daftar User Tolak -->
+          <div class="section-bar">
+            <div>
+              <h4 class="section-title">
+                Daftar User Tolak
+                <span class="rejected-count-pill" id="rejectedCountPill">0</span>
+              </h4>
+              <div class="hint">Riwayat pengajuan user yang ditolak beserta No. WA. Dapat kirim WA, edit, atau hapus.</div>
             </div>
+            <button type="button" class="btn-secondary" id="btnRefreshRejected">↻ Refresh Tolak</button>
+          </div>
 
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Username</th>
-                    <th>No. WA</th>
-                    <th>Role</th>
-                    <th>Nama</th>
-                    <th>PIC Finance</th>
-                    <th>Redirect</th>
-                    <th>Verifikasi</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="userTbody">
-                  <tr><td colspan="9" class="muted">Memuat daftar user...</td></tr>
-                </tbody>
-              </table>
-            </div>
-
-            <!-- Daftar User Tolak -->
-            <div class="section-bar">
-              <div>
-                <h4 class="section-title">
-                  Daftar User Tolak
-                  <span class="rejected-count-pill" id="rejectedCountPill">0</span>
-                </h4>
-                <div class="hint">Riwayat pengajuan user yang ditolak beserta No. WA. Dapat kirim WA, edit, atau hapus.</div>
-              </div>
-              <button type="button" class="btn-secondary" id="btnRefreshRejected">↻ Refresh Tolak</button>
-            </div>
-
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Waktu Tolak</th>
-                    <th>Email</th>
-                    <th>Nama</th>
-                    <th>No. WA</th>
-                    <th>Role</th>
-                    <th>Catatan</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="rejectedTbody">
-                  <tr><td colspan="8" class="muted">Memuat daftar user tolak...</td></tr>
-                </tbody>
-              </table>
-            </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Waktu Tolak</th>
+                  <th>Email</th>
+                  <th>Nama</th>
+                  <th>No. WA</th>
+                  <th>Role</th>
+                  <th>Catatan</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="rejectedTbody">
+                <tr><td colspan="8" class="muted">Memuat daftar user tolak...</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -871,6 +900,10 @@
     const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec';
     const EXEC_URL_STORAGE_KEY = 'helwa_exec_url';
     const LOGIN_PWA_URL = './loginpwa.html';
+    const LOGOUT_URL = 'https://helwagroup1.github.io/HelwaGift/';
+    const BRAND_LOGO_PATH = './brandlogopwa.html';
+    const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
+    const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const OUTLET_ID = 'helwa';
     const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
     const MIN_PASSWORD_LEN = 6;
@@ -884,16 +917,25 @@
       verifyLog: VERIFY_LOG_KEY
     };
 
-    const PWA_ROUTES = {
+    const PWA_PAGE_MAP = {
       home: './index.html',
       dashboard: './dashboardpwa.html',
       aruskas: './aruskaspwa.html',
       labarugi: './labarugipwa.html',
       neraca: './neracapwa.html',
       mutasi: './mutasipwa.html',
-      useradd: './useraddpwa.html',
-      login: './loginpwa.html'
+      useradd: './useraddpwa.html'
     };
+
+    const FALLBACK_NAV_ITEMS = [
+      { id: 'home',      label: '⌂ Home',      pwa: './index.html',        roles: ['admin', 'staff'] },
+      { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', roles: ['admin', 'spv', 'staff', 'cashier'] },
+      { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   roles: ['admin', 'spv'] },
+      { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  roles: ['admin'] },
+      { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    roles: ['admin'] },
+      { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    roles: ['admin', 'spv', 'staff', 'cashier'] },
+      { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   roles: ['admin'] }
+    ];
 
     const ALLOWED_PAGES_BY_ROLE = {
       admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
@@ -963,6 +1005,10 @@
     }
 
     function getAuthToken_() {
+      if (window.HelwaNav && typeof window.HelwaNav.getToken === 'function') {
+        const navTok = cleanToken_(window.HelwaNav.getToken());
+        if (navTok) return navTok;
+      }
       try {
         const qTok = cleanToken_(new URLSearchParams(window.location.search || '').get('token') || '');
         if (qTok) {
@@ -999,6 +1045,9 @@
     }
 
     function normalizeRoleKey_(role) {
+      if (window.HelwaNav && typeof window.HelwaNav.normalizeRole === 'function') {
+        return window.HelwaNav.normalizeRole(role);
+      }
       const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
       if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
       if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
@@ -1024,12 +1073,24 @@
       return null;
     }
 
-    function buildPageUrl_(page) {
-      const key = String(page || 'useradd').toLowerCase();
-      if (key === 'login') return LOGIN_PWA_URL;
-      const route = PWA_ROUTES[key] || './useraddpwa.html';
-      const tok = getAuthToken_();
-      return tok ? `${route}?token=${encodeURIComponent(tok)}` : route;
+    function getFinalAllowedPages_(roleKey) {
+      const rk = normalizeRoleKey_(roleKey);
+      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
+      const stored = readStoredAllowedPages_();
+      let finalAllowed = stored ? roleDefault.filter(p => stored.includes(p)) : roleDefault.slice();
+      if (rk === 'admin' && !finalAllowed.includes('useradd')) finalAllowed.push('useradd');
+      return finalAllowed.length ? finalAllowed : roleDefault;
+    }
+
+    function renderFallbackMenu_(navEl, roleKey, token, allowedPages) {
+      if (!navEl) return;
+      const allowedSet = new Set(allowedPages || getFinalAllowedPages_(roleKey));
+      const items = FALLBACK_NAV_ITEMS.filter(it => allowedSet.has(it.id));
+      navEl.innerHTML = items.map(it => {
+        const href = `${it.pwa || PWA_PAGE_MAP[it.id] || './useraddpwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
+        const activeCls = it.id === 'useradd' ? ' active' : '';
+        return `<a class="menu-item${activeCls}" target="_top" data-nav-id="${esc(it.id)}" href="${esc(href)}">${esc(it.label)}</a>`;
+      }).join('');
     }
 
     function redirectTop_(url) {
@@ -1038,34 +1099,72 @@
       window.location.href = url;
     }
 
-    function goPage(page) {
-      redirectTop_(buildPageUrl_(page));
-    }
-
-    function buildSideNav_() {
+    function buildNav() {
       const u = getSessionObj_();
       const storedRole = sessionStorage.getItem(HELWA_STORAGE_KEYS.role) || localStorage.getItem(HELWA_STORAGE_KEYS.role) || '';
-      const rk = normalizeRoleKey_(u.role || storedRole || 'staff');
-      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
-      const storedPages = readStoredAllowedPages_();
-      const allowed = storedPages ? roleDefault.filter(p => storedPages.includes(p)) : roleDefault.slice();
-      if (!allowed.includes('useradd') && rk === 'admin') allowed.push('useradd');
+      const roleKey = normalizeRoleKey_(u.role || storedRole || 'staff');
+      const finalAllowed = getFinalAllowedPages_(roleKey);
+      const token = getAuthToken_();
+      const navEl = document.querySelector('[data-helwa-nav]') || document.getElementById('sideNav');
+      const nav = window.HelwaNav;
 
-      const items = [
-        { key: 'home', label: 'Home', icon: '⌂' },
-        { key: 'dashboard', label: 'Dashboard', icon: '◔' },
-        { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
-        { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
-        { key: 'neraca', label: 'Neraca', icon: '◫' },
-        { key: 'mutasi', label: 'Mutasi', icon: '▤' },
-        { key: 'useradd', label: 'UserAdd', icon: '👤' }
-      ].filter(it => allowed.includes(it.key));
+      if (navEl) {
+        if (nav && typeof nav.renderMenu === 'function') {
+          nav.renderMenu({
+            container: navEl,
+            activeId: 'useradd',
+            pageKey: 'useradd',
+            role: roleKey,
+            serverRole: roleKey,
+            token,
+            appUrl: getExecBaseUrl_(),
+            allowedPages: finalAllowed,
+            portalBottomNav: false
+          });
+        } else {
+          renderFallbackMenu_(navEl, roleKey, token, finalAllowed);
+        }
+      }
+    }
 
-      document.getElementById('sideNav').innerHTML = items.map(it => `
-        <a href="${esc(buildPageUrl_(it.key))}" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'useradd' ? 'active' : ''}">
-          <span>${it.icon}</span>${esc(it.label)}
-        </a>
-      `).join('');
+    function applyLogoSrc_(url) {
+      if (!url) return;
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.style.display = '';
+        if (fb) fb.style.display = 'none';
+        img.dataset.retried = '';
+        img.src = url;
+      });
+    }
+
+    async function initLogos() {
+      document.title = `Manajemen User — ${STORE_NAME}`;
+      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME; });
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.onerror = function() {
+          if (!img.dataset.retried) {
+            img.dataset.retried = '1';
+            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
+            return;
+          }
+          img.style.display = 'none';
+          if (fb) fb.style.display = 'block';
+        };
+        img.src = PRIMARY_LOGO_URL;
+      });
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
+        if (!res.ok) return;
+        const m = (await res.text()).match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (m && m[1] && !/<\?!=?[\s\S]*?\?>/.test(m[1])) applyLogoSrc_(m[1].trim());
+      } catch (_) {}
     }
 
     function normalizeWaNumber_(raw) {
@@ -1220,8 +1319,13 @@
 
     function doLogout() {
       const tok = getAuthToken_();
+      const dest = (localStorage.getItem('helwa_logout_url') || LOGOUT_URL || LOGIN_PWA_URL).trim();
       clearSessionStorage_();
-      const finish = () => redirectTop_(LOGIN_PWA_URL);
+      const nav = window.HelwaNav;
+      const finish = () => {
+        if (nav && typeof nav.logout === 'function') { nav.logout(dest); return; }
+        redirectTop_(dest);
+      };
       if (!tok) return finish();
       callServer_('logout', [tok], finish, finish);
     }
@@ -1317,8 +1421,8 @@
 
     function applyAccessUi() {
       syncNetBadge_();
-      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
-      buildSideNav_();
+      initLogos();
+      buildNav();
 
       const u = getSessionObj_();
       const token = getAuthToken_();
@@ -1933,6 +2037,7 @@
       );
     });
 
+    window.addEventListener('helwa-nav:ready', buildNav);
     applyAccessUi();
     registerServiceWorker_();
     window.addEventListener('online', () => {
