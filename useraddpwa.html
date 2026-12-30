@@ -964,13 +964,33 @@ function clearSessionStorage_() {
       } catch (_) { return ''; }
     }
 
+
     function getExecBaseUrl_() {
-      try {
-        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || '').trim();
-        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(saved)) return saved;
-      } catch (_) {}
-      return DEFAULT_EXEC_URL;
+  const isValidExec = u => /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(String(u || '').trim());
+  try {
+    const candidates = [
+      window.HELWA_EXEC_URL,
+      window.HELWA_API_URL,
+      localStorage.getItem(EXEC_URL_STORAGE_KEY),
+      sessionStorage.getItem(EXEC_URL_STORAGE_KEY),
+      localStorage.getItem('helwa_api_url'),
+      sessionStorage.getItem('helwa_api_url')
+    ];
+    for (const raw of candidates) {
+      const val = String(raw || '').trim();
+      if (isValidExec(val)) {
+        try {
+          localStorage.setItem(EXEC_URL_STORAGE_KEY, val);
+          sessionStorage.setItem(EXEC_URL_STORAGE_KEY, val);
+        } catch (_) {}
+        return val;
+      }
     }
+  } catch (_) {}
+  return DEFAULT_EXEC_URL;
+}
+
+  
 
     function buildApiPayload_(fnName, args) {
       const tok = getAuthToken_();
@@ -1573,7 +1593,7 @@ function clearSessionStorage_() {
       const payload = {
         email: document.getElementById('rejEditEmail').value.trim(),
         nama: document.getElementById('rejEditNama').value.trim(),
-        whatsapp: wa, wa,
+        whatsapp: wa,
         role: document.getElementById('rejEditRole').value,
         catatan: document.getElementById('rejEditCatatan').value.trim()
       };
@@ -1626,7 +1646,7 @@ function clearSessionStorage_() {
       const payload = {
         username,
         nama: document.getElementById('editNama').value.trim(),
-        whatsapp: wa, wa,
+        whatsapp: wa,
         role: document.getElementById('editRole').value,
         pic: document.getElementById('editPic').value.trim(),
         redirect: document.getElementById('editRedirect').value,
@@ -1697,7 +1717,7 @@ function clearSessionStorage_() {
         password: document.getElementById('password').value.trim(),
         role: document.getElementById('role').value,
         nama: document.getElementById('nama').value.trim(),
-        whatsapp: wa, wa,
+        whatsapp: wa,
         pic: document.getElementById('pic').value.trim(),
         redirect: document.getElementById('redirect').value,
         notifyChannel: document.getElementById('notifyChannel').value,
