@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const STATIC_CACHE = `helwa-pwa-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `helwa-pwa-runtime-${CACHE_VERSION}`;
 const MAX_RUNTIME_ENTRIES = 60;
@@ -36,4 +36,78 @@ self.addEventListener('install', (event) => {
     );
     await self.skipWaiting();
   })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((k) => k !== STATIC_CACHE && k !== RUNTIME_CACHE)
+        .map((k) => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
+});
+
+async function trimCache_(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  await Promise.all(keys.slice(0, keys.length - maxEntries).map((req) => cache.delete(req)));
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+
+  // Jangan cache panggilan Apps Script / API dinamis
+  if (url.hostname.includes('script.google.com') || url.searchParams.has('action')) {
+    return;
+  }
+
+  // Navigasi halaman: Network-first dengan timeout, fallback ke cache
+  if (request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), NAV_TIMEOUT_MS);
+      try {
+        const fresh = await fetch(request, { signal: controller.signal });
+        clearTimeout(timer);
+        if (fresh && fresh.ok && isSameOrigin) {
+          const cache = await caches.open(RUNTIME_CACHE);
+          await cache.put(request, fresh.clone());
+          trimCache_(RUNTIME_CACHE, MAX_RUNTIME_ENTRIES);
+        }
+        return fresh;
+      } catch (_) {
+        clearTimeout(timer);
+        const cached = await caches.match(request, { ignoreSearch: true });
+        return cached || (await caches.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Aset statis same-origin: Cache-first + update latar belakang
+  if (isSameOrigin) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request, { ignoreSearch: true });
+      const networkPromise = fetch(request)
+        .then(async (res) => {
+          if (res && res.ok) {
+            const cache = await caches.open(RUNTIME_CACHE);
+            await cache.put(request, res.clone());
+            trimCache_(RUNTIME_CACHE, MAX_RUNTIME_ENTRIES);
+          }
+          return res;
+        })
+        .catch(() => null);
+
+      return cached || (await networkPromise) || Response.error();
+    })());
+  }
 });
