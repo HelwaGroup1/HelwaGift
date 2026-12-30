@@ -786,7 +786,7 @@
     async function callServer_(fetchAction, fetchParams) {
       const execUrl = await syncConfigUrl_(false);
       if (!execUrl) {
-        throw new Error('URL endpoint /exec belum dikonfigurasi. Isi API_EXEC_FALLBACK pada loginpwa.html.');
+        throw new Error('URL endpoint /exec belum dikonfigurasi. Isi API_EXEC_FALLBACK pada index.html.');
       }
       return await fetchRequest_(execUrl, Object.assign({ action: fetchAction }, fetchParams || {}), 12000);
     }
