@@ -58,7 +58,7 @@
     .brand-sub { font-size: 10.5px; color: var(--helwa-gold); font-weight: 600; margin-top: 2px; }
     .menu-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; color: rgba(255,255,255,.65); padding: 10px 10px 6px; text-transform: uppercase; }
     .menu-list { display: flex; flex-direction: column; gap: 4px; }
-    .menu-item {
+    .sidebar .menu-item {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -71,8 +71,8 @@
       white-space: nowrap;
       transition: background 0.15s ease;
     }
-    .menu-item:hover { background: rgba(255,255,255,.14); }
-    .menu-item.active { background: #fff; color: var(--helwa-blue-dark); font-weight: 800; }
+    .sidebar .menu-item:hover { background: rgba(255,255,255,.14); }
+    .sidebar .menu-item.active { background: #fff; color: var(--helwa-blue-dark); font-weight: 800; }
     .sidebar-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.16); }
     .logout-btn {
       display: inline-flex;
@@ -166,7 +166,21 @@
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
       .brand-box, .menu-label { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
-      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+      .sidebar .menu-item,
+      .sidebar .helwa-bottom-nav .menu-item {
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        border-radius: 8px;
+        color: rgba(255,255,255,.92);
+        background: transparent;
+      }
+      .sidebar .menu-item.active,
+      .sidebar .helwa-bottom-nav .menu-item.active {
+        background: #fff;
+        color: var(--helwa-blue-dark);
+        font-weight: 800;
+      }
       .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
       .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
@@ -353,7 +367,10 @@
         const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
         const arr = raw ? JSON.parse(raw) : null;
         if (Array.isArray(arr) && arr.length) {
-          return arr.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase());
+          return arr.map(p => {
+            const k = String(p).toLowerCase();
+            return (k === 'mutasihelwamart' || k === 'mutasi_helwamart') ? 'mutasi' : k;
+          });
         }
       } catch (_) {}
       return null;
@@ -361,35 +378,73 @@
 
     function getFinalAllowedPages_(roleKey) {
       const rk = normalizeRole(roleKey);
-      const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
+      const roleDefault = (ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff).slice();
       const stored = readStoredAllowedPages_();
-      let finalAllowed = stored ? roleDefault.filter(p => stored.includes(p)) : roleDefault.slice();
+
+      // Jangan buang menu wajib role jika cache helwa_allowed_pages belum lengkap
+      let finalAllowed = stored
+        ? Array.from(new Set([...roleDefault, ...stored.filter(p => (ALLOWED_PAGES_BY_ROLE[rk] || []).includes(p))]))
+        : roleDefault;
+
       if (rk === 'admin') {
-        ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'].forEach(p => { if (!finalAllowed.includes(p)) finalAllowed.push(p); });
+        ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'].forEach(p => {
+          if (!finalAllowed.includes(p)) finalAllowed.push(p);
+        });
       } else if (rk === 'spv') {
-        ['mutasi', 'dashboard', 'aruskas'].forEach(p => { if (!finalAllowed.includes(p)) finalAllowed.push(p); });
+        ['mutasi', 'dashboard', 'aruskas'].forEach(p => {
+          if (!finalAllowed.includes(p)) finalAllowed.push(p);
+        });
+      } else if (rk === 'staff') {
+        ['home', 'dashboard', 'mutasi'].forEach(p => {
+          if (!finalAllowed.includes(p)) finalAllowed.push(p);
+        });
+      } else if (rk === 'cashier') {
+        ['dashboard', 'mutasi'].forEach(p => {
+          if (!finalAllowed.includes(p)) finalAllowed.push(p);
+        });
       }
-      return finalAllowed.length ? finalAllowed : roleDefault;
+      return finalAllowed;
     }
 
     function isPageAllowed_(key, roleKey) {
-      if (window.HelwaNav && typeof window.HelwaNav.isAllowed === 'function') return window.HelwaNav.isAllowed(key, roleKey);
-      const allowed = getFinalAllowedPages_(roleKey);
+      const rk = normalizeRole(roleKey);
+      const allowed = getFinalAllowedPages_(rk);
       if (allowed.includes(key)) return true;
+      if (window.HelwaNav && typeof window.HelwaNav.isAllowed === 'function') {
+        return window.HelwaNav.isAllowed(key, rk);
+      }
       const item = getNavItems_().find(x => x.id === key);
       if (!item || !Array.isArray(item.roles)) return true;
-      return item.roles.includes(roleKey);
+      return item.roles.includes(rk);
     }
 
     function renderFallbackMenu_(navEl, roleKey, token, allowedPages) {
       if (!navEl) return;
-      const allowedSet = new Set(allowedPages || getFinalAllowedPages_(roleKey));
-      const items = getNavItems_().filter(it => allowedSet.has(it.id) && isPageAllowed_(it.id, roleKey));
+      const rk = normalizeRole(roleKey);
+      const allowedSet = new Set(allowedPages || getFinalAllowedPages_(rk));
+      const items = getNavItems_().filter(it => allowedSet.has(it.id) && isPageAllowed_(it.id, rk));
       navEl.innerHTML = items.map(it => {
         const href = `${it.pwa || PWA_PAGE_MAP[it.id] || './mutasipwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
         const activeCls = it.id === 'aruskas' ? ' active' : '';
         return `<a class="menu-item${activeCls}" target="_top" data-nav-id="${esc(it.id)}" href="${esc(href)}">${esc(it.label)}</a>`;
       }).join('');
+    }
+
+    function ensureMutasiMenuItem_(container, rk, token) {
+      if (!container || rk !== 'admin') return;
+      const hasMutasi = container.querySelector('a.menu-item[data-nav-id="mutasi"], a.menu-item[href*="mutasipwa.html"]');
+      if (hasMutasi) return;
+      const item = getNavItems_().find(x => x.id === 'mutasi') || FALLBACK_NAV_ITEMS.find(x => x.id === 'mutasi');
+      const href = `${(item && item.pwa) || './mutasipwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
+      const a = document.createElement('a');
+      a.className = 'menu-item';
+      a.target = '_top';
+      a.dataset.navId = 'mutasi';
+      a.href = href;
+      a.textContent = (item && item.label) || '▤ Mutasi';
+      const anchor = container.querySelector('a.menu-item[data-nav-id="useradd"], a.menu-item[href*="useraddpwa.html"]');
+      if (anchor) anchor.insertAdjacentElement('afterend', a);
+      else container.appendChild(a);
     }
 
     function getApiEndpoint() {
@@ -738,7 +793,8 @@
           token,
           appUrl: API_BASE_URL,
           preferGas: Boolean(APP_URL),
-          allowedPages
+          allowedPages,
+          portalBottomNav: false
         });
         container.querySelectorAll('a.menu-item').forEach(a => {
           a.target = '_top';
@@ -747,6 +803,7 @@
           const isActive = navId === 'aruskas' || href.includes('aruskaspwa.html');
           a.classList.toggle('active', isActive);
         });
+        ensureMutasiMenuItem_(container, rk, token);
       } else if (container) {
         renderFallbackMenu_(container, rk, token, allowedPages);
       }
