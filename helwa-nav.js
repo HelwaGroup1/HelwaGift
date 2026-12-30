@@ -25,6 +25,13 @@
     return 'staff';
   }
 
+  function normalizePageKey(key) {
+    const k = String(key || '').trim().toLowerCase().replace(/pwa$/, '');
+    if (k === 'mutasihelwamart' || k === 'mutasi_helwamart') return 'mutasi';
+    if (k === 'index') return 'home';
+    return k;
+  }
+
   function isGithubPagesContext() {
     try {
       return /github\.io$/i.test(String(global.location.hostname || ''));
@@ -80,7 +87,9 @@
       const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
       if (!raw) return [];
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.map(x => String(x || '').trim().toLowerCase()).filter(Boolean) : [];
+      return Array.isArray(parsed)
+        ? parsed.map(x => normalizePageKey(x)).filter(Boolean)
+        : [];
     } catch (_) {
       return [];
     }
@@ -184,19 +193,32 @@
     navigateTop(githubUrl);
   }
 
-  function isAllowed(itemId, roleKey, allowedPages) {
-    const key = String(itemId || '').trim().toLowerCase();
-    const item = HELWA_NAV_ITEMS.find(x => x.id === key);
+  function isItemPermitted(item, roleKey, allowedPages) {
     if (!item) return false;
     const normRole = normalizeRole(roleKey);
-    const pages = Array.isArray(allowedPages) && allowedPages.length ? allowedPages : getAllowedPages();
-    if (pages.length) {
-      return pages.includes(key) || pages.includes(`${key}pwa`);
+    const roleAllows = item.roles.includes(normRole);
+
+    const rawPages = Array.isArray(allowedPages) && allowedPages.length ? allowedPages : getAllowedPages();
+    const normPages = rawPages.map(normalizePageKey).filter(Boolean);
+
+    // Role wajib tetap dihormati; jika ada allowedPages yang valid, pakai irisan agar mutasi tidak hilang karena cache lama
+    if (normPages.length) {
+      if (item.id === 'mutasi' && (normRole === 'admin' || normRole === 'spv' || normRole === 'cashier' || normRole === 'staff')) {
+        return true;
+      }
+      return roleAllows && normPages.includes(item.id);
     }
-    return item.roles.includes(normRole);
+    return roleAllows;
   }
 
- function ensureMobileBottomNavStyles() {
+  function isAllowed(itemId, roleKey, allowedPages) {
+    const key = normalizePageKey(itemId);
+    const item = HELWA_NAV_ITEMS.find(x => x.id === key);
+    if (!item) return false;
+    return isItemPermitted(item, roleKey, allowedPages);
+  }
+
+  function ensureMobileBottomNavStyles() {
     if (typeof document === 'undefined') return;
     if (document.getElementById(MOBILE_STYLE_ID)) return;
 
@@ -294,14 +316,26 @@
 
   function portalNavToBodyIfNeeded(nav, enabled) {
     if (!enabled || typeof document === 'undefined' || !document.body || !nav) return;
-    if (!isMobileOrTabletViewport()) return;
-    if (nav.parentElement && nav.parentElement !== document.body) {
-      if (!nav.dataset.helwaOrigParent) {
-        nav.dataset.helwaOrigParent = '1';
-        nav.__helwaOrigParent = nav.parentElement;
-        nav.__helwaOrigNext = nav.nextSibling;
+
+    if (!nav.dataset.helwaOrigParent) {
+      nav.dataset.helwaOrigParent = '1';
+      nav.__helwaOrigParent = nav.parentElement;
+      nav.__helwaOrigNext = nav.nextSibling;
+    }
+
+    if (isMobileOrTabletViewport()) {
+      nav.classList.add('helwa-bottom-nav');
+      if (nav.parentElement !== document.body) {
+        document.body.appendChild(nav);
       }
-      document.body.appendChild(nav);
+    } else {
+      nav.classList.remove('helwa-bottom-nav');
+      const origParent = nav.__helwaOrigParent;
+      if (origParent && origParent.isConnected && nav.parentElement !== origParent) {
+        const next = nav.__helwaOrigNext;
+        if (next && next.parentNode === origParent) origParent.insertBefore(nav, next);
+        else origParent.appendChild(nav);
+      }
     }
   }
 
@@ -347,9 +381,11 @@
 
   function renderMenu(opts) {
     const cfg = opts || {};
-    const activeId = String(cfg.activeId || cfg.pageKey || '').trim().toLowerCase();
+    const activeId = normalizePageKey(cfg.activeId || cfg.pageKey || '');
     const roleKey = normalizeRole(cfg.serverRole || cfg.role || getRole(cfg.serverRole));
-    const allowedPages = Array.isArray(cfg.allowedPages) && cfg.allowedPages.length ? cfg.allowedPages : getAllowedPages();
+    const allowedPages = Array.isArray(cfg.allowedPages) && cfg.allowedPages.length
+      ? cfg.allowedPages.map(normalizePageKey).filter(Boolean)
+      : getAllowedPages();
     const portalBottomNav = cfg.portalBottomNav !== false;
     portalEnabledGlobal = portalBottomNav;
 
@@ -366,20 +402,20 @@
 
     containers.forEach(nav => {
       if (!nav) return;
-      nav.classList.add('helwa-nav', 'helwa-bottom-nav');
+      nav.classList.add('helwa-nav');
+      if (portalBottomNav && isMobileOrTabletViewport()) nav.classList.add('helwa-bottom-nav');
+      else nav.classList.remove('helwa-bottom-nav');
       nav.setAttribute('data-helwa-nav-ready', '1');
       portalNavToBodyIfNeeded(nav, portalBottomNav);
 
       nav.innerHTML = '';
       HELWA_NAV_ITEMS.forEach(item => {
-        const permitted = allowedPages.length
-          ? (allowedPages.includes(item.id) || allowedPages.includes(`${item.id}pwa`))
-          : item.roles.includes(roleKey);
-        if (!permitted) return;
+        if (!isItemPermitted(item, roleKey, allowedPages)) return;
 
         const a = document.createElement('a');
         a.className = 'menu-item' + (item.id === activeId ? ' active' : '');
         a.id = 'link' + item.id.charAt(0).toUpperCase() + item.id.slice(1);
+        a.dataset.navId = item.id;
         a.href = buildItemHref(item, cfg);
         a.target = '_top';
         a.textContent = item.label;
@@ -405,7 +441,7 @@
 
   function enforcePageAccess(pageId, opts) {
     const cfg = opts || {};
-    const key = String(pageId || '').trim().toLowerCase();
+    const key = normalizePageKey(pageId);
     const roleKey = renderMenu({ ...cfg, activeId: cfg.activeId || key });
     if (isAllowed(key, roleKey, cfg.allowedPages)) return true;
 
@@ -422,31 +458,6 @@
     return false;
   }
 
-  function portalNavToBodyIfNeeded(nav, enabled) {
-  if (!enabled || typeof document === 'undefined' || !document.body || !nav) return;
-
-  if (!nav.dataset.helwaOrigParent) {
-    nav.dataset.helwaOrigParent = '1';
-    nav.__helwaOrigParent = nav.parentElement;
-    nav.__helwaOrigNext = nav.nextSibling;
-  }
-
-  if (isMobileOrTabletViewport()) {
-    nav.classList.add('helwa-bottom-nav');
-    if (nav.parentElement !== document.body) {
-      document.body.appendChild(nav);
-    }
-  } else {
-    nav.classList.remove('helwa-bottom-nav');
-    const origParent = nav.__helwaOrigParent;
-    if (origParent && origParent.isConnected && nav.parentElement !== origParent) {
-      const next = nav.__helwaOrigNext;
-      if (next && next.parentNode === origParent) origParent.insertBefore(nav, next);
-      else origParent.appendChild(nav);
-    }
-  }
-}
-  
   function logout(logoutUrl) {
     const tok = getToken();
     const dest = (logoutUrl || localStorage.getItem('helwa_logout_url') || DEFAULT_LOGOUT_URL).trim();
