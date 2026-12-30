@@ -196,7 +196,7 @@
     return item.roles.includes(normRole);
   }
 
-  function ensureMobileBottomNavStyles() {
+ function ensureMobileBottomNavStyles() {
     if (typeof document === 'undefined') return;
     if (document.getElementById(MOBILE_STYLE_ID)) return;
 
@@ -235,11 +235,11 @@
           min-height: 56px !important;
           margin: 0 !important;
           padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
-          background: rgba(255, 255, 255, 0.98) !important;
+          background: linear-gradient(180deg, #0f3573 0%, #092352 100%) !important;
           -webkit-backdrop-filter: blur(12px);
           backdrop-filter: blur(12px);
-          border-top: 1px solid rgba(0, 0, 0, 0.14) !important;
-          box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12) !important;
+          border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+          box-shadow: 0 -6px 20px rgba(5, 20, 48, 0.28) !important;
           overflow-x: auto !important;
           overflow-y: hidden !important;
           -webkit-overflow-scrolling: touch;
@@ -265,6 +265,22 @@
           font-size: 12px !important;
           line-height: 1.2 !important;
           text-decoration: none !important;
+          color: rgba(255, 255, 255, 0.88) !important;
+          background: rgba(255, 255, 255, 0.06) !important;
+          opacity: 1 !important;
+        }
+
+        .helwa-bottom-nav .menu-item:hover,
+        .helwa-bottom-nav .menu-item:focus-visible {
+          color: #ffffff !important;
+          background: rgba(255, 255, 255, 0.16) !important;
+        }
+
+        .helwa-bottom-nav .menu-item.active {
+          color: #ffffff !important;
+          background: rgba(255, 255, 255, 0.24) !important;
+          font-weight: 600 !important;
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28) !important;
         }
       }
     `;
