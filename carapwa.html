@@ -67,6 +67,11 @@
       background: #eef5fc;
     }
 
+    .btn-sync:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .hero {
       background: linear-gradient(
         135deg,
@@ -238,7 +243,6 @@
       "HELWA_CARA_DOC",
       "helwa_cara_doc_v1"
     ];
-    const PRIMARY_KEY = STORAGE_KEYS[0];
 
     const CHANNEL_NAMES = [
       "HELWA_CARA_SYNC",
@@ -375,6 +379,20 @@
     function isIncomingNewerOrEqual(incoming, existing) {
       if (!existing) return true;
 
+      const contentChanged = docSignature(incoming) !== docSignature(existing);
+
+      // Jika isi berubah, terima selama revisi masuk tidak jelas lebih rendah dari revisi lokal
+      if (contentChanged) {
+        if (
+          existing.revision > 0 &&
+          incoming.revision > 0 &&
+          incoming.revision < existing.revision
+        ) {
+          return false;
+        }
+        return true;
+      }
+
       if (incoming.revision !== existing.revision) {
         return incoming.revision > existing.revision;
       }
@@ -386,7 +404,7 @@
         return newTime > oldTime;
       }
 
-      return docSignature(incoming) !== docSignature(existing);
+      return false;
     }
 
     /* =====================================
@@ -402,6 +420,13 @@
 
       if (type === "error") el.classList.add("error");
       if (type === "success") el.classList.add("success");
+    }
+
+    function setSyncButtonBusy(busy) {
+      const btn = document.getElementById("btnSyncNow");
+      if (!btn) return;
+      btn.disabled = Boolean(busy);
+      btn.textContent = busy ? "Menyinkronkan..." : "Sinkronkan";
     }
 
     /* =====================================
@@ -432,7 +457,9 @@
 
       document.getElementById("caraTitle").textContent = doc.title;
       document.getElementById("caraSubtitle").textContent = doc.subtitle;
-      document.title = doc.title ? `${doc.title} - HelwaGift` : "Cara Penggunaan - HelwaGift";
+      document.title = doc.title
+        ? `${doc.title} - HelwaGift`
+        : "Cara Penggunaan - HelwaGift";
 
       const stepsEl = document.getElementById("caraSteps");
       const fragment = document.createDocumentFragment();
@@ -458,7 +485,7 @@
     }
 
     function loadCache() {
-      let appliedAny = false;
+      let bestDoc = null;
 
       STORAGE_KEYS.forEach(function (key) {
         try {
@@ -466,27 +493,35 @@
           if (!cached) return;
 
           const parsed = JSON.parse(cached);
-          if (applyIncomingDoc(parsed, false, "cache")) {
-            appliedAny = true;
+          const norm = normalizeDoc(parsed);
+
+          if (!bestDoc || isIncomingNewerOrEqual(norm, bestDoc)) {
+            bestDoc = norm;
           }
         } catch (_) {}
       });
 
-      return appliedAny;
+      if (!bestDoc) return false;
+
+      currentDoc = null;
+      return applyIncomingDoc(bestDoc, false, "cache");
     }
 
     function applyIncomingDoc(raw, saveLocal, sourceLabel) {
       if (!raw || typeof raw !== "object") return false;
 
       const incoming = normalizeDoc(raw);
-      const changed = docSignature(incoming) !== docSignature(currentDoc || DEFAULT_CARA);
+      const prev = currentDoc || DEFAULT_CARA;
+      const changed = docSignature(incoming) !== docSignature(prev);
 
       if (currentDoc && !isIncomingNewerOrEqual(incoming, currentDoc)) {
         return false;
       }
 
-      if (!incoming.updatedAt && changed) {
+      if (!incoming.updatedAt && sourceLabel !== "server" && changed) {
         incoming.updatedAt = new Date().toISOString();
+      } else if (!incoming.updatedAt && currentDoc && currentDoc.updatedAt) {
+        incoming.updatedAt = currentDoc.updatedAt;
       }
 
       renderCara(incoming);
@@ -613,10 +648,7 @@
       const result = await response.json();
       const docCandidate = unwrapDocPayload(result);
 
-      if (
-        result &&
-        result.ok === false
-      ) {
+      if (result && result.ok === false) {
         throw new Error(result.error || "Respons server ok=false");
       }
 
@@ -634,6 +666,7 @@
       if (!endpoints.length) return;
 
       caraSyncing = true;
+      if (isManual) setSyncButtonBusy(true);
 
       try {
         if (isManual) {
@@ -658,11 +691,25 @@
           throw lastError || new Error("Semua endpoint gagal.");
         }
 
-        if (currentDoc && !isIncomingNewerOrEqual(incoming, currentDoc)) {
+        const sameContent =
+          currentDoc && docSignature(incoming) === docSignature(currentDoc);
+
+        if (
+          !isManual &&
+          currentDoc &&
+          !isIncomingNewerOrEqual(incoming, currentDoc)
+        ) {
           setStatus("Data lokal sudah paling baru.");
           return;
         }
 
+        if (isManual && sameContent) {
+          saveCache(incoming);
+          setStatus("Data lokal sudah paling baru.");
+          return;
+        }
+
+        currentDoc = isManual ? null : currentDoc;
         applyIncomingDoc(incoming, true, "server");
         setStatus("Cara Penggunaan tersinkron dengan update terbaru.", "success");
       } catch (err) {
@@ -673,6 +720,7 @@
         );
       } finally {
         caraSyncing = false;
+        if (isManual) setSyncButtonBusy(false);
       }
     }
 
@@ -740,24 +788,19 @@
         });
       }
 
-      // 1. Render default awal
       renderCara(DEFAULT_CARA);
 
-      // 2. Muat cache lokal (termasuk hasil edit dari editused.html)
       const hasCache = loadCache();
       if (hasCache) {
         setStatus("Menampilkan panduan tersimpan.");
       }
 
-      // 3. Sinkronisasi instan lintas tab/window
       initBroadcastSync();
       initStorageAndMessageSync();
 
-      // 4. Sinkronisasi server (Worker -> fallback GAS_URL)
       syncFromApi(false);
       startPolling();
 
-      // 5. Refresh saat tab kembali aktif
       document.addEventListener("visibilitychange", function () {
         if (!document.hidden) {
           loadCache();
