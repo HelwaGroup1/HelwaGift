@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Jika dijalankan di Google Apps Script HTML Service, aktifkan include di server; di GitHub Pages aman diabaikan -->
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -24,13 +23,18 @@
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--helwa-bg);
       color: var(--helwa-text);
-      min-height: 100vh;
+      min-height: 100%;
+    }
+
+    html,
+    body.helwa-has-bottom-nav {
+      padding-bottom: 0 !important;
     }
 
     .app-shell { display: flex; min-height: 100vh; }
@@ -135,6 +139,8 @@
       margin-bottom: 14px;
     }
 
+    .card:last-child { margin-bottom: 0; }
+
     .top-bar {
       display: flex;
       align-items: center;
@@ -177,7 +183,6 @@
     button.primary:hover { background: var(--helwa-blue-dark); }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    /* Filter 1 baris sejajar otomatis menyesuaikan layar */
     .filter-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -264,7 +269,8 @@
     .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .sec-row td { background: #eef4fb; font-weight: 800; color: var(--helwa-blue-dark); }
     .tot-row td { font-weight: 800; background: #f8fbff; }
-    .grand-row td { font-weight: 900; background: #062f63; color: #ffffff; }
+    .grand-row td { font-weight: 900; background: #062f63; color: #ffffff; border-bottom: none; }
+    tbody tr:last-child td { border-bottom: none; }
 
     .banner {
       display: none;
@@ -280,8 +286,8 @@
     .print-header { display: none; margin-bottom: 12px; border-bottom: 2px solid var(--helwa-blue-dark); padding-bottom: 8px; }
 
     @media (max-width: 860px) {
-      .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
-      .main-area { padding: 12px 12px 84px; }
+      .app-shell { flex-direction: column-reverse; min-height: 0; }
+      .main-area { padding: 12px 12px 64px; }
       .mobile-header {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
@@ -291,10 +297,11 @@
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .mobile-brand .brand-logo-wrap { width: 34px; height: 34px; border-radius: 8px; }
       .sidebar {
-        position: sticky; bottom: 0; z-index: 30; width: 100%; flex-direction: row;
-        align-items: center; justify-content: flex-start; gap: 6px; padding: 8px 10px;
+        position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; width: 100%;
+        flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
+        padding: 8px 10px;
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
-        border-top: 1px solid rgba(255, 255, 255, 0.22); overflow-x: auto;
+        border-top: none; box-shadow: none; overflow-x: auto;
       }
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
       .brand-box, .menu-label { display: none; }
@@ -782,7 +789,10 @@
 
       if (nav && typeof nav.enforcePageAccess === 'function') {
         const ok = nav.enforcePageAccess('labarugi', {
+          container: document.getElementById('sideNav'),
           role: roleKey,
+          apiUrl: getApiBaseUrl_(),
+          portalBottomNav: false,
           onDenied: rk => showBanner(`Laporan Laba Rugi khusus Admin (role: ${String(rk).toUpperCase()}).`)
         });
         if (!ok) return;
