@@ -768,7 +768,87 @@
     const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
     const MIN_PASSWORD_LEN = 6;
     const VERIFY_LOG_KEY = 'helwa_user_verify_log_v1';
+const HELWA_STORAGE_KEYS = {
+  token: "helwa_token",
+  user: "helwa_user",
+  role: "helwa_role",
+  allowedPages: "helwa_allowed_pages",
+  verifyLog: "helwa_user_verify_log_v1"
+};
 
+function cleanToken_(raw) {
+  return String(raw || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .replace(/^(?:%22|%27)+|(?:%22|%27)+$/gi, "")
+    .trim();
+}
+
+function saveSessionStorage_(data) {
+  const d = data && typeof data === "object" ? data : {};
+  const tok = cleanToken_(d.token || "");
+  try {
+    if (tok) {
+      sessionStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
+      localStorage.setItem(HELWA_STORAGE_KEYS.token, tok);
+    }
+    if (d.user) {
+      const uStr = JSON.stringify(d.user);
+      sessionStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
+      localStorage.setItem(HELWA_STORAGE_KEYS.user, uStr);
+      if (d.user.role) {
+        sessionStorage.setItem(HELWA_STORAGE_KEYS.role, String(d.user.role));
+        localStorage.setItem(HELWA_STORAGE_KEYS.role, String(d.user.role));
+      }
+    }
+    if (Array.isArray(d.allowedPages)) {
+      const pStr = JSON.stringify(d.allowedPages);
+      sessionStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
+      localStorage.setItem(HELWA_STORAGE_KEYS.allowedPages, pStr);
+    }
+  } catch (_) {}
+}
+
+function getStoredToken_() {
+  try {
+    const qTok = cleanToken_(new URLSearchParams(location.search || "").get("token") || "");
+    if (qTok) {
+      saveSessionStorage_({ token: qTok });
+      return qTok;
+    }
+  } catch (_) {}
+  try {
+    const t = cleanToken_(sessionStorage.getItem(HELWA_STORAGE_KEYS.token) || localStorage.getItem(HELWA_STORAGE_KEYS.token) || "");
+    if (t) {
+      sessionStorage.setItem(HELWA_STORAGE_KEYS.token, t);
+      localStorage.setItem(HELWA_STORAGE_KEYS.token, t);
+    }
+    return t;
+  } catch (_) {
+    return "";
+  }
+}
+
+function getStoredUser_() {
+  try {
+    const raw = sessionStorage.getItem(HELWA_STORAGE_KEYS.user) || localStorage.getItem(HELWA_STORAGE_KEYS.user) || "";
+    const parsed = raw ? JSON.parse(raw) : {};
+    if (raw && !sessionStorage.getItem(HELWA_STORAGE_KEYS.user)) {
+      sessionStorage.setItem(HELWA_STORAGE_KEYS.user, raw);
+    }
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function clearSessionStorage_() {
+  Object.values(HELWA_STORAGE_KEYS).forEach(function (k) {
+    if (k === HELWA_STORAGE_KEYS.verifyLog) return; // pertahankan riwayat verifikasi lokal bila perlu
+    try { sessionStorage.removeItem(k); } catch (_) {}
+    try { localStorage.removeItem(k); } catch (_) {}
+  });
+}
     const PWA_ROUTES = {
       home: './index.html',
       dashboard: './dashboardpwa.html',
