@@ -1,542 +1,374 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Summary Project HelwaGift — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
-  <?!= include('Styles'); ?>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Summary Project HelwaGift — Helwa Group</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f7faff; color: #1c2430; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .top-link { color: #0b4fa2; font-weight: 700; text-decoration: none; font-size: 14px; }
-    .top-link:hover { text-decoration: underline; }
-    .btn-sync {
-      border: 1px solid #c3d7ef; background: #fff; color: #0b4fa2;
-      font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-ink: #ffffff;
+      --accent-soft: #f0fdfa;
+      --radius: 14px;
     }
-    .btn-sync:hover { background: #eef5fc; }
-    .btn-edit-summary {
-      border: 1px solid #0b4fa2; background: #0b4fa2; color: #fff;
-      font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 10px;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
     }
-    .btn-edit-summary:hover { background: #062f63; border-color: #062f63; }
-    .sync-note { font-size: 12px; color: #526882; font-weight: 600; }
-
-    .hero { background: linear-gradient(135deg, #062b63 0%, #0b4fa2 62%, #1463bd 100%); color: #fff; border-radius: 20px; padding: 28px 32px; }
-    .hero h1 { margin: 0 0 8px; font-size: 28px; white-space: normal; word-break: normal; overflow-wrap: normal; }
-    .hero p { margin: 0; color: rgba(255,255,255,.9); line-height: 1.6; white-space: normal; word-break: normal; overflow-wrap: normal; }
-    .grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-
-    .card {
-      background: #fff; border: 1px solid #d3e1f1; border-radius: 14px; padding: 14px 16px;
-      display: flex; flex-direction: column; gap: 8px;
+    .nav-shell {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
     }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-    .card h3 { margin: 0; color: #062f63; font-size: 15px; white-space: nowrap; }
-    .card-open-btn {
-      border: 1px solid #c3d7ef; background: #f2f7fd; color: #0b4fa2;
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    .fallback-nav {
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .card-open-btn:hover { background: #e3effc; }
-    .card ul { margin: 0; padding-left: 16px; color: #526882; font-size: 13px; line-height: 1.45; }
-    .card li {
-      margin-bottom: 5px; cursor: pointer; border-radius: 6px; padding: 3px 5px;
-      transition: background .12s ease; white-space: normal; word-break: normal; overflow-wrap: normal;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
     }
-    .card li:hover { background: #f1f6fc; }
-    .card li:last-child { margin-bottom: 0; }
-    .card li strong, .card li b { color: #062f63; display: block; margin-bottom: 1px; }
-    .card li ul, .card li ol { display: none; }
-    .card li p { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-    /* Modal Popup Baca Lengkap */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(6, 27, 61, 0.58); backdrop-filter: blur(2px);
-      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 2000;
+    .brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #fff;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-dialog {
-      width: 100%; max-width: 720px; max-height: 88vh; background: #fff;
-      border: 1px solid #d3e1f1; border-radius: 20px; box-shadow: 0 24px 60px rgba(6, 27, 61, 0.28);
-      display: flex; flex-direction: column; overflow: hidden;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
     }
-    .modal-header, .modal-footer {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 16px 22px; background: #f9fbff; flex-wrap: nowrap; overflow-x: auto;
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .modal-header { border-bottom: 1px solid #e3edf8; align-items: flex-start; }
-    .modal-footer { border-top: 1px solid #e3edf8; }
-    .modal-meta { font-size: 12px; font-weight: 700; color: #0b4fa2; margin-bottom: 4px; white-space: nowrap; }
-    .modal-title { margin: 0; font-size: 20px; color: #062f63; white-space: normal; word-break: normal; overflow-wrap: normal; }
-    .modal-close {
-      border: 1px solid #d3e1f1; background: #fff; color: #062f63;
-      width: 36px; height: 36px; border-radius: 10px; font-size: 18px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    .btn:hover { background: #f8fafc; }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
     }
-    .modal-body { padding: 22px; overflow-y: auto; flex: 1; }
-    .modal-desc { color: #1c2430; font-size: 15px; line-height: 1.75; white-space: normal; word-break: normal; overflow-wrap: normal; }
-    .modal-desc p, .modal-desc ul, .modal-desc ol { margin: 0 0 12px; }
-    .modal-desc p:last-child, .modal-desc ul:last-child, .modal-desc ol:last-child { margin-bottom: 0; }
-    .modal-desc ul, .modal-desc ol { padding-left: 22px; }
-    .modal-desc b, .modal-desc strong { color: #062f63; }
-    .modal-nav { display: flex; gap: 8px; flex-shrink: 0; }
-    .modal-btn {
-      border: 1px solid #c3d7ef; background: #fff; color: #062f63;
-      font-weight: 700; font-size: 13px; padding: 8px 13px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+    .container {
+      max-width: 1120px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
     }
-    .modal-btn.primary { background: #0b4fa2; border-color: #0b4fa2; color: #fff; }
-    .modal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #99f6e4;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+    .item { padding: 8px 0; border-bottom: 1px dashed #e2e8f0; }
+    .item:last-child { border-bottom: 0; }
+    .item-label { font-weight: 700; font-size: 13.5px; }
+    .item-desc { color: var(--muted); font-size: 13px; margin-top: 2px; white-space: pre-line; }
+    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .step-num {
+      flex: 0 0 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+    }
+    .status { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <?
-    var BASE = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
-    var SEP = BASE.indexOf("?") === -1 ? "?" : "&";
-    var TOK = (typeof sessionToken !== "undefined" && sessionToken) ? String(sessionToken).trim() : "";
-    var PWA_HOME = "https://helwagroup1.github.io/HelwaGift/";
-  ?>
-  <div class="wrap">
-    <div class="top-bar">
-      <a class="top-link" id="homeLink" href="<?= BASE + SEP + 'page=home' ?>" target="_top">← Kembali ke Home</a>
-      <div class="top-actions">
-        <span class="sync-note" id="syncNote">Memuat ringkasan...</span>
-        <button type="button" class="btn-sync" id="btnSyncSummary">Sinkronkan</button>
-        <a class="btn-edit-summary" id="editSummaryLink" href="<?= BASE + SEP + 'page=editusesummary&from=summarypwa&pwa=1' ?>" target="_top">✎ Edit Summary</a>
+  <div class="nav-shell">
+    <div id="helwaNavMount" data-active-page="summary"></div>
+    <nav id="helwaNavFallback" class="fallback-nav" aria-label="Navigasi PWA">
+      <div class="brand">
+        <img id="brandLogo" src="https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK" alt="Helwa Group" />
+        <span>Helwa Group — Dokumentasi PWA</span>
       </div>
-    </div>
+      <div class="actions">
+        <a class="btn" id="btnDashboard" href="dashboardpwa.html">Dashboard</a>
+        <a class="btn" id="btnMutasi" href="mutasipwa.html">Mutasi</a>
+        <a class="btn primary" id="btnEditDoc" href="editusesummary.html">Edit Summary &amp; Cara</a>
+      </div>
+    </nav>
+  </div>
 
-    <header class="hero">
-      <h1 id="heroTitle">Summary Project HelwaGift</h1>
-      <p id="heroSubtitle">Portal internal <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?> berbasis Google Apps Script untuk pencatatan mutasi dan pelaporan keuangan.</p>
-    </header>
-
-    <section class="grid" id="summaryGrid">
-      <article class="card">
-        <div class="card-head"><h3>Modul Operasional</h3></div>
-        <ul>
-          <li><strong>Home.html</strong>: Portal akses cepat &amp; dokumentasi.</li>
-          <li><strong>Login.html</strong>: Autentikasi &amp; pengelolaan token sesi.</li>
-          <li><strong>Dashboard.html</strong>: Ringkasan kas masuk, keluar, saldo, dan aktivitas.</li>
-          <li><strong>MutasiHelwaMart.html</strong>: Input, filter, serta pengajuan edit/hapus mutasi.</li>
-        </ul>
-      </article>
-      <article class="card">
-        <div class="card-head"><h3>Modul Laporan</h3></div>
-        <ul>
-          <li><strong>ArusKas.html</strong>: Arus kas masuk/keluar per periode &amp; PIC.</li>
-          <li><strong>LabaRugi.html</strong>: Pendapatan, HPP, beban operasional, dan laba bersih.</li>
-          <li><strong>Neraca.html</strong>: Posisi aset, liabilitas, dan ekuitas.</li>
-        </ul>
-      </article>
-      <article class="card">
-        <div class="card-head"><h3>Administrasi &amp; UI</h3></div>
-        <ul>
-          <li><strong>UserAdd.html</strong>: Kelola akun pengguna &amp; persetujuan akses.</li>
-          <li><strong>BrandLogo.html &amp; Styles.html</strong>: Identitas visual &amp; tema.</li>
-          <li><strong>HelwaNavClient.html</strong>: Navigasi lintas halaman &amp; propagasi token.</li>
-        </ul>
-      </article>
+  <main class="container">
+    <section class="hero">
+      <h1 id="docTitle">Summary Project HelwaGift</h1>
+      <p id="docSubtitle">Ringkasan modul, alur kerja, dan panduan penggunaan sistem.</p>
     </section>
-  </div>
 
-  <!-- Modal Popup Baca Lengkap -->
-  <div class="modal-backdrop" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <div>
-          <div class="modal-meta" id="modalMeta">Kolom</div>
-          <h2 class="modal-title" id="modalTitle">Judul</h2>
-        </div>
-        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Tutup popup">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-desc" id="modalDesc"></div>
-      </div>
-      <div class="modal-footer">
-        <div class="modal-nav">
-          <button type="button" class="modal-btn" id="btnPrevItem">← Sebelumnya</button>
-          <button type="button" class="modal-btn" id="btnNextItem">Berikutnya →</button>
-        </div>
-        <div class="modal-nav">
-          <button type="button" class="modal-btn" id="btnCopyItem">Salin Isi</button>
-          <button type="button" class="modal-btn primary" id="btnDoneModal">Tutup</button>
-        </div>
-      </div>
+    <div class="status" id="syncStatus">Memuat data dari server...</div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabSummary" type="button">Summary Project</button>
+      <button class="tab" id="tabCara" type="button">Cara Penggunaan</button>
     </div>
-  </div>
+
+    <section id="viewSummary" class="grid"></section>
+    <section id="viewCara" class="steps hidden"></section>
+  </main>
 
   <script>
     (function () {
-      const SUM_KEY = "HELWA_SUMMARY_DOC_V1";
-      const SYNC_CHANNELS = ["HELWA_SUMMARY_SYNC", "HELWA_PORTAL_SYNC"];
-      const EDIT_PAGE = "editusesummary";
-      const ALLOWED_TAGS = new Set(["B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BR", "P"]);
-      const BASE = <?= JSON.stringify(BASE) ?>;
-      const SEP = BASE.indexOf("?") === -1 ? "?" : "&";
-      const TOK = <?= JSON.stringify(TOK) ?>;
-      const PWA_HOME = <?= JSON.stringify(PWA_HOME) ?>;
+      const EXEC_URL = "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
+      const LOGO_URL = "https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK";
+      const HELWA_NAV_JS_URL = "https://raw.githubusercontent.com/HelwaGroup1/HelwaGift/main/helwa-nav.js";
 
-      const DEFAULT_DOC = {
+      const params = new URLSearchParams(location.search);
+      const token = (params.get("token") || localStorage.getItem("helwa_token") || sessionStorage.getItem("helwa_token") || "").trim();
+      if (token) {
+        try { localStorage.setItem("helwa_token", token); } catch (_) {}
+      }
+
+      window.HELWA_CONFIG = Object.assign({}, window.HELWA_CONFIG, {
+        execUrl: EXEC_URL,
+        logoUrl: LOGO_URL,
+        navJsUrl: HELWA_NAV_JS_URL,
+        token: token,
+        activePage: "summary"
+      });
+
+      function withToken(url) {
+        if (!token) return url;
+        const sep = url.indexOf("?") === -1 ? "?" : "&";
+        return url + sep + "token=" + encodeURIComponent(token);
+      }
+
+      document.getElementById("brandLogo").src = LOGO_URL;
+      document.getElementById("btnDashboard").href = withToken("dashboardpwa.html");
+      document.getElementById("btnMutasi").href = withToken("mutasipwa.html");
+      document.getElementById("btnEditDoc").href = withToken("editusesummary.html");
+
+      function mountHelwaNav() {
+        const mount = document.getElementById("helwaNavMount");
+        const fallback = document.getElementById("helwaNavFallback");
+        const navApi = window.HelwaNav || window.helwaNav;
+
+        if (navApi && typeof navApi.init === "function") {
+          navApi.init({ mount: mount, activePage: "summary", token: token, execUrl: EXEC_URL, logoUrl: LOGO_URL });
+          if (fallback) fallback.classList.add("hidden");
+          return;
+        }
+        if (navApi && typeof navApi.render === "function") {
+          navApi.render(mount, { activePage: "summary", token: token, execUrl: EXEC_URL, logoUrl: LOGO_URL });
+          if (fallback) fallback.classList.add("hidden");
+          return;
+        }
+        if (mount && mount.children.length > 0 && fallback) {
+          fallback.classList.add("hidden");
+        }
+      }
+
+      function loadNavScript() {
+        const s = document.createElement("script");
+        s.src = HELWA_NAV_JS_URL;
+        s.async = true;
+        s.onload = function () { mountHelwaNav(); };
+        s.onerror = function () { /* biarkan fallback tetap tampil */ };
+        document.head.appendChild(s);
+      }
+      loadNavScript();
+
+      const DEFAULT_SUMMARY = {
         title: "Summary Project HelwaGift",
-        subtitle: "Portal internal Helwa Group berbasis Google Apps Script untuk pencatatan mutasi dan pelaporan keuangan.",
+        subtitle: "Integrasi Google Apps Script (Code.gs) dan PWA Helwa Group.",
         columns: [
-          { title: "Modul Operasional", items: [
-            ["Home.html", "Portal akses cepat & dokumentasi."],
-            ["Login.html", "Autentikasi & pengelolaan token sesi."],
-            ["Dashboard.html", "Ringkasan kas masuk, keluar, saldo, dan aktivitas."],
-            ["MutasiHelwaMart.html", "Input, filter, serta pengajuan edit/hapus mutasi."]
-          ]},
-          { title: "Modul Laporan", items: [
-            ["ArusKas.html", "Arus kas masuk/keluar per periode & PIC."],
-            ["LabaRugi.html", "Pendapatan, HPP, beban operasional, dan laba bersih."],
-            ["Neraca.html", "Posisi aset, liabilitas, dan ekuitas."]
-          ]},
-          { title: "Administrasi & UI", items: [
-            ["UserAdd.html", "Kelola akun pengguna & persetujuan akses."],
-            ["BrandLogo.html & Styles.html", "Identitas visual & tema."],
-            ["HelwaNavClient.html", "Navigasi lintas halaman & propagasi token."]
-          ]}
+          {
+            title: "Modul Utama",
+            items: [
+              ["Dashboard & Mutasi", "Pencatatan arus masuk/keluar, saldo berjalan, serta pengajuan edit/hapus."],
+              ["Laporan Keuangan", "Arus Kas, Laba Rugi, dan Neraca berbasis sheet Data Mutasi."]
+            ]
+          },
+          {
+            title: "Role & Akses",
+            items: [
+              ["Admin & SPV", "Validasi user pending, approval edit/hapus mutasi, dan akses penuh laporan."],
+              ["Staff & Cashier", "Input mutasi harian sesuai PIC dan pengajuan perubahan."]
+            ]
+          }
         ]
       };
 
-      let currentDoc = JSON.parse(JSON.stringify(DEFAULT_DOC));
-      let flatItems = [];
-      let activeIndex = -1;
-      let channels = [];
+      const DEFAULT_CARA = {
+        title: "Cara Penggunaan HelwaGift",
+        subtitle: "Langkah operasional harian untuk tim.",
+        steps: [
+          { title: "Login & Verifikasi Sesi", desc: "Masuk melalui halaman login PWA agar token sesi aktif." },
+          { title: "Input & Cek Mutasi", desc: "Catat transaksi masuk/keluar dengan kategori dan PIC yang sesuai." },
+          { title: "Perubahan Data", desc: "Ajukan edit/hapus mutasi dan tunggu persetujuan Admin/SPV." }
+        ]
+      };
 
-      function cleanTok_(raw) {
-        const s = String(raw || "").trim();
-        if (!s || s === "null" || s === "undefined") return "";
-        return s.replace(/[^\w.\-~]/g, "");
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function getToken_() {
-        try {
-          const q = cleanTok_(new URLSearchParams(location.search || "").get("token") || "");
-          if (q) return q;
-        } catch (_) {}
-        if (TOK) return cleanTok_(TOK);
-        try {
-          return cleanTok_(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "");
-        } catch (_) {
-          return "";
-        }
-      }
-
-      function isPwaContext_() {
-        try {
-          const qs = new URLSearchParams(location.search || "");
-          const flag = (qs.get("pwa") || qs.get("source") || qs.get("mode") || "").toLowerCase();
-          if (flag === "1" || flag === "true" || flag === "pwa") {
-            sessionStorage.setItem("helwa_pwa_mode", "1");
-            return true;
+      function jsonp(action) {
+        return new Promise(function (resolve, reject) {
+          const cbName = "helwaCb_" + Date.now() + "_" + Math.floor(Math.random() * 1e6);
+          const script = document.createElement("script");
+          const timer = setTimeout(function () { cleanup(); reject(new Error("Timeout " + action)); }, 12000);
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
           }
-          if (flag === "appscript" || flag === "gas" || flag === "exec") {
-            sessionStorage.removeItem("helwa_pwa_mode");
-            return false;
-          }
-        } catch (_) {}
-        try {
-          if (sessionStorage.getItem("helwa_pwa_mode") === "1" || localStorage.getItem("helwa_pwa_mode") === "1") return true;
-        } catch (_) {}
-        try {
-          if (String(document.referrer || "").toLowerCase().indexOf("helwagroup1.github.io/helwagift") !== -1) return true;
-        } catch (_) {}
-        try {
-          if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
-        } catch (_) {}
-        return false;
-      }
-
-      function buildGasPageUrl_(pageName, extraParams) {
-        const tok = getToken_();
-        const isPwa = isPwaContext_();
-        let url = BASE + SEP + "page=" + encodeURIComponent(pageName);
-        if (tok) url += "&token=" + encodeURIComponent(tok);
-        if (isPwa) url += "&pwa=1";
-        if (extraParams) {
-          Object.keys(extraParams).forEach(k => {
-            if (extraParams[k] !== undefined && extraParams[k] !== null && extraParams[k] !== "") {
-              url += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(extraParams[k]));
-            }
-          });
-        }
-        return url;
-      }
-
-      function resolveHomeUrl_() {
-        const tok = getToken_();
-        if (isPwaContext_()) {
-          const sep = PWA_HOME.indexOf("?") === -1 ? "?" : "&";
-          return tok ? PWA_HOME + sep + "token=" + encodeURIComponent(tok) : PWA_HOME;
-        }
-        return buildGasPageUrl_("home");
-      }
-
-      function esc(s) {
-        return String(s || "").replace(/[&<>"']/g, m => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-        }[m]));
-      }
-
-      function markdownToHtml_(raw) {
-        const s = String(raw || "")
-          .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-          .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>");
-        const lines = s.split(/\r?\n/);
-        const out = [];
-        let inList = false;
-        for (const line of lines) {
-          const t = line.trim();
-          if (!t) { if (inList) { out.push("</ul>"); inList = false; } continue; }
-          if (/^[-*•]\s+/.test(t)) {
-            if (!inList) { out.push("<ul>"); inList = true; }
-            out.push("<li>" + t.replace(/^[-*•]\s+/, "") + "</li>");
-          } else {
-            if (inList) { out.push("</ul>"); inList = false; }
-            out.push("<p>" + t + "</p>");
-          }
-        }
-        if (inList) out.push("</ul>");
-        return out.join("");
-      }
-
-      function sanitizeRichHtml_(input) {
-        const raw = String(input || "").trim();
-        if (!raw) return "";
-        const looksLikeHtml = /<\/?(?:b|strong|i|em|u|ul|ol|li|br|p|div)\b/i.test(raw);
-        const container = document.createElement("div");
-        container.innerHTML = looksLikeHtml ? raw : markdownToHtml_(raw);
-
-        function cleanNode(node) {
-          if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || "");
-          if (node.nodeType !== Node.ELEMENT_NODE) return null;
-          const tag = node.tagName.toUpperCase();
-          if (tag === "DIV") {
-            const p = document.createElement("p");
-            Array.from(node.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) p.appendChild(c); });
-            return p;
-          }
-          if (!ALLOWED_TAGS.has(tag)) {
-            const frag = document.createDocumentFragment();
-            Array.from(node.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) frag.appendChild(c); });
-            return frag;
-          }
-          const el = document.createElement(tag === "STRONG" ? "b" : tag === "EM" ? "i" : tag.toLowerCase());
-          if (tag === "BR") return el;
-          Array.from(node.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) el.appendChild(c); });
-          return el;
-        }
-
-        const out = document.createElement("div");
-        Array.from(container.childNodes).forEach(ch => { const c = cleanNode(ch); if (c) out.appendChild(c); });
-        return out.innerHTML.trim();
-      }
-
-      function richToPlain_(raw) {
-        const tmp = document.createElement("div");
-        tmp.innerHTML = sanitizeRichHtml_(raw);
-        return (tmp.innerText || tmp.textContent || "").trim();
-      }
-
-      function syncModal() {
-        const modal = document.getElementById("summaryModal");
-        if (!modal || !modal.classList.contains("open") || !flatItems.length) return;
-        if (activeIndex < 0 || activeIndex >= flatItems.length) activeIndex = 0;
-        const item = flatItems[activeIndex];
-        document.getElementById("modalMeta").textContent = `${item.colTitle} • Item ${activeIndex + 1} dari ${flatItems.length}`;
-        document.getElementById("modalTitle").textContent = item.label || "Detail";
-        document.getElementById("modalDesc").innerHTML = sanitizeRichHtml_(item.desc) || "<p>-</p>";
-        document.getElementById("btnPrevItem").disabled = activeIndex <= 0;
-        document.getElementById("btnNextItem").disabled = activeIndex >= flatItems.length - 1;
-        document.getElementById("btnCopyItem").textContent = "Salin Isi";
-      }
-
-      function openModalAt(idx) {
-        if (!flatItems.length) return;
-        activeIndex = Math.max(0, Math.min(idx, flatItems.length - 1));
-        const modal = document.getElementById("summaryModal");
-        syncModal();
-        modal.classList.add("open");
-        modal.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-      }
-
-      function closeModal() {
-        const modal = document.getElementById("summaryModal");
-        if (!modal) return;
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
-        activeIndex = -1;
-      }
-
-      function bindModal() {
-        const modal = document.getElementById("summaryModal");
-        document.getElementById("btnCloseModal").onclick = closeModal;
-        document.getElementById("btnDoneModal").onclick = closeModal;
-        document.getElementById("btnPrevItem").onclick = () => { if (activeIndex > 0) { activeIndex--; syncModal(); } };
-        document.getElementById("btnNextItem").onclick = () => { if (activeIndex < flatItems.length - 1) { activeIndex++; syncModal(); } };
-        document.getElementById("btnCopyItem").onclick = async () => {
-          const item = flatItems[activeIndex];
-          if (!item) return;
-          const text = `${item.label || item.colTitle}\n\n${richToPlain_(item.desc)}`;
-          try {
-            await navigator.clipboard.writeText(text);
-            document.getElementById("btnCopyItem").textContent = "Tersalin ✓";
-          } catch (_) {}
-        };
-        modal.onclick = e => { if (e.target === modal) closeModal(); };
-        document.addEventListener("keydown", e => {
-          if (!modal.classList.contains("open")) return;
-          if (e.key === "Escape") closeModal();
-          if (e.key === "ArrowLeft" && activeIndex > 0) { activeIndex--; syncModal(); }
-          if (e.key === "ArrowRight" && activeIndex < flatItems.length - 1) { activeIndex++; syncModal(); }
+          window[cbName] = function (data) { cleanup(); resolve(data); };
+          const q = new URLSearchParams({ action: action, callback: cbName });
+          if (token) q.set("token", token);
+          script.src = EXEC_URL + "?" + q.toString();
+          script.onerror = function () { cleanup(); reject(new Error("Gagal menghubungi server " + action)); };
+          document.body.appendChild(script);
         });
       }
 
-      function renderSummaryDoc(docData, sourceLabel) {
-        const d = Object.assign({}, DEFAULT_DOC, docData || {});
-        currentDoc = d;
-        flatItems = [];
+      let currentSummary = DEFAULT_SUMMARY;
+      let currentCara = DEFAULT_CARA;
+      let activeTab = "summary";
 
-        document.getElementById("heroTitle").textContent = d.title || DEFAULT_DOC.title;
-        document.getElementById("heroSubtitle").innerHTML = sanitizeRichHtml_(d.subtitle || DEFAULT_DOC.subtitle);
+      function render() {
+        const viewSummary = document.getElementById("viewSummary");
+        const viewCara = document.getElementById("viewCara");
+        const tabSummary = document.getElementById("tabSummary");
+        const tabCara = document.getElementById("tabCara");
 
-        const cols = Array.isArray(d.columns) && d.columns.length ? d.columns : DEFAULT_DOC.columns;
-        const grid = document.getElementById("summaryGrid");
-
-        grid.innerHTML = cols.map((col, ci) => {
-          const colTitle = col.title || "Bagian";
-          const items = Array.isArray(col.items) ? col.items : [];
-          const lis = items
-            .filter(it => it && (it[0] || it[1]))
-            .map((it, ii) => {
-              const labelHtml = sanitizeRichHtml_(it[0] || "").replace(/:\s*$/, "");
-              const descHtml = sanitizeRichHtml_(it[1] || "").replace(/^(\s*<p[^>]*>\s*)?[:\-–—]+\s*/, "$1");
-              const flatIdx = flatItems.length;
-              flatItems.push({ ci, ii, colTitle, label: richToPlain_(it[0] || ""), desc: it[1] || "" });
-              const body = labelHtml
-                ? `<strong>${labelHtml}</strong>${descHtml ? `<p>${descHtml.replace(/^<\/?p[^>]*>/gi, "").replace(/<\/p>$/gi, "")}</p>` : ""}`
-                : `<p>${descHtml.replace(/^<\/?p[^>]*>/gi, "").replace(/<\/p>$/gi, "")}</p>`;
-              return `<li data-open-idx="${flatIdx}" title="Klik untuk baca lengkap">${body}</li>`;
+        if (activeTab === "summary") {
+          tabSummary.classList.add("active");
+          tabCara.classList.remove("active");
+          viewSummary.classList.remove("hidden");
+          viewCara.classList.add("hidden");
+          document.getElementById("docTitle").textContent = currentSummary.title || DEFAULT_SUMMARY.title;
+          document.getElementById("docSubtitle").textContent = currentSummary.subtitle || DEFAULT_SUMMARY.subtitle;
+          const cols = Array.isArray(currentSummary.columns) ? currentSummary.columns : [];
+          viewSummary.innerHTML = cols.map(function (col) {
+            const items = Array.isArray(col.items) ? col.items : [];
+            const itemsHtml = items.map(function (it) {
+              const label = Array.isArray(it) ? it[0] : (it && it.label);
+              const desc = Array.isArray(it) ? it[1] : (it && it.desc);
+              return '<div class="item"><div class="item-label">' + escapeHtml(label) + '</div><div class="item-desc">' + escapeHtml(desc) + '</div></div>';
             }).join("");
-
-          const firstIdx = items.length ? flatItems.findIndex(x => x.ci === ci) : -1;
-          return `
-            <article class="card">
-              <div class="card-head">
-                <h3>${esc(colTitle)}</h3>
-                ${firstIdx >= 0 ? `<button type="button" class="card-open-btn" data-open-idx="${firstIdx}">Lihat Full</button>` : ""}
-              </div>
-              <ul>${lis}</ul>
-            </article>
-          `;
-        }).join("");
-
-        grid.querySelectorAll("[data-open-idx]").forEach(el => {
-          el.onclick = e => {
-            if (e.target.closest("a")) return;
-            openModalAt(Number(el.dataset.openIdx));
-          };
-        });
-
-        if (sourceLabel) document.getElementById("syncNote").textContent = sourceLabel;
-        syncModal();
-      }
-
-      function syncFromGas_(isManual) {
-        const runner = window.google && google.script && google.script.run;
-        if (!runner || typeof runner.getSummaryDoc !== "function") {
-          renderSummaryDoc(currentDoc || DEFAULT_DOC, "Mode lokal / offline");
-          return;
-        }
-
-        if (isManual) document.getElementById("syncNote").textContent = "Menyinkronkan...";
-
-        const tok = getToken_();
-        function onLoaded(res) {
-          const doc = res && res.doc ? res.doc : (res && Array.isArray(res.columns) ? res : null);
-          if (res && res.ok !== false && doc && Array.isArray(doc.columns)) {
-            try { localStorage.setItem(SUM_KEY, JSON.stringify(doc)); } catch (_) {}
-            renderSummaryDoc(doc, "Tersinkron dengan server");
-          } else {
-            renderSummaryDoc(currentDoc || DEFAULT_DOC, "Menggunakan data bawaan");
-          }
-        }
-        function onFailed() {
-          document.getElementById("syncNote").textContent = "Gagal sinkron server (pakai cache/bawaan)";
-        }
-
-        if (tok) {
-          runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc(tok);
+            return '<article class="panel"><h2>' + escapeHtml(col.title || "Bagian") + '</h2>' + itemsHtml + '</article>';
+          }).join("");
         } else {
-          runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc();
+          tabCara.classList.add("active");
+          tabSummary.classList.remove("active");
+          viewCara.classList.remove("hidden");
+          viewSummary.classList.add("hidden");
+          document.getElementById("docTitle").textContent = currentCara.title || DEFAULT_CARA.title;
+          document.getElementById("docSubtitle").textContent = currentCara.subtitle || DEFAULT_CARA.subtitle;
+          const steps = Array.isArray(currentCara.steps) ? currentCara.steps : [];
+          viewCara.innerHTML = steps.map(function (st, idx) {
+            const title = typeof st === "string" ? "Langkah " + (idx + 1) : (st.title || "Langkah " + (idx + 1));
+            const desc = typeof st === "string" ? st : (st.desc || "");
+            return '<article class="step"><div class="step-num">' + (idx + 1) + '</div><div><div class="item-label">' + escapeHtml(title) + '</div><div class="item-desc">' + escapeHtml(desc) + '</div></div></article>';
+          }).join("");
         }
       }
 
-      function bindLiveSync_() {
-        const btnSync = document.getElementById("btnSyncSummary");
-        if (btnSync) btnSync.onclick = () => syncFromGas_(true);
+      document.getElementById("tabSummary").addEventListener("click", function () { activeTab = "summary"; render(); });
+      document.getElementById("tabCara").addEventListener("click", function () { activeTab = "cara"; render(); });
 
-        window.addEventListener("storage", e => {
-          if (e.key !== SUM_KEY || !e.newValue) return;
-          try {
-            const parsed = JSON.parse(e.newValue);
-            const doc = parsed && parsed.doc ? parsed.doc : parsed;
-            if (doc && Array.isArray(doc.columns)) {
-              renderSummaryDoc(doc, "Diperbarui dari editusesummary");
-            }
-          } catch (_) {}
-        });
+      Promise.allSettled([jsonp("getsummarydoc"), jsonp("getcaradoc")]).then(function (results) {
+        const sRes = results[0].status === "fulfilled" ? results[0].value : null;
+        const cRes = results[1].status === "fulfilled" ? results[1].value : null;
+        if (sRes && sRes.ok && sRes.doc && Array.isArray(sRes.doc.columns)) currentSummary = sRes.doc;
+        if (cRes && cRes.ok && cRes.doc && Array.isArray(cRes.doc.steps)) currentCara = cRes.doc;
+        document.getElementById("syncStatus").textContent =
+          ((sRes && sRes.ok) || (cRes && cRes.ok))
+            ? "Tersinkronisasi dengan server (HELWA_SUMMARY_DOC_V1 / HELWA_CARA_DOC_V1)."
+            : "Menampilkan konten bawaan (server belum mengembalikan dokumen kustom).";
+        render();
+      });
 
-        try {
-          if ("BroadcastChannel" in window) {
-            channels = SYNC_CHANNELS.map(name => {
-              const ch = new BroadcastChannel(name);
-              ch.onmessage = ev => {
-                const msg = ev && ev.data;
-                if (msg && msg.key && msg.key !== SUM_KEY) return;
-                const doc = msg && (msg.doc || msg.payload || (Array.isArray(msg.columns) ? msg : null));
-                if (doc && Array.isArray(doc.columns)) {
-                  try { localStorage.setItem(SUM_KEY, JSON.stringify(doc)); } catch (_) {}
-                  renderSummaryDoc(doc, "Diperbarui dari editusesummary");
-                }
-              };
-              return ch;
-            });
-          }
-        } catch (_) {}
-
-        window.addEventListener("beforeunload", () => {
-          channels.forEach(ch => { try { ch.close(); } catch (_) {} });
-        });
-      }
-
-      function initSummaryPwa() {
-        bindModal();
-        bindLiveSync_();
-        try {
-          if (isPwaContext_()) sessionStorage.setItem("helwa_pwa_mode", "1");
-        } catch (_) {}
-
-        document.getElementById("homeLink").href = resolveHomeUrl_();
-        document.getElementById("editSummaryLink").href = buildGasPageUrl_(EDIT_PAGE, {
-          from: "summarypwa",
-          tab: "summary"
-        });
-
-        try {
-          const cached = localStorage.getItem(SUM_KEY);
-          if (cached) renderSummaryDoc(JSON.parse(cached), "Menampilkan cache lokal, menyinkronkan...");
-        } catch (_) {}
-
-        syncFromGas_(false);
-      }
-
-      document.addEventListener("DOMContentLoaded", initSummaryPwa);
+      render();
     })();
   </script>
 </body>
