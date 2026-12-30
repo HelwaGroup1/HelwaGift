@@ -211,9 +211,15 @@
   </style>
 </head>
 <body>
-  <div class="page-wrap" id="pageWrap">
-    <header class="portal-hero">
-      <div class="portal-logo-wrap" id="brandLogoWrap" aria-label="Brand Logo Helwa Group">HG</div>
+  
+      <div class="brand-logo" aria-label="Logo Helwa Group">
+  <img
+    src="./icons/logo-helwa.png"
+    alt="Logo Helwa Group"
+    onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+  >
+  <span class="brand-fallback" style="display:none;">HG</span>
+</div>
 
       <div class="portal-hero-copy">
         <div class="portal-badge">PORTAL INTERNAL</div>
