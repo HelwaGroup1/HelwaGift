@@ -84,14 +84,34 @@
     .portal-logo-wrap {
       position: relative;
       z-index: 1;
+      width: 64px;
+      height: 64px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      padding: 8px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
       flex-shrink: 0;
+      overflow: hidden;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--helwa-gold);
+    }
+
+    .portal-logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-fallback {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--helwa-gold);
@@ -214,9 +234,10 @@
 
   <div class="page-wrap" id="pageWrap">
     <header class="portal-hero">
-      <div class="portal-logo-wrap" id="brandLogoWrap" aria-label="Brand Logo Helwa Group">HG</div>
-
-  
+      <div class="portal-logo-wrap" id="brandLogoWrap" aria-label="Brand Logo Helwa Group">
+        <img id="brandLogoImg" alt="Logo Helwa Group" referrerpolicy="no-referrer">
+        <span class="brand-fallback" id="brandLogoFallback">HG</span>
+      </div>
 
       <div class="portal-hero-copy">
         <div class="portal-badge">PORTAL INTERNAL</div>
@@ -270,6 +291,10 @@
   <script>
     (function () {
       const KEY = "HELWA_SUMMARY_CARDS_V1";
+      const PRIMARY_LOGO_URL = "https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK";
+      const BACKUP_LOGO_URL = "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400";
+      const LOGO_HTML_CANDIDATES = ["./BrandLogopwa.html", "./brandlogopwa.html"];
+
       const params = new URLSearchParams(location.search || "");
       const TOK = (params.get("token") || sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
 
@@ -297,22 +322,61 @@
         }
       }
 
+      function applyLogoSrc(url, storeName) {
+        const img = document.getElementById("brandLogoImg");
+        const fb = document.getElementById("brandLogoFallback");
+        if (!img || !url) return;
+        img.alt = "Logo " + storeName;
+        img.style.display = "block";
+        if (fb) fb.style.display = "none";
+        img.dataset.retried = "";
+        img.src = url;
+      }
+
+      async function initBrandLogo(storeName) {
+        const img = document.getElementById("brandLogoImg");
+        const fb = document.getElementById("brandLogoFallback");
+        if (!img) return;
+
+        img.onload = function () {
+          img.style.display = "block";
+          if (fb) fb.style.display = "none";
+        };
+
+        img.onerror = function () {
+          if (!img.dataset.retried) {
+            img.dataset.retried = "1";
+            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
+            return;
+          }
+          img.style.display = "none";
+          if (fb) fb.style.display = "inline-flex";
+        };
+
+        applyLogoSrc(PRIMARY_LOGO_URL, storeName);
+
+        if (!navigator.onLine) return;
+        for (let i = 0; i < LOGO_HTML_CANDIDATES.length; i++) {
+          try {
+            const res = await fetch(LOGO_HTML_CANDIDATES[i], { cache: "default" });
+            if (!res.ok) continue;
+            const html = await res.text();
+            const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+            if (match && match[1] && !/<\?!=?[\s\S]*?\?>/.test(match[1])) {
+              applyLogoSrc(match[1].trim(), storeName);
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
       function init() {
         syncViewport();
         syncLinks();
 
         const storeName = (window.HELWA_STORE_NAME || localStorage.getItem("helwa_store_name") || "Helwa Group").trim();
         document.title = "Selamat Datang — " + storeName;
-        const logoWrap = document.getElementById("brandLogoWrap");
-        if (logoWrap) {
-          const img = document.createElement("img");
-          img.src = "./brandlogopwa.html";
-          img.alt = "Logo " + storeName;
-          img.style.display = "none";
-          img.onload = function () {
-            // Jika brandlogopwa.html bukan gambar langsung, pertahankan fallback HG
-          };
-        }
+        initBrandLogo(storeName);
 
         try {
           const cached = localStorage.getItem(KEY);
