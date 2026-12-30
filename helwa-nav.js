@@ -204,41 +204,50 @@
     style.id = MOBILE_STYLE_ID;
     style.textContent = `
       @media (max-width: 1180px), (hover: none) and (pointer: coarse) {
-        html, body.helwa-has-bottom-nav {
-          padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+        html.helwa-nav-lock,
+        html.helwa-nav-lock body {
+          overflow-x: clip;
+        }
+
+        html,
+        body.helwa-has-bottom-nav {
+          padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
         }
 
         .helwa-bottom-nav,
         [data-helwa-nav].helwa-bottom-nav,
         nav.helwa-bottom-nav {
           position: fixed !important;
-          inset: auto 0 0 0 !important;
           left: 0 !important;
           right: 0 !important;
           bottom: 0 !important;
           top: auto !important;
-          z-index: 2147483000 !important;
+          z-index: 2147483647 !important;
           display: flex !important;
           flex-direction: row !important;
           flex-wrap: nowrap !important;
           align-items: center !important;
           justify-content: flex-start !important;
           gap: 6px !important;
-          width: 100vw !important;
-          max-width: 100vw !important;
+          width: auto !important;
+          max-width: 100% !important;
           height: auto !important;
           min-height: 56px !important;
           margin: 0 !important;
           padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
           background: rgba(255, 255, 255, 0.98) !important;
+          -webkit-backdrop-filter: blur(12px);
           backdrop-filter: blur(12px);
           border-top: 1px solid rgba(0, 0, 0, 0.14) !important;
           box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12) !important;
           overflow-x: auto !important;
           overflow-y: hidden !important;
           -webkit-overflow-scrolling: touch;
+          overscroll-behavior-x: contain;
           scrollbar-width: none;
-          transform: none !important;
+          transform: translate3d(0, 0, 0) !important;
+          will-change: transform;
+          contain: layout style;
         }
 
         .helwa-bottom-nav::-webkit-scrollbar {
@@ -280,10 +289,44 @@
     }
   }
 
+  function centerActiveItemHorizontally(nav) {
+    if (!nav) return;
+    const activeEl = nav.querySelector('.menu-item.active');
+    if (!activeEl) return;
+    const targetLeft = activeEl.offsetLeft - (nav.clientWidth - activeEl.offsetWidth) / 2;
+    nav.scrollLeft = Math.max(0, targetLeft);
+  }
+
   function syncBottomNavSpacing(containers) {
     if (typeof document === 'undefined' || !document.body) return;
-    const hasNav = containers.some(nav => nav && nav.children && nav.children.length > 0);
+    const isMobile = isMobileOrTabletViewport();
+    const hasNav = isMobile && containers.some(nav => nav && nav.children && nav.children.length > 0);
+    document.documentElement.classList.toggle('helwa-nav-lock', hasNav);
     document.body.classList.toggle('helwa-has-bottom-nav', hasNav);
+  }
+
+  let trackedContainers = [];
+  let portalEnabledGlobal = true;
+  let listenersBound = false;
+
+  function refreshBottomNavViewport() {
+    if (typeof document === 'undefined') return;
+    trackedContainers = trackedContainers.filter(nav => nav && nav.isConnected);
+    trackedContainers.forEach(nav => {
+      portalNavToBodyIfNeeded(nav, portalEnabledGlobal);
+      centerActiveItemHorizontally(nav);
+    });
+    syncBottomNavSpacing(trackedContainers);
+  }
+
+  function bindViewportListeners() {
+    if (listenersBound || typeof global.addEventListener !== 'function') return;
+    listenersBound = true;
+    global.addEventListener('resize', refreshBottomNavViewport, { passive: true });
+    global.addEventListener('orientationchange', refreshBottomNavViewport, { passive: true });
+    if (global.visualViewport) {
+      global.visualViewport.addEventListener('resize', refreshBottomNavViewport, { passive: true });
+    }
   }
 
   function renderMenu(opts) {
@@ -292,8 +335,10 @@
     const roleKey = normalizeRole(cfg.serverRole || cfg.role || getRole(cfg.serverRole));
     const allowedPages = Array.isArray(cfg.allowedPages) && cfg.allowedPages.length ? cfg.allowedPages : getAllowedPages();
     const portalBottomNav = cfg.portalBottomNav !== false;
+    portalEnabledGlobal = portalBottomNav;
 
     ensureMobileBottomNavStyles();
+    bindViewportListeners();
 
     const badge = document.getElementById('roleBadge');
     if (badge) badge.textContent = 'Role: ' + roleKey.toUpperCase();
@@ -334,10 +379,8 @@
         nav.appendChild(a);
       });
 
-      const activeEl = nav.querySelector('.menu-item.active');
-      if (activeEl && typeof activeEl.scrollIntoView === 'function') {
-        activeEl.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
-      }
+      centerActiveItemHorizontally(nav);
+      if (!trackedContainers.includes(nav)) trackedContainers.push(nav);
     });
 
     syncBottomNavSpacing(containers);
