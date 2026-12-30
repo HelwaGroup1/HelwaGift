@@ -3,8 +3,10 @@
 <head>
   <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4fa2">
   <title>Laporan Laba Rugi — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -23,20 +25,25 @@
 
     *, *::before, *::after { box-sizing: border-box; }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--helwa-bg);
       color: var(--helwa-text);
       min-height: 100vh;
     }
 
-    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell { display: flex; min-height: 100vh; max-width: 100%; }
 
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
       background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
       color: #ffffff;
       padding: 18px 14px;
@@ -68,8 +75,8 @@
 
     .brand-logo-wrap img, .brand-logo-wrap svg { width: 100%; height: 100%; object-fit: contain; }
 
-    .brand-logo-fallback {
-      font-size: 13px;
+    .logo-fallback, .brand-logo-fallback {
+      font-size: 12px;
       font-weight: 800;
       color: var(--helwa-gold);
       letter-spacing: 0.04em;
@@ -138,11 +145,12 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
       white-space: nowrap;
+      font-family: inherit;
     }
 
     .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .mobile-header { display: none; }
-    .main-area { flex: 1; padding: 18px; min-width: 0; }
+    .main-area { flex: 1; padding: 18px; min-width: 0; max-width: 100%; }
     .container { max-width: 1120px; margin: 0 auto; }
 
     .card {
@@ -166,6 +174,10 @@
     .top-bar h2 { margin: 0; font-size: 20px; color: var(--helwa-blue-dark); font-weight: 800; }
     .sub { font-size: 12.5px; color: var(--helwa-muted); margin-top: 2px; }
     .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .badge-pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .badge-online { background: #e6f4ea; color: #137333; }
+    .badge-offline { background: #fef3c7; color: #92400e; }
 
     .role-badge {
       background: #e4eefb;
@@ -268,6 +280,7 @@
     .kpi .k-val.pos { color: #059669; }
     .kpi .k-val.neg { color: #dc2626; }
 
+    .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--helwa-border); font-size: 13px; }
     th { text-align: left; background: #f3f7fc; color: var(--helwa-blue-dark); }
@@ -292,6 +305,23 @@
       background: #eff6ff;
       color: #1e40af;
     }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--helwa-blue-dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 1400;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
     .print-header { display: none; margin-bottom: 12px; border-bottom: 2px solid var(--helwa-blue-dark); padding-bottom: 8px; }
 
@@ -321,10 +351,13 @@
         font-size: 12px;
         font-weight: 700;
         white-space: nowrap;
+        cursor: pointer;
       }
       .sidebar {
         position: sticky;
         bottom: 0;
+        top: auto;
+        height: auto;
         z-index: 30;
         width: 100%;
         flex-direction: row;
@@ -371,15 +404,18 @@
     <aside class="sidebar" aria-label="Menu Utama">
       <div>
         <div class="brand-box">
-          <div class="brand-logo-wrap"><span class="brand-logo-fallback">HG</span></div>
+          <div class="brand-logo-wrap">
+            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
+            <span class="logo-fallback" style="display:none;">HG</span>
+          </div>
           <div>
-            <div class="brand-title">HELWA GROUP</div>
+            <div class="brand-title brand-title-text">HELWA GROUP</div>
             <div class="brand-sub">Finance &amp; Cash Flow</div>
           </div>
         </div>
 
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" data-helwa-nav aria-label="Navigasi Utama"></nav>
+        <nav class="menu-list" id="sideNav" data-helwa-nav aria-label="Navigasi Utama"></nav>
       </div>
 
       <div class="sidebar-footer">
@@ -390,8 +426,11 @@
     <main class="main-area">
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
-          <div class="brand-logo-wrap"><span class="brand-logo-fallback">HG</span></div>
-          <span class="mobile-brand-name">HELWA GROUP</span>
+          <div class="brand-logo-wrap">
+            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
+            <span class="logo-fallback" style="display:none;">HG</span>
+          </div>
+          <span class="mobile-brand-name brand-title-text">HELWA GROUP</span>
         </div>
         <button type="button" class="mobile-logout-btn" id="btnLogoutMobile">Keluar</button>
       </header>
@@ -415,6 +454,7 @@
             </div>
 
             <div class="nav-actions">
+              <span class="badge-pill badge-online" id="netBadge">● Online</span>
               <span class="role-badge" id="roleBadge">Role: -</span>
               <button type="button" id="btnPrint">Cetak</button>
               <button type="button" class="primary" id="btnLoad">Muat Ulang</button>
@@ -451,36 +491,63 @@
         </div>
 
         <div class="card" id="reportTableCard">
-          <table>
-            <thead>
-              <tr>
-                <th>Pos Laporan</th>
-                <th class="num">Nominal</th>
-              </tr>
-            </thead>
-            <tbody id="lrBody">
-              <tr><td colspan="2" style="text-align:center;padding:18px;">Memuat laporan laba rugi...</td></tr>
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos Laporan</th>
+                  <th class="num">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="lrBody">
+                <tr><td colspan="2" style="text-align:center;padding:18px;">Memuat laporan laba rugi...</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
   </div>
 
- <script src="./helwa-nav.js"></script>
+  <div class="toast" id="toast"></div>
+
+  <script src="./helwa-nav.js"></script>
   <script>
+    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxyecwrvY8b0vUeasGFDGTFC2qqg-MbmwrFDGwVCYZ-rdrQHys-2QA2oqUhDOELpplh/exec';
+    const EXEC_URL_STORAGE_KEY = 'helwa_exec_url';
+    const OUTLET_ID = 'helwa';
     const APP_URL = '';
     const STORE_NAME = (window.HELWA_STORE_NAME || localStorage.getItem('helwa_store_name') || 'Helwa Group').trim();
+    const BRAND_LOGO_PATH = './BrandLogopwa.html';
+    const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
+    const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const HOME_FALLBACK_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-    const API_ENDPOINT = String(window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || '').trim();
-    const MUTASI_API_URL = String(window.HELWA_MUTASI_URL || API_ENDPOINT || '').trim();
+    const LOGIN_PWA_FILE = './loginpwa.html';
+    const CACHE_KEY = 'helwa_labarugi_cache_v1';
     const SERVER_ROLE = '';
     const SERVER_ALLOWED = [];
 
+    const PAGE_PARAM_MAP = {
+      home: 'home',
+      dashboard: 'dashboard',
+      aruskas: 'aruskas',
+      labarugi: 'labarugi',
+      neraca: 'neraca',
+      useradd: 'useradd',
+      mutasi: 'mutasihelwamart',
+      mutasihelwamart: 'mutasihelwamart',
+      login: 'login'
+    };
+
+    const ALLOWED_PAGES_BY_ROLE = {
+      admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
+      spv: ['mutasi', 'dashboard', 'aruskas'],
+      staff: ['home', 'dashboard', 'mutasi'],
+      cashier: ['dashboard', 'mutasi']
+    };
+
     const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
-    let retryCount_ = 0;
-    const MAX_RETRY_ = 3;
-    let activeRoleKey_ = '';
+    let activeRoleKey_ = 'admin';
 
     const getRunner_ = () => (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
     const getNav_ = () => (window.HelwaNav && typeof window.HelwaNav === 'object') ? window.HelwaNav : null;
@@ -488,6 +555,15 @@
       const nav = getNav_();
       return nav && typeof nav.isGasContext === 'function' ? Boolean(nav.isGasContext()) : Boolean(APP_URL && getRunner_());
     };
+
+    const esc = v => String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    function sanitizeExternalUrl_(u) {
+      const s = String(u || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '#';
+    }
 
     function showBanner(msg, isInfo) {
       const el = document.getElementById('banner');
@@ -504,9 +580,128 @@
       el.textContent = '';
     }
 
-    const esc = v => String(v ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function syncNetBadge() {
+      const badge = document.getElementById('netBadge');
+      if (!badge) return;
+      const online = navigator.onLine;
+      badge.classList.toggle('badge-online', online);
+      badge.classList.toggle('badge-offline', !online);
+      badge.textContent = online ? '● Online' : '● Offline';
+    }
+
+    function applyLogoSrc_(url) {
+      if (!url) return;
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.style.display = '';
+        if (fb) fb.style.display = 'none';
+        img.dataset.retried = '';
+        img.src = url;
+      });
+    }
+
+    async function initLogos() {
+      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME.toUpperCase(); });
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.onerror = function() {
+          if (!img.dataset.retried) {
+            img.dataset.retried = '1';
+            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
+            return;
+          }
+          img.style.display = 'none';
+          if (fb) fb.style.display = 'block';
+        };
+        img.src = PRIMARY_LOGO_URL;
+      });
+      if (!navigator.onLine) return;
+      try {
+        const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
+        if (!res.ok) return;
+        const m = (await res.text()).match(/<img[^>]+src=["']([^"']+)["']/i);
+        if (m && m[1] && !/<\?!=?[\s\S]*?\?>/.test(m[1])) applyLogoSrc_(m[1].trim());
+      } catch (_) {}
+    }
+
+    function getExecBaseUrl_() {
+      try {
+        const fromQuery = new URLSearchParams(window.location.search || '').get('exec_url');
+        if (fromQuery && /^https:\/\//i.test(fromQuery)) {
+          localStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery.trim());
+          sessionStorage.setItem(EXEC_URL_STORAGE_KEY, fromQuery.trim());
+          return fromQuery.trim();
+        }
+      } catch (_) {}
+      try {
+        const saved = (localStorage.getItem(EXEC_URL_STORAGE_KEY) || sessionStorage.getItem(EXEC_URL_STORAGE_KEY) || window.HELWA_API_URL || localStorage.getItem('helwa_api_url') || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec/i.test(saved)) return saved;
+      } catch (_) {}
+      return DEFAULT_EXEC_URL;
+    }
+
+    function callApiJsonp_(action, payload, token) {
+      return new Promise((resolve, reject) => {
+        const cb = '__helwaLrCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Timeout koneksi ke server laba rugi.')); }, 25000);
+        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
+        const url = new URL(getExecBaseUrl_());
+        url.searchParams.set('action', action);
+        url.searchParams.set('outlet_id', OUTLET_ID);
+        if (token) url.searchParams.set('token', token);
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+        });
+        url.searchParams.set('callback', cb);
+        url.searchParams.set('_ts', String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error('JSONP gagal terhubung ke server laba rugi.')); };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function apiCall_(action, payload, token) {
+      const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
+      const baseUrl = getExecBaseUrl_();
+      try {
+        const resp = await fetch(baseUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const text = await resp.text();
+        const trimmed = text.trim();
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) return JSON.parse(trimmed);
+        throw new Error('Respons bukan JSON');
+      } catch (postErr) {
+        try { return await callApiJsonp_(action, payload, token); }
+        catch (jsonpErr) { throw new Error(jsonpErr.message || postErr.message || 'Gagal terhubung ke server.'); }
+      }
+    }
 
     function normalizeRoleKey(role) {
       const nav = getNav_();
@@ -562,27 +757,75 @@
       try { return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim(); } catch (e) { return ''; }
     }
 
+    function buildFallbackUrl_(key, token) {
+      const pwaMap = {
+        home: './index.html',
+        dashboard: './dashboardpwa.html',
+        aruskas: './aruskaspwa.html',
+        labarugi: './labarugipwa.html',
+        neraca: './neracapwa.html',
+        mutasi: './mutasipwa.html',
+        useradd: './useraddpwa.html',
+        login: LOGIN_PWA_FILE
+      };
+      const base = pwaMap[key] || './mutasipwa.html';
+      return token ? `${base}?token=${encodeURIComponent(token)}` : base;
+    }
+
+    function renderFallbackMenu_(container, roleKey, token) {
+      if (!container) return;
+      const allowedSet = new Set(ALLOWED_PAGES_BY_ROLE[roleKey] || ALLOWED_PAGES_BY_ROLE.staff);
+      const stored = readAllowedPages_();
+      const filteredStored = stored.length
+        ? stored.map(p => String(p).toLowerCase() === 'mutasihelwamart' ? 'mutasi' : String(p).toLowerCase())
+        : null;
+      const items = [
+        { key: 'home', label: 'Home', icon: '⌂' },
+        { key: 'dashboard', label: 'Dashboard', icon: '◔' },
+        { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
+        { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
+        { key: 'neraca', label: 'Neraca', icon: '◫' },
+        { key: 'mutasi', label: 'Mutasi', icon: '▤' },
+        { key: 'useradd', label: 'UserAdd', icon: '👤' }
+      ].filter(it => allowedSet.has(it.key) && (!filteredStored || filteredStored.includes(it.key)));
+
+      container.innerHTML = items.map(it => `
+        <a href="${esc(buildFallbackUrl_(it.key, token))}" target="_top" class="menu-item ${it.key === 'labarugi' ? 'active' : ''}">
+          <span>${it.icon}</span>${esc(it.label)}
+        </a>
+      `).join('');
+    }
+
     function renderHelwaMenu_(roleKey, rawRole) {
       const rk = normalizeRoleKey(roleKey || 'admin');
       activeRoleKey_ = rk;
       updateRoleBadge_(rk, rawRole);
 
       const nav = getNav_();
-      const container = document.querySelector('[data-helwa-nav]');
+      const container = document.getElementById('sideNav') || document.querySelector('[data-helwa-nav]');
+      const token = getToken_();
       if (nav && typeof nav.renderMenu === 'function') {
         nav.renderMenu({
           container,
+          el: container,
           activeId: 'labarugi',
           pageKey: 'labarugi',
           serverRole: rk,
           allowedPages: readAllowedPages_(),
-          token: getToken_(),
-          appUrl: APP_URL,
+          token,
+          appUrl: APP_URL || getExecBaseUrl_(),
           preferGas: isGasContext_()
         });
+        if (container) {
+          container.querySelectorAll('a.menu-item').forEach(a => {
+            a.target = '_top';
+            const navId = a.dataset.navId || '';
+            const href = a.getAttribute('href') || '';
+            a.classList.toggle('active', navId === 'labarugi' || href.includes('labarugipwa.html'));
+          });
+        }
       } else if (container) {
-        container.innerHTML = '';
-        showBanner('Modul navigasi helwa-nav.js belum termuat.', true);
+        renderFallbackMenu_(container, rk, token);
       }
 
       const pb = document.getElementById('printBrand');
@@ -626,30 +869,258 @@
 
       const token = getToken_();
       const runner = getRunner_();
-      if (!token || !runner || typeof runner.getSessionInfo !== 'function') return cb(fallbackRole);
+      if (token && runner && typeof runner.getSessionInfo === 'function') {
+        runner
+          .withSuccessHandler(res => {
+            if (res && res.ok && res.user) {
+              const rawRole = res.user.roleKey || res.user.role;
+              const rk = normalizeRoleKey(rawRole);
+              try {
+                sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
+                localStorage.setItem('helwa_user', JSON.stringify(res.user));
+                sessionStorage.setItem('helwa_role', rk);
+                localStorage.setItem('helwa_role', rk);
+                if (Array.isArray(res.allowedPages)) {
+                  sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+                  localStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+                }
+              } catch (e) {}
+              renderHelwaMenu_(rk, rawRole);
+              return cb(rk);
+            }
+            cb(fallbackRole);
+          })
+          .withFailureHandler(() => cb(fallbackRole))
+          .getSessionInfo(token);
+        return;
+      }
 
-      runner
-        .withSuccessHandler(res => {
-          if (res && res.ok && res.user) {
-            const rawRole = res.user.roleKey || res.user.role;
-            const rk = normalizeRoleKey(rawRole);
-            try {
-              sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
-              localStorage.setItem('helwa_user', JSON.stringify(res.user));
-              sessionStorage.setItem('helwa_role', rk);
-              localStorage.setItem('helwa_role', rk);
-              if (Array.isArray(res.allowedPages)) {
-                sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
-                localStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
-              }
-            } catch (e) {}
-            renderHelwaMenu_(rk, rawRole);
-            return cb(rk);
+      if (token && navigator.onLine) {
+        apiCall_('getSessionInfo', {}, token)
+          .then(res => {
+            if (res && res.ok && res.user) {
+              const rawRole = res.user.roleKey || res.user.role;
+              const rk = normalizeRoleKey(rawRole);
+              try {
+                sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
+                localStorage.setItem('helwa_user', JSON.stringify(res.user));
+                sessionStorage.setItem('helwa_role', rk);
+                localStorage.setItem('helwa_role', rk);
+                if (Array.isArray(res.allowedPages)) {
+                  sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+                  localStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+                }
+              } catch (e) {}
+              renderHelwaMenu_(rk, rawRole);
+              return cb(rk);
+            }
+            cb(fallbackRole);
+          })
+          .catch(() => cb(fallbackRole));
+        return;
+      }
+
+      cb(fallbackRole);
+    }
+
+    function setDefaultDates_() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const last = String(new Date(y, now.getMonth() + 1, 0).getDate()).padStart(2, '0');
+      const a = document.getElementById('tglAwal');
+      const b = document.getElementById('tglAkhir');
+      if (a && !a.value) a.value = `${y}-${m}-01`;
+      if (b && !b.value) b.value = `${y}-${m}-${last}`;
+    }
+
+    function populateSelect_(id, list, current) {
+      const el = document.getElementById(id);
+      if (!el || !Array.isArray(list)) return;
+      const frag = document.createDocumentFragment();
+      const def = document.createElement('option');
+      def.value = '';
+      def.textContent = id === 'filterKategori' ? 'Semua Kategori' : 'Semua PIC';
+      frag.appendChild(def);
+      list.forEach(x => {
+        const val = String(x ?? '').trim();
+        if (!val) return;
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        frag.appendChild(opt);
+      });
+      el.replaceChildren(frag);
+      if (current && list.includes(current)) el.value = current;
+    }
+
+    function normalizeLrResponse_(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const d = raw.data && typeof raw.data === 'object' ? raw.data : raw;
+      return {
+        ok: d.ok !== false && raw.ok !== false,
+        message: d.message || raw.message || '',
+        categories: d.categories || d.kategoriOptions || [],
+        pics: d.pics || d.picOptions || [],
+        summary: d.summary || {},
+        sections: Array.isArray(d.sections) ? d.sections : [],
+        rows: Array.isArray(d.rows) ? d.rows : []
+      };
+    }
+
+    function computeLrFromRows_(rows, summary) {
+      let pendapatan = 0, hpp = 0, bebanOps = 0, bebanLain = 0, pendapatanLain = 0;
+      const mapRev = {}, mapHpp = {}, mapOps = {}, mapOther = {};
+
+      (rows || []).forEach(r => {
+        const kat = String(r.category || r.kategori || 'Umum').trim();
+        const pos = `${r.posKategori || ''} ${kat} ${r.posRemark || ''}`.toLowerCase();
+        const masuk = Number(r.masuk || 0);
+        const keluar = Number(r.keluar || 0);
+        if (masuk > 0) {
+          if (/bunga bank|hibah|non.?operasional|pendapatan lain/.test(pos)) {
+            pendapatanLain += masuk;
+            mapOther[kat] = (mapOther[kat] || 0) + masuk;
+          } else {
+            pendapatan += masuk;
+            mapRev[kat] = (mapRev[kat] || 0) + masuk;
           }
-          cb(fallbackRole);
-        })
-        .withFailureHandler(() => cb(fallbackRole))
-        .getSessionInfo(token);
+        }
+        if (keluar > 0) {
+          if (/\bhpp\b|harga pokok|belanja stok|kulakan|pembelian barang/.test(pos)) {
+            hpp += keluar;
+            mapHpp[kat] = (mapHpp[kat] || 0) + keluar;
+          } else if (/pajak|bunga|admin bank|non.?operasional|rugi/.test(pos)) {
+            bebanLain += keluar;
+            mapOther[kat] = (mapOther[kat] || 0) - keluar;
+          } else {
+            bebanOps += keluar;
+            mapOps[kat] = (mapOps[kat] || 0) - keluar;
+          }
+        }
+      });
+
+      const s = summary || {};
+      const rev = Number(s.pendapatan ?? pendapatan);
+      const cogs = Number(s.hpp ?? hpp);
+      const ops = Number(s.labaOperasional ?? s.labaOps ?? (rev - cogs - bebanOps));
+      const net = Number(s.labaBersih ?? (ops + pendapatanLain - bebanLain));
+
+      return {
+        rev, cogs, ops, net,
+        revItems: Object.entries(mapRev).sort((a, b) => b[1] - a[1]),
+        hppItems: Object.entries(mapHpp).sort((a, b) => b[1] - a[1]),
+        opsItems: Object.entries(mapOps).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])),
+        otherItems: Object.entries(mapOther).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+      };
+    }
+
+    function renderLabaRugi_(res, payload) {
+      const tbody = document.getElementById('lrBody');
+      if (!tbody) return;
+
+      if (!res || res.ok === false) {
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:18px;color:#991b1b;">${esc((res && res.message) || 'Gagal memuat laporan laba rugi.')}</td></tr>`;
+        return;
+      }
+
+      const curKat = document.getElementById('filterKategori').value;
+      const curPic = document.getElementById('filterPic').value;
+      populateSelect_('filterKategori', res.categories || [], curKat);
+      populateSelect_('filterPic', res.pics || [], curPic);
+
+      const calc = computeLrFromRows_(res.rows, res.summary);
+      document.getElementById('kpiPendapatan').textContent = money(calc.rev);
+      document.getElementById('kpiHpp').textContent = money(calc.cogs);
+      const elOps = document.getElementById('kpiOps');
+      const elNet = document.getElementById('kpiBersih');
+      elOps.textContent = money(calc.ops);
+      elNet.textContent = money(calc.net);
+      elOps.className = 'k-val ' + (calc.ops < 0 ? 'neg' : 'pos');
+      elNet.className = 'k-val ' + (calc.net < 0 ? 'neg' : 'pos');
+
+      const periodeText = `${payload.startDate || '-'} s/d ${payload.endDate || '-'}`;
+      document.getElementById('metaSub').textContent =
+        `Periode: ${periodeText} | Kategori: ${payload.category || 'Semua'} | PIC: ${payload.pic || 'Semua'}`;
+      document.getElementById('printPeriode').textContent = `Periode: ${periodeText}`;
+      document.getElementById('printTime').textContent = `Dicetak: ${new Date().toLocaleString('id-ID')}`;
+
+      const lines = [];
+      const pushSec = (title, items, totalLabel, totalVal) => {
+        lines.push(`<tr class="sec-row"><td colspan="2">${esc(title)}</td></tr>`);
+        if (items && items.length) {
+          items.forEach(([k, v]) => lines.push(`<tr><td>${esc(k)}</td><td class="num">${money(v)}</td></tr>`));
+        } else {
+          lines.push(`<tr><td style="color:#526882;font-style:italic;">Tidak ada rincian</td><td class="num">${money(0)}</td></tr>`);
+        }
+        lines.push(`<tr class="tot-row"><td>${esc(totalLabel)}</td><td class="num">${money(totalVal)}</td></tr>`);
+      };
+
+      pushSec('PENDAPATAN', calc.revItems, 'Total Pendapatan', calc.rev);
+      pushSec('HARGA POKOK PENJUALAN (HPP)', calc.hppItems, 'Total HPP', calc.cogs);
+      lines.push(`<tr class="tot-row"><td>Laba Kotor</td><td class="num">${money(calc.rev - calc.cogs)}</td></tr>`);
+      pushSec('BEBAN OPERASIONAL', calc.opsItems, 'Laba Operasional', calc.ops);
+      if (calc.otherItems.length) {
+        pushSec('PENDAPATAN / BEBAN LAIN-LAIN', calc.otherItems, 'Saldo Lain-lain', calc.net - calc.ops);
+      }
+      lines.push(`<tr class="grand-row"><td>LABA BERSIH</td><td class="num">${money(calc.net)}</td></tr>`);
+
+      tbody.innerHTML = lines.join('');
+    }
+
+    async function loadLabaRugi() {
+      hideBanner();
+      const btn = document.getElementById('btnLoad');
+      const startDate = document.getElementById('tglAwal').value;
+      const endDate = document.getElementById('tglAkhir').value;
+      if (startDate && endDate && startDate > endDate) {
+        showBanner('Tanggal Awal tidak boleh lebih besar dari Tanggal Akhir.');
+        return;
+      }
+
+      const payload = {
+        startDate,
+        endDate,
+        category: document.getElementById('filterKategori').value,
+        pic: document.getElementById('filterPic').value,
+        token: getToken_()
+      };
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Memuat...'; }
+
+      const runner = getRunner_();
+      try {
+        let res = null;
+        if (runner && typeof runner.getLabaRugiData === 'function') {
+          res = await new Promise((resolve, reject) => {
+            runner
+              .withSuccessHandler(r => resolve(normalizeLrResponse_(r)))
+              .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))))
+              .getLabaRugiData(payload, payload.token);
+          });
+        } else {
+          const raw = await apiCall_('getLabaRugiData', payload, payload.token);
+          res = normalizeLrResponse_(raw);
+        }
+
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), res })); } catch (_) {}
+        renderLabaRugi_(res, payload);
+      } catch (err) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+          if (cached && cached.res) {
+            renderLabaRugi_(cached.res, payload);
+            showBanner('Menampilkan cache offline. ' + (err.message || ''), true);
+            return;
+          }
+        } catch (_) {}
+        const msg = err && err.message ? err.message : 'Gagal memuat laporan laba rugi.';
+        showBanner(msg);
+        document.getElementById('lrBody').innerHTML =
+          `<tr><td colspan="2" style="text-align:center;padding:18px;color:#991b1b;">${esc(msg)}</td></tr>`;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Muat Ulang'; }
+      }
     }
 
     function doLogout() {
@@ -661,16 +1132,30 @@
           sessionStorage.removeItem(k); localStorage.removeItem(k);
         });
       } catch (e) {}
-      const finish = () => { window.top.location.href = HOME_FALLBACK_URL; };
+      const finish = () => {
+        const target = sanitizeExternalUrl_(HOME_FALLBACK_URL || LOGIN_PWA_FILE);
+        try { if (window.top && window.top !== window.self) { window.top.location.href = target; return; } } catch (_) {}
+        window.location.href = target;
+      };
       const runner = getRunner_();
       if (runner && typeof runner.logout === 'function') runner.withSuccessHandler(finish).withFailureHandler(finish).logout(token);
-      else finish();
+      else apiCall_('logout', {}, token).then(finish).catch(finish);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      setDefaultDates_();
+      initLogos();
+      syncNetBadge();
       renderHelwaMenu_(SERVER_ROLE);
+      window.addEventListener('helwa-nav:ready', () => renderHelwaMenu_(activeRoleKey_));
+
       document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
       document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+      document.getElementById('btnLoad').addEventListener('click', loadLabaRugi);
+      ['tglAwal', 'tglAkhir', 'filterKategori', 'filterPic'].forEach(id => {
+        document.getElementById(id).addEventListener('change', loadLabaRugi);
+      });
 
       syncSession_(roleKey => {
         const nav = getNav_();
@@ -693,9 +1178,16 @@
           showBanner('Laporan Laba Rugi khusus untuk role Admin.');
           return;
         }
-        if (typeof loadLabaRugi === 'function') loadLabaRugi();
+        loadLabaRugi();
       });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
     });
+
+    window.addEventListener('online', () => { syncNetBadge(); loadLabaRugi(); });
+    window.addEventListener('offline', syncNetBadge);
   </script>
 </body>
 </html>
