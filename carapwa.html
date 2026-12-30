@@ -92,9 +92,22 @@
 
     .hero p {
       margin: 0;
-      color: rgba(255,255,255,.9);
-      line-height: 1.6;
+      color: rgba(255,255,255,.92);
+      line-height: 1.65;
       white-space: pre-line;
+    }
+
+    .hero code {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+    }
+
+    .hero a {
+      color: #fff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .steps {
@@ -168,7 +181,7 @@
       overflow-wrap: anywhere;
     }
 
-    .card p {
+    .card .card-desc {
       margin: 0;
       color: #526882;
       font-size: 14px;
@@ -179,6 +192,47 @@
       -webkit-line-clamp: 4;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .rich-text strong,
+    .rich-text b {
+      color: #062f63;
+      font-weight: 700;
+    }
+
+    .hero .rich-text strong,
+    .hero .rich-text b,
+    .hero strong,
+    .hero b {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .rich-text code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #eef4fb;
+      color: #062f63;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid #d7e5f5;
+    }
+
+    .rich-text a {
+      color: #0b4fa2;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .rich-text ul,
+    .rich-text ol {
+      margin: 6px 0;
+      padding-left: 20px;
+    }
+
+    .rich-text li {
+      margin: 3px 0;
     }
 
     .sync-status {
@@ -419,8 +473,8 @@
         Cara Penggunaan Portal HelwaGift
       </h1>
 
-      <p id="caraSubtitle">
-        Langkah standar operasional untuk login,
+      <p id="caraSubtitle" class="rich-text">
+        Langkah standar operasional untuk <strong>login</strong>,
         input/edit mutasi, pemeriksaan laporan,
         dan manajemen pengguna.
       </p>
@@ -463,7 +517,7 @@
       </div>
 
       <div class="modal-body">
-        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-desc rich-text" id="modalDesc"></div>
       </div>
 
       <div class="modal-footer">
@@ -506,18 +560,13 @@
     const GAS_URL =
       "https://script.google.com/macros/s/AKfycbwHNT3ZYq2SitXx0ju3TAouvOvZ9ac55id7sg_uqp1bc0qYexkgZbQPqKfgNYEaaS-W5Q/exec";
 
-    /*
-      Ganti ke URL Cloudflare Worker aktif jika tersedia.
-      Jika kosong atau placeholder, fallback otomatis ke GAS_URL (?action=getCaraDoc).
-    */
     const CARA_API_URL = "";
-
     const POLL_INTERVAL_MS = 15000;
 
     const DEFAULT_CARA = {
       title: "Cara Penggunaan Portal HelwaGift",
       subtitle:
-        "Langkah standar operasional untuk login, input/edit mutasi, pemeriksaan laporan, dan manajemen pengguna.",
+        "Langkah standar operasional untuk **login**, input/edit mutasi, pemeriksaan laporan, dan manajemen pengguna.",
       updatedAt: "",
       revision: 0,
       steps: [
@@ -525,25 +574,25 @@
           no: "1",
           title: "Login & Sesi Token",
           desc:
-            "Masuk melalui tombol Login di Home.html. Pastikan parameter token terbawa saat berpindah halaman."
+            "Masuk melalui tombol **Login** di `Home.html`. Pastikan parameter `token` terbawa saat berpindah halaman."
         },
         {
           no: "2",
           title: "Input & Filter Mutasi",
           desc:
-            "Buka Mutasi (MutasiHelwaMart) untuk mencatat kas masuk/keluar, memfilter periode/PIC, atau mengajukan edit/hapus."
+            "Buka **Mutasi** (`MutasiHelwaMart`) untuk mencatat kas masuk/keluar, memfilter periode/PIC, atau mengajukan **edit/hapus**."
         },
         {
           no: "3",
           title: "Cek Laporan Keuangan",
           desc:
-            "Pantau ringkasan di Dashboard, lalu verifikasi detail pada Arus Kas, Laba Rugi, dan Neraca."
+            "Pantau ringkasan di **Dashboard**, lalu verifikasi detail pada *Arus Kas*, *Laba Rugi*, dan *Neraca*."
         },
         {
           no: "4",
           title: "Manajemen User (UserAdd)",
           desc:
-            "Admin mengelola akun staf, peran/role, dan persetujuan akses melalui menu UserAdd."
+            "**Admin** mengelola akun staf, peran/role, dan persetujuan akses melalui menu **UserAdd**."
         }
       ]
     };
@@ -554,6 +603,134 @@
     let channels = [];
     let caraSyncing = false;
     let pollTimer = null;
+
+    /* =====================================
+       SAFE RICH-TEXT FORMATTER & SANITIZER
+    ===================================== */
+
+    const ALLOWED_TAGS = new Set([
+      "STRONG", "B", "EM", "I", "U", "S", "DEL", "CODE", "BR", "A", "UL", "OL", "LI"
+    ]);
+
+    function isSafeUrl(rawUrl) {
+      const val = String(rawUrl || "").trim();
+      if (!val) return false;
+      if (/^(https?:\/\/|mailto:|tel:|#|\.{0,2}\/)/i.test(val)) {
+        return !/^\s*javascript:/i.test(val);
+      }
+      return false;
+    }
+
+    function markdownToSafeHtml(input) {
+      const text = String(input || "");
+      const codeTokens = [];
+
+      // Lindungi inline code agar tidak ikut ter-parse Markdown
+      let out = text.replace(/`([^`\n]+)`/g, function (_, code) {
+        const idx = codeTokens.push(code) - 1;
+        return `@@CODE_${idx}@@`;
+      });
+
+      // Escape karakter HTML dasar
+      out = out
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+      // Izinkan subset tag HTML aman yang sudah di-escape
+      out = out
+        .replace(/&lt;(strong|b|em|i|u|s|del|br)&gt;/gi, "<$1>")
+        .replace(/&lt;\/(strong|b|em|i|u|s|del)&gt;/gi, "</$1>");
+
+      // Link Markdown [teks](url)
+      out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, url) {
+        if (!isSafeUrl(url)) return label;
+        const safeHref = url.replace(/"/g, "&quot;");
+        const external = /^https?:\/\//i.test(url);
+        const rel = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+        return `<a href="${safeHref}"${rel}>${label}</a>`;
+      });
+
+      // Bold, italic, strikethrough
+      out = out
+        .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/~~([^~\n]+)~~/g, "<del>$1</del>")
+        .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+
+      // Kembalikan inline code
+      out = out.replace(/@@CODE_(\d+)@@/g, function (_, idx) {
+        const rawCode = codeTokens[Number(idx)] || "";
+        const escaped = rawCode
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        return `<code>${escaped}</code>`;
+      });
+
+      return out;
+    }
+
+    function sanitizeHtmlFragment(htmlString) {
+      const template = document.createElement("template");
+      template.innerHTML = htmlString;
+
+      const walker = document.createTreeWalker(
+        template.content,
+        NodeFilter.SHOW_ELEMENT,
+        null
+      );
+
+      const toRemove = [];
+      let node = walker.nextNode();
+
+      while (node) {
+        const tag = node.tagName.toUpperCase();
+        if (!ALLOWED_TAGS.has(tag)) {
+          toRemove.push(node);
+        } else {
+          Array.from(node.attributes).forEach(function (attr) {
+            const name = attr.name.toLowerCase();
+            if (tag === "A" && name === "href" && isSafeUrl(attr.value)) {
+              return;
+            }
+            if (tag === "A" && (name === "target" || name === "rel")) {
+              return;
+            }
+            node.removeAttribute(attr.name);
+          });
+          if (tag === "A" && /^https?:\/\//i.test(node.getAttribute("href") || "")) {
+            node.setAttribute("target", "_blank");
+            node.setAttribute("rel", "noopener noreferrer");
+          }
+        }
+        node = walker.nextNode();
+      }
+
+      toRemove.forEach(function (el) {
+        const parent = el.parentNode;
+        if (!parent) return;
+        while (el.firstChild) {
+          parent.insertBefore(el.firstChild, el);
+        }
+        parent.removeChild(el);
+      });
+
+      return template.content;
+    }
+
+    function renderRichText(targetEl, rawText) {
+      if (!targetEl) return;
+      const html = markdownToSafeHtml(rawText);
+      const fragment = sanitizeHtmlFragment(html);
+      targetEl.replaceChildren(fragment);
+    }
+
+    function extractPlainText(rawText) {
+      const temp = document.createElement("div");
+      renderRichText(temp, rawText);
+      return (temp.textContent || "").trim();
+    }
 
     /* =====================================
        NORMALISASI & PERBANDINGAN DOKUMEN
@@ -702,8 +879,12 @@
       document.getElementById("modalNo").textContent = step.no || String(activeStepIndex + 1);
       document.getElementById("modalCounter").textContent =
         "Langkah " + (activeStepIndex + 1) + " dari " + steps.length;
-      document.getElementById("modalTitle").textContent = step.title || "Tanpa Judul";
-      document.getElementById("modalDesc").textContent = step.desc || "";
+
+      const titleEl = document.getElementById("modalTitle");
+      renderRichText(titleEl, step.title || "Tanpa Judul");
+
+      const descEl = document.getElementById("modalDesc");
+      renderRichText(descEl, step.desc || "");
 
       document.getElementById("btnPrevStep").disabled = activeStepIndex <= 0;
       document.getElementById("btnNextStep").disabled = activeStepIndex >= steps.length - 1;
@@ -743,11 +924,13 @@
     async function copyActiveStep() {
       if (!currentDoc || !currentDoc.steps[activeStepIndex]) return;
       const step = currentDoc.steps[activeStepIndex];
+      const plainTitle = extractPlainText(step.title || "");
+      const plainDesc = extractPlainText(step.desc || "");
       const text =
         "Langkah " + (step.no || (activeStepIndex + 1)) +
-        (step.title ? " - " + step.title : "") +
+        (plainTitle ? " - " + plainTitle : "") +
         "\n\n" +
-        (step.desc || "");
+        plainDesc;
 
       const btn = document.getElementById("btnCopyStep");
       try {
@@ -830,13 +1013,14 @@
     ===================================== */
 
     function createStepCard(step, index) {
+      const plainTitle = extractPlainText(step.title || "");
       const card = document.createElement("article");
       card.className = "card";
       card.tabIndex = 0;
       card.setAttribute("role", "button");
       card.setAttribute(
         "aria-label",
-        "Baca lengkap langkah " + (step.no || (index + 1)) + ": " + (step.title || "")
+        "Baca lengkap langkah " + (step.no || (index + 1)) + ": " + plainTitle
       );
 
       const top = document.createElement("div");
@@ -853,14 +1037,17 @@
       top.append(num, hint);
 
       const title = document.createElement("h3");
-      title.textContent = step.title;
+      title.className = "rich-text";
+      renderRichText(title, step.title);
 
-      const desc = document.createElement("p");
-      desc.textContent = step.desc;
+      const desc = document.createElement("div");
+      desc.className = "card-desc rich-text";
+      renderRichText(desc, step.desc);
 
       card.append(top, title, desc);
 
-      card.addEventListener("click", function () {
+      card.addEventListener("click", function (event) {
+        if (event.target.closest("a")) return;
         openStepModal(index, card);
       });
 
@@ -878,10 +1065,15 @@
       const doc = normalizeDoc(raw);
       currentDoc = doc;
 
-      document.getElementById("caraTitle").textContent = doc.title;
-      document.getElementById("caraSubtitle").textContent = doc.subtitle;
-      document.title = doc.title
-        ? `${doc.title} - HelwaGift`
+      const titleEl = document.getElementById("caraTitle");
+      const subtitleEl = document.getElementById("caraSubtitle");
+
+      renderRichText(titleEl, doc.title);
+      renderRichText(subtitleEl, doc.subtitle);
+
+      const plainDocTitle = extractPlainText(doc.title);
+      document.title = plainDocTitle
+        ? `${plainDocTitle} - HelwaGift`
         : "Cara Penggunaan - HelwaGift";
 
       const stepsEl = document.getElementById("caraSteps");
