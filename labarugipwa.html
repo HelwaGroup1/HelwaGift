@@ -105,7 +105,7 @@
 
     .menu-list { display: flex; flex-direction: column; gap: 4px; }
 
-    .sidebar .menu-item {
+    .menu-item {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -119,8 +119,8 @@
       transition: background 0.15s ease;
     }
 
-    .sidebar .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
-    .sidebar .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
+    .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
+    .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
     .sidebar-footer {
       display: flex;
@@ -320,21 +320,7 @@
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
       .brand-box, .menu-label { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
-      .sidebar .menu-item,
-      .sidebar .helwa-bottom-nav .menu-item {
-        flex: 0 0 auto;
-        padding: 7px 10px;
-        font-size: 11.5px;
-        border-radius: 8px;
-        color: rgba(255, 255, 255, 0.92);
-        background: transparent;
-      }
-      .sidebar .menu-item.active,
-      .sidebar .helwa-bottom-nav .menu-item.active {
-        background: #ffffff;
-        color: var(--helwa-blue-dark);
-        font-weight: 800;
-      }
+      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
       .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
       .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
@@ -372,7 +358,7 @@
         </div>
 
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" id="sideNav" data-helwa-nav data-active="labarugi"></nav>
+        <nav class="menu-list" data-helwa-nav></nav>
       </div>
 
       <div class="sidebar-footer">
@@ -468,23 +454,6 @@
   <script>
     const HOME_FALLBACK_URL = 'https://helwagroup1.github.io/HelwaGift/';
     const STORE_NAME = 'Helwa Group';
-
-    const FALLBACK_NAV_ITEMS = [
-      { id: 'home',      label: '⌂ Home',      pwa: './index.html',        roles: ['admin', 'staff'] },
-      { id: 'dashboard', label: '◔ Dashboard', pwa: './dashboardpwa.html', roles: ['admin', 'spv', 'staff', 'cashier'] },
-      { id: 'aruskas',   label: '▥ Arus Kas',  pwa: './aruskaspwa.html',   roles: ['admin', 'spv'] },
-      { id: 'labarugi',  label: '⚖ Laba Rugi', pwa: './labarugipwa.html',  roles: ['admin'] },
-      { id: 'neraca',    label: '◫ Neraca',    pwa: './neracapwa.html',    roles: ['admin'] },
-      { id: 'mutasi',    label: '▤ Mutasi',    pwa: './mutasipwa.html',    roles: ['admin', 'spv', 'staff', 'cashier'] },
-      { id: 'useradd',   label: '👤 UserAdd',  pwa: './useraddpwa.html',   roles: ['admin'] }
-    ];
-
-    const ALLOWED_PAGES_BY_ROLE = {
-      admin: ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
-      spv: ['mutasi', 'dashboard', 'aruskas'],
-      staff: ['home', 'dashboard', 'mutasi'],
-      cashier: ['dashboard', 'mutasi']
-    };
 
     const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
@@ -585,113 +554,33 @@
       return 'staff';
     }
 
-    function getNavItems_() {
-      const nav = window.HelwaNav;
-      if (nav && Array.isArray(nav.items) && nav.items.length) return nav.items;
-      return FALLBACK_NAV_ITEMS;
-    }
-
-    function readStoredAllowedPages_() {
-      try {
-        const raw = sessionStorage.getItem('helwa_allowed_pages') || localStorage.getItem('helwa_allowed_pages');
-        const arr = raw ? JSON.parse(raw) : null;
-        if (Array.isArray(arr) && arr.length) {
-          return arr.map(p => {
-            const k = String(p).toLowerCase();
-            return (k === 'mutasihelwamart' || k === 'mutasi_helwamart') ? 'mutasi' : k;
-          });
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    function getFinalAllowedPages_(roleKey) {
-      const rk = normalizeRoleKey(roleKey);
-      const roleDefault = (ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff).slice();
-      const stored = readStoredAllowedPages_();
-
-      let allowed = stored
-        ? Array.from(new Set([...roleDefault, ...stored.filter(p => (ALLOWED_PAGES_BY_ROLE[rk] || []).includes(p))]))
-        : roleDefault;
-
-      if (rk === 'admin') {
-        ['home', 'dashboard', 'mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'].forEach(p => {
-          if (!allowed.includes(p)) allowed.push(p);
-        });
-      } else if (rk === 'spv') {
-        ['mutasi', 'dashboard', 'aruskas'].forEach(p => {
-          if (!allowed.includes(p)) allowed.push(p);
-        });
-      } else if (rk === 'staff') {
-        ['home', 'dashboard', 'mutasi'].forEach(p => {
-          if (!allowed.includes(p)) allowed.push(p);
-        });
-      } else if (rk === 'cashier') {
-        ['dashboard', 'mutasi'].forEach(p => {
-          if (!allowed.includes(p)) allowed.push(p);
+    async function callApi_(action, payload) {
+      const runner = getRunner_();
+      if (runner && typeof runner[action] === 'function') {
+        return new Promise((resolve, reject) => {
+          runner
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)[action](payload);
         });
       }
-      return allowed;
-    }
 
-    function ensureMutasiMenuItem_(container, rk, token) {
-      if (!container || rk !== 'admin') return;
-      const hasMutasi = container.querySelector('a.menu-item[data-nav-id="mutasi"], a.menu-item[href*="mutasipwa.html"]');
-      if (hasMutasi) return;
-      const item = getNavItems_().find(x => x.id === 'mutasi') || FALLBACK_NAV_ITEMS.find(x => x.id === 'mutasi');
-      const href = `${(item && item.pwa) || './mutasipwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
-      const a = document.createElement('a');
-      a.className = 'menu-item';
-      a.target = '_top';
-      a.dataset.navId = 'mutasi';
-      a.href = href;
-      a.textContent = (item && item.label) || '▤ Mutasi';
-      const anchor = container.querySelector('a.menu-item[data-nav-id="useradd"], a.menu-item[href*="useraddpwa.html"]');
-      if (anchor) anchor.insertAdjacentElement('afterend', a);
-      else container.appendChild(a);
-    }
-
-  function renderRoleMenu_(roleKey) {
-      const rk = normalizeRoleKey(roleKey);
-      const container = document.getElementById('sideNav');
-      if (!container) return;
-      const token = getToken_();
-      const allowedPages = getFinalAllowedPages_(rk);
-      const nav = window.HelwaNav;
-
-      if (nav && typeof nav.renderMenu === 'function') {
-        nav.renderMenu({
-          container,
-          el: container,
-          activeId: 'labarugi',
-          pageKey: 'labarugi',
-          role: rk,
-          serverRole: rk,
-          token,
-          apiUrl: getApiBaseUrl_(),
-          allowedPages,
-          portalBottomNav: false
-        });
-      } else {
-        const allowedSet = new Set(allowedPages);
-        container.innerHTML = getNavItems_()
-          .filter(it => allowedSet.has(it.id))
-          .map(it => {
-            const href = `${it.pwa || './mutasipwa.html'}${token ? '?token=' + encodeURIComponent(token) : ''}`;
-            const activeCls = it.id === 'labarugi' ? ' active' : '';
-            return `<a class="menu-item${activeCls}" target="_top" data-nav-id="${esc(it.id)}" href="${esc(href)}">${esc(it.label)}</a>`;
-          }).join('');
+      const apiUrl = getApiBaseUrl_();
+      if (!apiUrl) {
+        throw new Error('URL Web App GAS (/exec) belum diatur. Simpan URL di localStorage.helwa_api_url atau buka lewat ?api=https://script.google.com/macros/s/.../exec');
       }
 
-      container.querySelectorAll('a.menu-item').forEach(a => {
-        a.target = '_top';
-        const navId = a.dataset.navId || '';
-        const href = a.getAttribute('href') || '';
-        a.classList.toggle('active', navId === 'labarugi' || href.includes('labarugipwa.html'));
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, ...(payload || {}) })
       });
 
-      // Jaga agar Mutasi tetap ada untuk admin meski helwa-nav.js me-render ulang saat refresh
-      ensureMutasiMenuItem_(container, rk, token);
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('Respons server bukan JSON valid (cek izin akses Web App /exec menjadi Anyone atau login).');
+      }
     }
 
     function initDefaultDates_() {
@@ -841,25 +730,8 @@
         'staff'
       );
 
-      const storedUserRaw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
-      let storedRole = '';
-      try {
-        const u = storedUserRaw ? JSON.parse(storedUserRaw) : null;
-        storedRole = (u && (u.roleKey || u.role)) || '';
-      } catch (e) {}
-
-      let roleKey = normalizeRoleKey(
-        storedRole ||
-        (nav && typeof nav.getRole === 'function' ? nav.getRole() : '') ||
-        sessionStorage.getItem('helwa_role') ||
-        localStorage.getItem('helwa_role') ||
-        'admin'
-      );
-
-      
       const badge = document.getElementById('roleBadge');
       if (badge) badge.textContent = 'Role: ' + roleKey.toUpperCase();
-      renderRoleMenu_(roleKey);
 
       const token = getToken_();
       if (token && (getRunner_() || getApiBaseUrl_())) {
@@ -871,9 +743,12 @@
             localStorage.setItem('helwa_user', JSON.stringify(res.user));
             localStorage.setItem('helwa_role', roleKey);
             if (badge) badge.textContent = 'Role: ' + (res.user.role || roleKey.toUpperCase());
-            renderRoleMenu_(roleKey);
           }
         } catch (e) {}
+      }
+
+      if (nav && typeof nav.renderMenu === 'function') {
+        nav.renderMenu({ activeId: 'labarugi', role: roleKey, apiUrl: getApiBaseUrl_() });
       }
 
       if (nav && typeof nav.enforcePageAccess === 'function') {
@@ -923,11 +798,6 @@
       document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
       ['tglAwal', 'tglAkhir', 'filterKategori', 'filterPic'].forEach(id => {
         document.getElementById(id).addEventListener('change', loadLabaRugi);
-      });
-
-      window.addEventListener('helwa-nav:ready', () => {
-        const currentRole = normalizeRoleKey(localStorage.getItem('helwa_role') || 'staff');
-        renderRoleMenu_(currentRole);
       });
 
       syncSessionAndAccess_();
