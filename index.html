@@ -298,20 +298,26 @@
       const params = new URLSearchParams(location.search || "");
       const TOK = (params.get("token") || sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
 
-      function withToken(url) {
-        if (!TOK || !url) return url;
-        return url + (url.indexOf("?") === -1 ? "?" : "&") + "token=" + encodeURIComponent(TOK);
-      }
+     function withToken(url) {
+  if (!TOK || !url) return url;
+  try {
+    const u = new URL(url, location.href);
+    u.searchParams.set("token", TOK);
+    return u.toString();
+  } catch (_) {
+    return url + (url.indexOf("?") === -1 ? "?" : "&") + "token=" + encodeURIComponent(TOK);
+  }
+}
 
-      function syncLinks() {
-        const loginEl = document.getElementById("btnLoginLink");
-        if (loginEl) loginEl.setAttribute("href", withToken("./loginpwa.html"));
+function syncLinks() {
+  const loginEl = document.getElementById("btnLoginLink");
+  if (loginEl) loginEl.setAttribute("href", withToken(loginEl.getAttribute("href") || "./loginpwa.html"));
 
-        document.querySelectorAll("#portalCards a.portal-card[href]").forEach(function (a) {
-          const base = (a.getAttribute("href") || "").split("?")[0];
-          if (base) a.setAttribute("href", withToken(base));
-        });
-      }
+  document.querySelectorAll("#portalCards a.portal-card[href]").forEach(function (a) {
+    const currentHref = a.getAttribute("href");
+    if (currentHref) a.setAttribute("href", withToken(currentHref));
+  });
+}
 
       function syncViewport() {
         const wrap = document.getElementById("pageWrap");
