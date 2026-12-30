@@ -101,7 +101,7 @@
 
     .menu-list { display: flex; flex-direction: column; gap: 4px; }
 
-    .menu-item {
+    .sidebar .menu-item {
       display: flex;
       align-items: center;
       gap: 9px;
@@ -115,8 +115,8 @@
       transition: background 0.15s ease;
     }
 
-    .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
-    .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
+    .sidebar .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
+    .sidebar .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
     .sidebar-footer {
       display: flex;
@@ -365,27 +365,7 @@
       .stats-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .chart-grid, .split-grid { grid-template-columns: 1fr; }
     }
-.helwa-bottom-nav .menu-item {
-  flex: 0 0 auto !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  white-space: nowrap !important;
-  padding: 8px 12px !important;
-  border-radius: 10px !important;
-  font-size: 12px !important;
-  line-height: 1.2 !important;
-  text-decoration: none !important;
-  color: #334155 !important;
-  background: transparent !important;
-  opacity: 1 !important;
-}
 
-.helwa-bottom-nav .menu-item.active {
-  color: #0f172a !important;
-  background: #e2e8f0 !important;
-  font-weight: 600 !important;
-}
     @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
       .main-area { padding: 12px 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
@@ -442,7 +422,21 @@
       .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
       .brand-box, .menu-label { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
-      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+      .sidebar .menu-item,
+      .sidebar .helwa-bottom-nav .menu-item {
+        flex: 0 0 auto;
+        padding: 7px 10px;
+        font-size: 11.5px;
+        border-radius: 8px;
+        color: rgba(255, 255, 255, 0.92);
+        background: transparent;
+      }
+      .sidebar .menu-item.active,
+      .sidebar .helwa-bottom-nav .menu-item.active {
+        background: #ffffff;
+        color: var(--helwa-blue-dark);
+        font-weight: 800;
+      }
       .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
       .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
       .toast { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
