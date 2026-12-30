@@ -12,6 +12,11 @@
     .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .top-link { color: #0b4fa2; font-weight: 700; text-decoration: none; font-size: 14px; }
     .top-link:hover { text-decoration: underline; }
+    .btn-sync {
+      border: 1px solid #c3d7ef; background: #fff; color: #0b4fa2;
+      font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+    }
+    .btn-sync:hover { background: #eef5fc; }
     .btn-edit-summary {
       border: 1px solid #0b4fa2; background: #0b4fa2; color: #fff;
       font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 10px;
@@ -97,6 +102,7 @@
       <a class="top-link" id="homeLink" href="<?= BASE + SEP + 'page=home' ?>" target="_top">← Kembali ke Home</a>
       <div class="top-actions">
         <span class="sync-note" id="syncNote">Memuat ringkasan...</span>
+        <button type="button" class="btn-sync" id="btnSyncSummary">Sinkronkan</button>
         <a class="btn-edit-summary" id="editSummaryLink" href="<?= BASE + SEP + 'page=editusesummary' ?>" target="_top">✎ Edit Summary</a>
       </div>
     </div>
@@ -164,6 +170,8 @@
   <script>
     (function () {
       const SUM_KEY = "HELWA_SUMMARY_DOC_V1";
+      const SYNC_CHANNELS = ["HELWA_SUMMARY_SYNC", "HELWA_PORTAL_SYNC"];
+      const EDIT_PAGE = "editusesummary"; // Sesuaikan dengan key page di doGet() Apps Script
       const ALLOWED_TAGS = new Set(["B", "STRONG", "I", "EM", "U", "UL", "OL", "LI", "BR", "P"]);
       const BASE = <?= JSON.stringify(BASE) ?>;
       const SEP = BASE.indexOf("?") === -1 ? "?" : "&";
@@ -196,6 +204,7 @@
       let currentDoc = JSON.parse(JSON.stringify(DEFAULT_DOC));
       let flatItems = [];
       let activeIndex = -1;
+      let channels = [];
 
       function cleanTok_(raw) {
         const s = String(raw || "").trim();
@@ -431,32 +440,27 @@
         syncModal();
       }
 
-      function getSummaryDoc() {
-        bindModal();
-        document.getElementById("homeLink").href = resolveHomeUrl_();
-        document.getElementById("editSummaryLink").href = buildGasPageUrl_("editusesummary");
-
-        try {
-          const cached = localStorage.getItem(SUM_KEY);
-          if (cached) renderSummaryDoc(JSON.parse(cached), "Menampilkan cache lokal, menyinkronkan...");
-        } catch (_) {}
-
+      function syncFromGas_(isManual) {
         const runner = window.google && google.script && google.script.run;
         if (!runner || typeof runner.getSummaryDoc !== "function") {
-          renderSummaryDoc(DEFAULT_DOC, "Mode lokal / offline");
+          renderSummaryDoc(currentDoc || DEFAULT_DOC, "Mode lokal / offline");
           return;
         }
 
+        if (isManual) document.getElementById("syncNote").textContent = "Menyinkronkan...";
+
         const tok = getToken_();
-        const call = tok ? runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc(tok)
-                         : runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc();
+        const call = tok
+          ? runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc(tok)
+          : runner.withSuccessHandler(onLoaded).withFailureHandler(onFailed).getSummaryDoc();
 
         function onLoaded(res) {
-          if (res && res.ok !== false && res.doc && Array.isArray(res.doc.columns)) {
-            try { localStorage.setItem(SUM_KEY, JSON.stringify(res.doc)); } catch (_) {}
-            renderSummaryDoc(res.doc, "Tersinkron dengan server");
+          const doc = res && res.doc ? res.doc : (res && Array.isArray(res.columns) ? res : null);
+          if (res && res.ok !== false && doc && Array.isArray(doc.columns)) {
+            try { localStorage.setItem(SUM_KEY, JSON.stringify(doc)); } catch (_) {}
+            renderSummaryDoc(doc, "Tersinkron dengan server");
           } else {
-            renderSummaryDoc(DEFAULT_DOC, "Menggunakan data bawaan");
+            renderSummaryDoc(currentDoc || DEFAULT_DOC, "Menggunakan data bawaan");
           }
         }
 
@@ -465,6 +469,56 @@
         }
 
         void call;
+      }
+
+      function bindLiveSync_() {
+        const btnSync = document.getElementById("btnSyncSummary");
+        if (btnSync) btnSync.onclick = () => syncFromGas_(true);
+
+        window.addEventListener("storage", e => {
+          if (e.key !== SUM_KEY || !e.newValue) return;
+          try {
+            const parsed = JSON.parse(e.newValue);
+            if (parsed && Array.isArray(parsed.columns)) {
+              renderSummaryDoc(parsed, "Diperbarui dari editor");
+            }
+          } catch (_) {}
+        });
+
+        try {
+          if ("BroadcastChannel" in window) {
+            channels = SYNC_CHANNELS.map(name => {
+              const ch = new BroadcastChannel(name);
+              ch.onmessage = ev => {
+                const msg = ev && ev.data;
+                const doc = msg && (msg.doc || msg.payload || msg);
+                if (doc && Array.isArray(doc.columns)) {
+                  try { localStorage.setItem(SUM_KEY, JSON.stringify(doc)); } catch (_) {}
+                  renderSummaryDoc(doc, "Diperbarui dari editor");
+                }
+              };
+              return ch;
+            });
+          }
+        } catch (_) {}
+
+        window.addEventListener("beforeunload", () => {
+          channels.forEach(ch => { try { ch.close(); } catch (_) {} });
+        });
+      }
+
+      function getSummaryDoc() {
+        bindModal();
+        bindLiveSync_();
+        document.getElementById("homeLink").href = resolveHomeUrl_();
+        document.getElementById("editSummaryLink").href = buildGasPageUrl_(EDIT_PAGE);
+
+        try {
+          const cached = localStorage.getItem(SUM_KEY);
+          if (cached) renderSummaryDoc(JSON.parse(cached), "Menampilkan cache lokal, menyinkronkan...");
+        } catch (_) {}
+
+        syncFromGas_(false);
       }
 
       document.addEventListener("DOMContentLoaded", getSummaryDoc);
