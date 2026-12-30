@@ -43,7 +43,7 @@
       padding: 18px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 16px;
     }
 
@@ -122,32 +122,6 @@
     .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
     .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
-    .sidebar-footer {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-    }
-
-    .logout-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 12.5px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
     .mobile-header { display: none; }
     .main-area { flex: 1; padding: 18px; min-width: 0; }
     .container { max-width: 1120px; margin: 0 auto; }
@@ -203,21 +177,20 @@
     button.primary:hover { background: var(--helwa-blue-dark); }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
 
-.filter-grid {
+    /* Filter 1 baris sejajar otomatis menyesuaikan layar */
+    .filter-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(118px, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(6px, 1vw, 10px);
       margin-bottom: 12px;
       width: 100%;
     }
 
-    .field {
-      min-width: 0;
-    }
+    .field { min-width: 0; }
 
     .field label {
       display: block;
-      font-size: 11px;
+      font-size: clamp(9.5px, 1.05vw, 11.5px);
       font-weight: 700;
       color: var(--helwa-muted);
       margin-bottom: 4px;
@@ -230,39 +203,14 @@
     .field select {
       width: 100%;
       min-width: 0;
-      padding: 7px 8px;
+      padding: clamp(6px, 0.75vw, 8px) clamp(6px, 0.85vw, 10px);
       border: 1px solid var(--helwa-border);
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: clamp(10.5px, 1.15vw, 13px);
       color: var(--helwa-text);
       background: #ffffff;
       font-family: inherit;
     }
-
-    @media (max-width: 820px) {
-      .filter-card {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px;
-      }
-      .filter-grid {
-        grid-template-columns: repeat(4, minmax(116px, 1fr));
-        min-width: 480px;
-        gap: 6px;
-      }
-      .field label { font-size: 10px; }
-      .field input, .field select { font-size: 11.5px; padding: 6px 6px; }
-    }
-
-    @media (max-width: 520px) {
-      .filter-grid {
-        grid-template-columns: repeat(4, minmax(104px, 1fr));
-        min-width: 424px;
-      }
-    }
-
-
-
 
     .kpi-grid {
       display: grid;
@@ -276,7 +224,7 @@
       border: 1px solid var(--helwa-border);
       background: #f8fbff;
       border-radius: clamp(8px, 1vw, 12px);
-      padding: clamp(8px, 1.2vw, 14px);
+      padding: clamp(7px, 1.1vw, 14px);
       min-width: 0;
       display: flex;
       flex-direction: column;
@@ -285,7 +233,7 @@
     }
 
     .kpi .k-label {
-      font-size: clamp(8.5px, 1.05vw, 11.5px);
+      font-size: clamp(8px, 1vw, 11.5px);
       color: var(--helwa-muted);
       font-weight: 700;
       text-transform: uppercase;
@@ -296,13 +244,13 @@
     }
 
     .kpi .k-val {
-      font-size: clamp(10px, 1.65vw, 18px);
+      font-size: clamp(9.5px, 1.55vw, 18px);
       font-weight: 800;
       color: var(--helwa-blue-dark);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis;
+      text-overflow: clip;
       line-height: 1.25;
       max-width: 100%;
     }
@@ -342,10 +290,6 @@
       }
       .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .mobile-brand .brand-logo-wrap { width: 34px; height: 34px; border-radius: 8px; }
-      .mobile-logout-btn {
-        padding: 6px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.16);
-        color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28); font-size: 12px; font-weight: 700;
-      }
       .sidebar {
         position: sticky; bottom: 0; z-index: 30; width: 100%; flex-direction: row;
         align-items: center; justify-content: flex-start; gap: 6px; padding: 8px 10px;
@@ -356,19 +300,17 @@
       .brand-box, .menu-label { display: none; }
       .menu-list { flex-direction: row; align-items: center; gap: 6px; }
       .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
-      .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
-      .logout-btn { width: auto; padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
 
-    @media (max-width: 820px) { .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
-      .card { padding: 13px 12px; }
-      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-      .kpi { padding: 7px 6px; border-radius: 8px; }
-      .kpi .k-label { font-size: 8px; letter-spacing: 0; }
-      .kpi .k-val { font-size: 10.5px; }
+      .card { padding: 12px 10px; }
+      .filter-grid { gap: 4px; }
+      .field label { font-size: 8.5px; }
+      .field input, .field select { font-size: 9.5px; padding: 5px 4px; }
+      .kpi-grid { gap: 4px; }
+      .kpi { padding: 6px 5px; border-radius: 8px; }
+      .kpi .k-label { font-size: 7.5px; letter-spacing: 0; }
     }
-    @media (max-width: 520px) { .filter-grid { grid-template-columns: 1fr; } }
 
     @media print {
       body { background: #ffffff; padding: 0; }
@@ -385,7 +327,7 @@
     <aside class="sidebar" aria-label="Menu Utama">
       <div>
         <div class="brand-box">
-          <div class="brand-logo-wrap" id="brandLogoSide">HG</div>
+          <div class="brand-logo-wrap" id="brandLogoSide" data-brand-logo>HG</div>
           <div>
             <div class="brand-title">HELWA GROUP</div>
             <div class="brand-sub">Finance &amp; Cash Flow</div>
@@ -393,21 +335,16 @@
         </div>
 
         <div class="menu-label">Menu Utama</div>
-        <nav class="menu-list" data-helwa-nav></nav>
-      </div>
-
-      <div class="sidebar-footer">
-        <button type="button" class="logout-btn" id="btnLogoutSide">↪ Logout</button>
+        <nav class="menu-list" id="sideNav" data-helwa-nav data-active="labarugi"></nav>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
-          <div class="brand-logo-wrap" id="brandLogoMobile">HG</div>
+          <div class="brand-logo-wrap" id="brandLogoMobile" data-brand-logo>HG</div>
           <span class="mobile-brand-name">HELWA GROUP</span>
         </div>
-        <button type="button" class="mobile-logout-btn" id="btnLogoutMobile">Keluar</button>
       </header>
 
       <div class="container">
@@ -438,11 +375,11 @@
           <div class="filter-card">
             <div class="filter-grid">
               <div class="field">
-                <label for="tglAwal">Tanggal Awal</label>
+                <label for="tglAwal">StartDate</label>
                 <input type="date" id="tglAwal">
               </div>
               <div class="field">
-                <label for="tglAkhir">Tanggal Akhir</label>
+                <label for="tglAkhir">EndDate</label>
                 <input type="date" id="tglAkhir">
               </div>
               <div class="field">
@@ -488,7 +425,7 @@
   <script src="./helwa-nav.js"></script>
   <script>
     const HOME_FALLBACK_URL = 'https://helwagroup1.github.io/HelwaGift/';
-    const STORE_NAME = 'Helwa Group';
+    const DEFAULT_BRAND_LOGO = './brandlogo.png';
 
     const money = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
 
@@ -524,6 +461,50 @@
         if (/^https:\/\/script\.google\.com\//i.test(u)) return u;
       }
       return '';
+    }
+
+    function resolveBrandLogo_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const qLogo = (q.get('logo') || q.get('brandLogo') || '').trim();
+        if (qLogo) {
+          localStorage.setItem('helwa_brand_logo', qLogo);
+          return qLogo;
+        }
+      } catch (e) {}
+
+      const nav = window.HelwaNav;
+      const candidate = (
+        window.HELWA_BRAND_LOGO ||
+        (nav && (nav.brandLogo || nav.logoUrl)) ||
+        localStorage.getItem('helwa_brand_logo') ||
+        sessionStorage.getItem('helwa_brand_logo') ||
+        DEFAULT_BRAND_LOGO
+      );
+      return String(candidate || '').trim();
+    }
+
+    function applyBrandLogo_(logoSrc) {
+      const src = String(logoSrc || resolveBrandLogo_() || '').trim();
+      const targets = document.querySelectorAll('[data-brand-logo], #brandLogoSide, #brandLogoMobile');
+      targets.forEach(el => {
+        if (!src) {
+          el.textContent = 'HG';
+          return;
+        }
+        if (/^<svg[\s>]/i.test(src)) {
+          el.innerHTML = src;
+          return;
+        }
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = 'Logo Helwa Group';
+        img.addEventListener('error', () => {
+          el.textContent = 'HG';
+        }, { once: true });
+        el.innerHTML = '';
+        el.appendChild(img);
+      });
     }
 
     function redirectTop_(url) {
@@ -647,8 +628,8 @@
       if (avail <= 0) return;
       let size = parseFloat(window.getComputedStyle(el).fontSize) || 18;
       let guard = 0;
-      while (el.scrollWidth > avail && size > 8.5 && guard < 28) {
-        size = Math.max(8.5, size - 0.6);
+      while (el.scrollWidth > avail && size > 6.5 && guard < 40) {
+        size = Math.max(6.5, size - 0.5);
         el.style.fontSize = size.toFixed(1) + 'px';
         guard += 1;
       }
@@ -672,6 +653,10 @@
     }
 
     function renderLabaRugi_(res) {
+      if (res && (res.brandLogo || res.logoUrl)) {
+        applyBrandLogo_(res.brandLogo || res.logoUrl);
+      }
+
       const pendapatan = Number(res.pendapatan || 0);
       const hpp = Number(res.hpp || 0);
       const labaKotor = Number(res.labaKotor ?? (pendapatan - hpp));
@@ -778,12 +763,21 @@
             localStorage.setItem('helwa_user', JSON.stringify(res.user));
             localStorage.setItem('helwa_role', roleKey);
             if (badge) badge.textContent = 'Role: ' + (res.user.role || roleKey.toUpperCase());
+            if (res.user.brandLogo || res.brandLogo) {
+              applyBrandLogo_(res.user.brandLogo || res.brandLogo);
+            }
           }
         } catch (e) {}
       }
 
       if (nav && typeof nav.renderMenu === 'function') {
-        nav.renderMenu({ activeId: 'labarugi', role: roleKey, apiUrl: getApiBaseUrl_() });
+        nav.renderMenu({
+          container: document.getElementById('sideNav'),
+          activeId: 'labarugi',
+          role: roleKey,
+          apiUrl: getApiBaseUrl_(),
+          portalBottomNav: false
+        });
       }
 
       if (nav && typeof nav.enforcePageAccess === 'function') {
@@ -801,23 +795,8 @@
       loadLabaRugi();
     }
 
-    async function doLogout() {
-      const nav = window.HelwaNav;
-      const dest = (localStorage.getItem('helwa_logout_url') || HOME_FALLBACK_URL).trim();
-      const token = getToken_();
-      try { await callApi_('logout', token); } catch (e) {}
-      if (nav && typeof nav.logout === 'function') {
-        nav.logout(dest);
-        return;
-      }
-      ['helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
-        sessionStorage.removeItem(k);
-        localStorage.removeItem(k);
-      });
-      redirectTop_(dest);
-    }
-
     window.addEventListener('DOMContentLoaded', () => {
+      applyBrandLogo_();
       initDefaultDates_();
       fitAllKpiNominals_();
 
@@ -829,8 +808,6 @@
 
       document.getElementById('btnLoad').addEventListener('click', loadLabaRugi);
       document.getElementById('btnPrint').addEventListener('click', () => window.print());
-      document.getElementById('btnLogoutSide').addEventListener('click', doLogout);
-      document.getElementById('btnLogoutMobile').addEventListener('click', doLogout);
       ['tglAwal', 'tglAkhir', 'filterKategori', 'filterPic'].forEach(id => {
         document.getElementById(id).addEventListener('change', loadLabaRugi);
       });
