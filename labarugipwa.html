@@ -37,7 +37,13 @@
       padding-bottom: 0 !important;
     }
 
-    .app-shell { display: flex; min-height: 100vh; }
+    .app-shell { display: flex; min-height: auto; }
+    .main-area { flex: 1; padding: 18px 18px 0; min-width: 0; }
+    .card:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+    }
 
     .sidebar {
       width: var(--sidebar-width);
@@ -127,7 +133,6 @@
     .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
     .mobile-header { display: none; }
-    .main-area { flex: 1; padding: 18px; min-width: 0; }
     .container { max-width: 1120px; margin: 0 auto; }
 
     .card {
@@ -139,7 +144,7 @@
       margin-bottom: 14px;
     }
 
-    .card:last-child { margin-bottom: 0; }
+    
 
     .top-bar {
       display: flex;
@@ -285,9 +290,24 @@
 
     .print-header { display: none; margin-bottom: 12px; border-bottom: 2px solid var(--helwa-blue-dark); padding-bottom: 8px; }
 
-    @media (max-width: 860px) {
+ @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 0; }
-      .main-area { padding: 12px 12px 64px; }
+      .main-area { padding: 12px 12px 56px; }
+      .card:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        overflow: hidden;
+      }
+    }
+
+    
+.card:last-child table,
+    .card:last-child tbody,
+    .card:last-child .grand-row,
+    .card:last-child .grand-row td {
+      margin-bottom: 0;
+    }
+      
       .mobile-header {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
