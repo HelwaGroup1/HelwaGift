@@ -3,196 +3,518 @@
 <head>
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Cara Penggunaan — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+
   <?!= include('Styles'); ?>
+
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f7faff; color: #1c2430; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 56px; }
-    .hero { background: linear-gradient(135deg, #062b63 0%, #0b4fa2 62%, #1463bd 100%); color: #fff; border-radius: 20px; padding: 28px 32px; }
-    .hero h1 { margin: 0 0 8px; font-size: 28px; }
-    .hero p { margin: 0; color: rgba(255,255,255,.9); }
-    .steps { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .card { background: #fff; border: 1px solid #d3e1f1; border-radius: 16px; padding: 20px; }
-    .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: #e9f1fb; color: #0b4fa2; font-weight: 800; margin-bottom: 10px; }
-    .card h3 { margin: 0 0 6px; color: #062f63; font-size: 16px; }
-    .card p { margin: 0; color: #526882; font-size: 14px; line-height: 1.6; }
-    .top-link { display: inline-block; margin-bottom: 14px; color: #0b4fa2; font-weight: 700; text-decoration: none; }
-    .top-link:hover { text-decoration: underline; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f7faff;
+      color: #1c2430;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #062b63 0%, #0b4fa2 62%, #1463bd 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 28px 32px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,.9);
+    }
+
+    .steps {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #d3e1f1;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #e9f1fb;
+      color: #0b4fa2;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      color: #062f63;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 0;
+      color: #526882;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .top-link {
+      display: inline-block;
+      margin-bottom: 14px;
+      color: #0b4fa2;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .top-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .wrap {
+        padding: 18px 14px 36px;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      .hero h1 {
+        font-size: 23px;
+      }
+
+      .steps {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
+
 <body>
+
   <?
-   
     var PWA_HOME = "https://helwagroup1.github.io/HelwaGift/";
   ?>
+
   <div class="wrap">
-    <a class="top-link" id="homeLink" href="index.html"">← Kembali ke Home</a>
+
+    <a class="top-link" id="homeLink" href="index.html">
+      ← Kembali ke Home
+    </a>
+
     <header class="hero">
-      <h1>Cara Penggunaan Portal HelwaGift</h1>
-      <p>Langkah standar operasional untuk login, input/edit mutasi, pemeriksaan laporan, dan manajemen pengguna.</p>
+      <h1 id="caraTitle">Cara Penggunaan Portal HelwaGift</h1>
+
+      <p id="caraSubtitle">
+        Langkah standar operasional untuk login, input/edit mutasi,
+        pemeriksaan laporan, dan manajemen pengguna.
+      </p>
     </header>
 
-    <section class="steps">
+    <section class="steps" id="caraSteps">
+
       <article class="card">
         <div class="num">1</div>
         <h3>Login &amp; Sesi Token</h3>
-        <p>Masuk melalui tombol <strong>Login</strong> di <code>index.html</code> / <code>Home.html</code>. Pastikan parameter <code>token</code> terbawa saat berpindah halaman.</p>
+        <p>
+          Masuk melalui tombol <strong>Login</strong> di
+          <code>index.html</code> / <code>Home.html</code>.
+          Pastikan parameter <code>token</code> terbawa saat berpindah halaman.
+        </p>
       </article>
+
       <article class="card">
         <div class="num">2</div>
         <h3>Input &amp; Filter Mutasi</h3>
-        <p>Buka <strong>Mutasi</strong> (<code>mutasipwa.html</code>) untuk mencatat kas masuk/keluar, memfilter periode/PIC, atau mengajukan edit/hapus.</p>
+        <p>
+          Buka <strong>Mutasi</strong> (<code>mutasipwa.html</code>)
+          untuk mencatat kas masuk/keluar, memfilter periode/PIC,
+          atau mengajukan edit/hapus.
+        </p>
       </article>
+
       <article class="card">
         <div class="num">3</div>
         <h3>Cek Laporan Keuangan</h3>
-        <p>Pantau ringkasan di <strong>Dashboard</strong>, lalu verifikasi detail pada <strong>Arus Kas</strong>, <strong>Laba Rugi</strong>, dan <strong>Neraca</strong>.</p>
+        <p>
+          Pantau ringkasan di <strong>Dashboard</strong>,
+          lalu verifikasi detail pada <strong>Arus Kas</strong>,
+          <strong>Laba Rugi</strong>, dan <strong>Neraca</strong>.
+        </p>
       </article>
+
       <article class="card">
         <div class="num">4</div>
         <h3>Manajemen User (UserAdd)</h3>
-        <p>Admin mengelola akun staf, peran/role, dan persetujuan akses melalui menu <strong>UserAdd</strong>.</p>
+        <p>
+          Admin mengelola akun staf, peran/role,
+          dan persetujuan akses melalui menu <strong>UserAdd</strong>.
+        </p>
       </article>
+
     </section>
+
   </div>
+
   <script>
-(function () {
-  const KEY = "HELWA_CARA_DOC_V1";
-  const BASE = <?= JSON.stringify(BASE) ?>;
-  const SEP = BASE.indexOf("?") === -1 ? "?" : "&";
-  const TOK = <?= JSON.stringify(TOK) ?>;
-  const PWA_HOME = <?= JSON.stringify(PWA_HOME) ?>;
+  (function () {
+    "use strict";
 
-  function cleanTok_(raw) {
-    const s = String(raw || "").trim();
-    if (!s || s === "null" || s === "undefined") return "";
-    return s.replace(/[^\w.\-~]/g, "");
-  }
+    const KEY = "HELWA_CARA_DOC_V1";
 
-  function getToken_() {
-    try {
-      const q = cleanTok_(new URLSearchParams(location.search || "").get("token") || "");
-      if (q) return q;
-    } catch (_) {}
-    if (TOK) {
-      const cleaned = cleanTok_(TOK);
-      if (cleaned) return cleaned;
-    }
-    try {
-      return cleanTok_(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "");
-    } catch (_) {
-      return "";
-    }
-  }
+    const BASE = <?!= JSON.stringify(typeof BASE !== "undefined" ? BASE : "") ?>;
+    const TOK = <?!= JSON.stringify(typeof TOK !== "undefined" ? TOK : "") ?>;
+    const PWA_HOME = <?!= JSON.stringify(PWA_HOME) ?>;
 
-  function isPwaContext_() {
-    try {
-      const qs = new URLSearchParams(location.search || "");
-      const flag = (qs.get("pwa") || qs.get("source") || qs.get("mode") || "").toLowerCase();
-      if (flag === "1" || flag === "true" || flag === "pwa") {
-        sessionStorage.setItem("helwa_pwa_mode", "1");
-        return true;
+    let currentDoc = null;
+
+    /* =====================================
+       TOKEN
+    ===================================== */
+
+    function cleanTok_(raw) {
+      const s = String(raw || "").trim();
+
+      if (!s || s === "null" || s === "undefined") {
+        return "";
       }
-      if (flag === "appscript" || flag === "gas" || flag === "exec") {
-        sessionStorage.removeItem("helwa_pwa_mode");
-        return false;
-      }
-    } catch (_) {}
 
-    try {
-      if (sessionStorage.getItem("helwa_pwa_mode") === "1" || localStorage.getItem("helwa_pwa_mode") === "1") {
-        return true;
-      }
-    } catch (_) {}
-
-    try {
-      const host = String(location.hostname || "").toLowerCase();
-      if (host.endsWith("github.io")) return true;
-      const ref = String(document.referrer || "").toLowerCase();
-      if (ref.indexOf("helwagroup1.github.io/helwagift") !== -1) return true;
-    } catch (_) {}
-
-    try {
-      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true;
-    } catch (_) {}
-
-    return false;
-  }
-
-  function resolveHomeUrl_() {
-    const tok = getToken_();
-    if (isPwaContext_()) {
-      const base = PWA_HOME || "./index.html";
-      const sep = base.indexOf("?") === -1 ? "?" : "&";
-      return tok ? base + sep + "token=" + encodeURIComponent(tok) : base;
-    }
-    const gasHome = BASE + SEP + "page=home";
-    return tok ? gasHome + "&token=" + encodeURIComponent(tok) : gasHome;
-  }
-
-  function applyCaraKeepLayout(doc) {
-    if (!doc) return;
-
-    const hero = document.querySelector(".hero, header, .page-header") || document;
-    const titleEl = hero.querySelector("h1, h2");
-    const subEl = hero.querySelector("p");
-    if (titleEl && doc.title) titleEl.textContent = doc.title;
-    if (subEl && doc.subtitle) subEl.textContent = doc.subtitle;
-
-    if (!Array.isArray(doc.steps) || !doc.steps.length) return;
-
-    const cards = Array.from(
-      document.querySelectorAll("#caraSteps > *, .steps-grid > *, .cara-steps > *, .step-card, .step, .card")
-    ).filter(function (el, idx, arr) {
-      return arr.indexOf(el) === idx && el.querySelector("h3, h4, p");
-    });
-
-    doc.steps.forEach(function (step, i) {
-      const card = cards[i];
-      if (!card || !step) return;
-
-      const noEl = card.querySelector(".step-no, .num, .badge, .no, [class*='step-num'], [class*='no']");
-      const hEl = card.querySelector("h3, h4");
-      const pEl = card.querySelector("p");
-
-      if (noEl && step.no != null && String(step.no).trim() !== "") {
-        noEl.textContent = String(step.no).trim();
-      }
-      if (hEl && step.title != null) hEl.textContent = String(step.title);
-      if (pEl && step.desc != null) pEl.textContent = String(step.desc);
-    });
-  }
-
-  function init() {
-    const homeLink = document.getElementById("homeLink");
-    if (homeLink) {
-      homeLink.href = resolveHomeUrl_();
+      return s.replace(/[^\w.\-~]/g, "");
     }
 
-    try {
-      const cached = localStorage.getItem(KEY);
-      if (cached) applyCaraKeepLayout(JSON.parse(cached));
-    } catch (_) {}
+    function getToken_() {
+      try {
+        const params = new URLSearchParams(location.search || "");
+        const queryToken = cleanTok_(params.get("token"));
 
-    const runner = window.google && google.script && google.script.run;
-    if (!runner || typeof runner.getCaraDoc !== "function") return;
+        if (queryToken) return queryToken;
+      } catch (_) {}
 
-    runner
-      .withSuccessHandler(function (res) {
-        if (!res || res.ok === false || !res.doc) return;
-        try { localStorage.setItem(KEY, JSON.stringify(res.doc)); } catch (_) {}
-        applyCaraKeepLayout(res.doc);
-      })
-      .withFailureHandler(function () {})
-      .getCaraDoc();
-  }
+      const templateToken = cleanTok_(TOK);
+      if (templateToken) return templateToken;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
-</script>
+      try {
+        return cleanTok_(
+          sessionStorage.getItem("helwa_token") ||
+          localStorage.getItem("helwa_token") ||
+          ""
+        );
+      } catch (_) {
+        return "";
+      }
+    }
+
+    /* =====================================
+       DETEKSI PWA
+    ===================================== */
+
+    function isPwaContext_() {
+      try {
+        const qs = new URLSearchParams(location.search || "");
+
+        const flag = (
+          qs.get("pwa") ||
+          qs.get("source") ||
+          qs.get("mode") ||
+          ""
+        ).toLowerCase();
+
+        if (["1", "true", "pwa"].includes(flag)) {
+          sessionStorage.setItem("helwa_pwa_mode", "1");
+          return true;
+        }
+
+        if (["appscript", "gas", "exec"].includes(flag)) {
+          sessionStorage.removeItem("helwa_pwa_mode");
+          return false;
+        }
+      } catch (_) {}
+
+      try {
+        if (
+          sessionStorage.getItem("helwa_pwa_mode") === "1" ||
+          localStorage.getItem("helwa_pwa_mode") === "1"
+        ) {
+          return true;
+        }
+      } catch (_) {}
+
+      try {
+        const host = String(location.hostname || "").toLowerCase();
+        const ref = String(document.referrer || "").toLowerCase();
+
+        if (host.endsWith("github.io")) return true;
+
+        if (ref.includes("helwagroup1.github.io/helwagift")) {
+          return true;
+        }
+      } catch (_) {}
+
+      try {
+        if (
+          window.matchMedia &&
+          window.matchMedia("(display-mode: standalone)").matches
+        ) {
+          return true;
+        }
+      } catch (_) {}
+
+      return false;
+    }
+
+    /* =====================================
+       NAVIGASI HOME
+    ===================================== */
+
+    function resolveHomeUrl_() {
+      const token = getToken_();
+
+      if (isPwaContext_()) {
+        const url = new URL(
+          PWA_HOME || "./index.html",
+          location.href
+        );
+
+        if (token) {
+          url.searchParams.set("token", token);
+        }
+
+        return url.toString();
+      }
+
+      if (!BASE) {
+        const url = new URL("./index.html", location.href);
+
+        if (token) {
+          url.searchParams.set("token", token);
+        }
+
+        return url.toString();
+      }
+
+      const url = new URL(BASE, location.href);
+
+      url.searchParams.set("page", "home");
+
+      if (token) {
+        url.searchParams.set("token", token);
+      }
+
+      return url.toString();
+    }
+
+    /* =====================================
+       NORMALISASI DATA EDITOR
+    ===================================== */
+
+    function normalizeDoc_(raw) {
+      if (!raw || typeof raw !== "object") {
+        return null;
+      }
+
+      const steps = Array.isArray(raw.steps)
+        ? raw.steps
+        : [];
+
+      return {
+        title: String(raw.title || "Cara Penggunaan Portal HelwaGift"),
+        subtitle: String(raw.subtitle || ""),
+        steps: steps
+          .filter(function (step) {
+            return step && typeof step === "object";
+          })
+          .map(function (step, index) {
+            return {
+              no: step.no != null && String(step.no).trim()
+                ? String(step.no).trim()
+                : String(index + 1),
+
+              title: String(step.title || ""),
+              desc: String(step.desc || "")
+            };
+          })
+      };
+    }
+
+    /* =====================================
+       RENDER KARTU
+    ===================================== */
+
+    function createStepCard_(step) {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = step.no;
+
+      const title = document.createElement("h3");
+      title.textContent = step.title;
+
+      const desc = document.createElement("p");
+      desc.textContent = step.desc;
+
+      card.appendChild(num);
+      card.appendChild(title);
+      card.appendChild(desc);
+
+      return card;
+    }
+
+    function applyCaraKeepLayout(rawDoc) {
+      const doc = normalizeDoc_(rawDoc);
+
+      if (!doc) return;
+
+      currentDoc = doc;
+
+      const titleEl = document.getElementById("caraTitle");
+      const subtitleEl = document.getElementById("caraSubtitle");
+      const stepsEl = document.getElementById("caraSteps");
+
+      if (titleEl) {
+        titleEl.textContent = doc.title;
+      }
+
+      if (subtitleEl) {
+        subtitleEl.textContent = doc.subtitle;
+      }
+
+      if (!stepsEl) return;
+
+      /*
+       * Sinkronisasi jumlah kartu dengan editor.
+       * Jika editor memiliki 6 langkah, tampil 6 kartu.
+       * Jika editor menghapus langkah, kartu ikut dihapus.
+       */
+
+      const fragment = document.createDocumentFragment();
+
+      doc.steps.forEach(function (step) {
+        fragment.appendChild(createStepCard_(step));
+      });
+
+      stepsEl.replaceChildren(fragment);
+    }
+
+    /* =====================================
+       CACHE
+    ===================================== */
+
+    function loadCache_() {
+      try {
+        const cached = localStorage.getItem(KEY);
+
+        if (!cached) return;
+
+        const doc = JSON.parse(cached);
+
+        applyCaraKeepLayout(doc);
+      } catch (err) {
+        console.warn("Gagal membaca cache panduan:", err);
+      }
+    }
+
+    function saveCache_(doc) {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(doc));
+      } catch (err) {
+        console.warn("Gagal menyimpan cache panduan:", err);
+      }
+    }
+
+    /* =====================================
+       SINKRONISASI SERVER
+    ===================================== */
+
+    function syncCaraDoc_() {
+      const runner =
+        window.google &&
+        window.google.script &&
+        window.google.script.run;
+
+      if (!runner || typeof runner.getCaraDoc !== "function") {
+        return;
+      }
+
+      runner
+        .withSuccessHandler(function (res) {
+          if (!res || res.ok === false || !res.doc) {
+            return;
+          }
+
+          const doc = normalizeDoc_(res.doc);
+
+          if (!doc) return;
+
+          saveCache_(doc);
+          applyCaraKeepLayout(doc);
+        })
+        .withFailureHandler(function (err) {
+          console.warn("Sinkronisasi panduan gagal:", err);
+        })
+        .getCaraDoc();
+    }
+
+    /* =====================================
+       INIT
+    ===================================== */
+
+    function init() {
+      const homeLink = document.getElementById("homeLink");
+
+      if (homeLink) {
+        homeLink.href = resolveHomeUrl_();
+      }
+
+      // Tampilkan data cache terlebih dahulu.
+      loadCache_();
+
+      // Ambil data terbaru dari Google Apps Script.
+      syncCaraDoc_();
+
+      // Sinkronisasi ketika halaman kembali aktif.
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          syncCaraDoc_();
+        }
+      });
+
+      window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+          syncCaraDoc_();
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+
+  })();
+  </script>
+
 </body>
 </html>
